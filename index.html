@@ -3,7 +3,26 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" id="themeColorMeta" content="#0a0d13" />
+<meta name="referrer" content="no-referrer" />
+<!-- CSP: single-file inline app; only Gemini API + Google Fonts may be contacted.
+     'unsafe-inline' is required for the inline script/style in this one-file demo. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://generativelanguage.googleapis.com; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<link rel="canonical" href="https://hanhtun34.github.io/ai-studio-demo/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AI Studio Demo" />
+<meta property="og:description" content="ကိုယ့် Gemini API key ကိုယ်ထည့်သုံးရတဲ့ မြန်မာ AI chat demo — Nova နဲ့ character များ၊ chat တွေက ကိုယ့် browser ထဲမှာပဲ သိမ်းထားပါတယ်။" />
+<meta property="og:url" content="https://hanhtun34.github.io/ai-studio-demo/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="AI Studio Demo" />
+<meta name="twitter:description" content="ကိုယ့် Gemini API key ကိုယ်ထည့်သုံးရတဲ့ မြန်မာ AI chat demo (BYOK)။" />
+<script>
+/* Apply saved theme before first paint (no flash). Reads only the theme field. */
+(function(){try{var raw=localStorage.getItem("ai-studio-demo-v1");var t="system";
+if(raw){var j=JSON.parse(raw);if(j&&j.settings&&["system","dark","light","contrast"].indexOf(j.settings.theme)>=0)t=j.settings.theme;}
+document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","system");}})();
+</script>
 <meta name="description" content="AI Studio Demo — ကိုယ့် Gemini API key ကိုယ်ထည့်သုံးရတဲ့ မြန်မာ AI chat demo" />
 <link rel="icon" href="data:," />
 <title>AI Studio Demo</title>
@@ -250,11 +269,73 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   #messages{scroll-behavior:auto}
 }
+
+/* ---------- themes / banners / a11y additions ---------- */
+:root{color-scheme:dark;--topbar-bg:rgba(10,13,19,.72);--code-bg:#0b0f18;
+  --err-bg:rgba(251,113,133,.09);--err-text:#fecdd3;--privacy-bg:rgba(45,212,191,.07);
+  --privacy-text:#ccfbf1;--warn-bg:rgba(251,191,36,.09);--warn-text:#fde68a;
+  --switch-bg:#2a3350;--scroll-thumb:#2a3350;--vv-offset:0px}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6fb;--bg2:#eef1f8;--panel:#ffffff;
+  --panel2:#e8edf7;--line:#cfd8ea;--text:#16203a;--muted:#43536f;--faint:#5a6a86;
+  --accent:#5b4bdb;--accent2:#0b6e63;--accent-soft:rgba(91,75,219,.13);
+  --user-bubble:#e1ddff;--danger:#be123c;--warn:#92400e;--ok:#047857;
+  --topbar-bg:rgba(244,246,251,.85);--code-bg:#eef1f8;--err-bg:#fff1f2;--err-text:#881337;
+  --privacy-bg:#ecfdf5;--privacy-text:#064e3b;--warn-bg:#fffbeb;--warn-text:#78350f;
+  --switch-bg:#b6c2da;--scroll-thumb:#b6c2da}
+@media(prefers-color-scheme:light){
+:root[data-theme="system"]{color-scheme:light;--bg:#f4f6fb;--bg2:#eef1f8;--panel:#ffffff;
+  --panel2:#e8edf7;--line:#cfd8ea;--text:#16203a;--muted:#43536f;--faint:#5a6a86;
+  --accent:#5b4bdb;--accent2:#0b6e63;--accent-soft:rgba(91,75,219,.13);
+  --user-bubble:#e1ddff;--danger:#be123c;--warn:#92400e;--ok:#047857;
+  --topbar-bg:rgba(244,246,251,.85);--code-bg:#eef1f8;--err-bg:#fff1f2;--err-text:#881337;
+  --privacy-bg:#ecfdf5;--privacy-text:#064e3b;--warn-bg:#fffbeb;--warn-text:#78350f;
+  --switch-bg:#b6c2da;--scroll-thumb:#b6c2da}}
+:root[data-theme="contrast"]{color-scheme:dark;--bg:#000000;--bg2:#000000;--panel:#0d0d0d;
+  --panel2:#1a1a1a;--line:#ffffff;--text:#ffffff;--muted:#f2f2f2;--faint:#e0e0e0;
+  --accent:#ffff00;--accent2:#00ffff;--accent-soft:rgba(255,255,0,.18);
+  --user-bubble:#1a1a00;--danger:#ff8fa3;--warn:#ffff00;--ok:#00ff88;
+  --topbar-bg:#000000;--code-bg:#000000;--err-bg:#2a0008;--err-text:#ffffff;
+  --privacy-bg:#00251f;--privacy-text:#ffffff;--warn-bg:#2a2400;--warn-text:#ffffff;
+  --switch-bg:#555555;--scroll-thumb:#ffffff}
+:root[data-theme="contrast"] .new-btn,:root[data-theme="contrast"] .btn.primary,
+:root[data-theme="contrast"] #sendBtn{background:#ffff00;color:#000000;box-shadow:none}
+:root[data-theme="contrast"] a{color:#00ffff;text-decoration:underline}
+:root[data-theme="contrast"] :focus-visible{outline:3px solid #ffff00;outline-offset:2px}
+#topbar{background:var(--topbar-bg)}
+.md pre{background:var(--code-bg)}
+.err-box{background:var(--err-bg);color:var(--err-text)}
+.privacy{background:var(--privacy-bg);color:var(--privacy-text)}
+.privacy ul{margin:6px 0 0;padding-left:20px}.privacy li{margin:4px 0}
+#noKeyBanner{background:var(--warn-bg);color:var(--warn-text)}
+.switch{background:var(--switch-bg)}
+::-webkit-scrollbar-thumb{background:var(--scroll-thumb)}
+.icon-btn{width:42px;height:42px;min-height:42px}
+.act-btn{min-height:38px}
+.chat-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;padding:0;min-height:44px}
+.banner{max-width:800px;margin:0 auto 10px;border-radius:13px;padding:10px 15px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.banner[hidden]{display:none}
+.banner span{flex:1;min-width:200px}
+#offlineBanner{background:var(--err-bg);border:1px solid rgba(251,113,133,.5);color:var(--err-text)}
+#storageBanner{background:var(--warn-bg);border:1px solid rgba(251,191,36,.55);color:var(--warn-text)}
+.trim-note{background:var(--panel);border:1px dashed var(--line);border-radius:13px;
+  padding:10px 15px;color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.7}
+.md h5{font-size:14.5px;margin:14px 0 6px;line-height:1.5}
+.md li>ul,.md li>ol{margin:4px 0 6px}
+.md td[style],.md th[style]{text-align:inherit}
+#toast{bottom:calc(24px + var(--bottom-pad) + var(--vv-offset))}
+#sendBtn:disabled{opacity:.4;cursor:not-allowed}
+button:disabled{cursor:not-allowed}
+@media(max-width:820px){
+  .banner,#noKeyBanner{font-size:12.5px;padding:8px 12px;line-height:1.55}
+  .composer-note{font-size:10.5px;line-height:1.5}
+}
+@media(max-height:700px){.composer-note{display:none}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="scrim"></div>
+  <div id="scrim" aria-hidden="true"></div>
 
   <aside id="sidebar" aria-label="Chat စာရင်း">
     <div class="brand">
@@ -283,7 +364,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
 
   <main id="main">
     <header id="topbar">
-      <button class="icon-btn" id="menuBtn" type="button" aria-label="Chat စာရင်း ဖွင့်ရန်">
+      <button class="icon-btn" id="menuBtn" type="button" aria-label="Chat စာရင်း ဖွင့်ရန်" aria-expanded="false" aria-controls="sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
@@ -296,6 +377,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
     <section id="messages" aria-live="off"><div class="wrap" id="msgWrap"></div></section>
 
     <div id="composer">
+      <div id="offlineBanner" class="banner" role="alert" hidden>
+        <span>📴 အင်တာနက် မရှိပါ (offline) — chat အဟောင်းတွေ ဖတ်လို့ရပေမဲ့ အဖြေအသစ် ပို့လို့ မရသေးပါ။ Connection ပြန်ရရင် အလိုအလျောက် ပြန်သုံးလို့ရပါမယ်။</span>
+      </div>
+      <div id="storageBanner" class="banner" role="alert" hidden>
+        <span id="storageBannerText">⚠️ Browser storage ပြည့်နေလို့ chat တွေ သိမ်းလို့ မရတော့ပါ။ Backup ထုတ်ပြီး chat အဟောင်းတွေ ဖျက်ပါ။</span>
+        <button class="btn small primary" id="storageExportBtn" type="button">Backup ထုတ်ရန်</button>
+      </div>
       <div id="noKeyBanner" hidden>
         <span>⚠️ စသုံးဖို့ ကိုယ့်ရဲ့ Gemini API key အရင်ထည့်ရပါမယ်။ အလကားရပါတယ်။</span>
         <button class="btn small primary" id="bannerKeyBtn" type="button">Key ထည့်ရန်</button>
@@ -306,22 +394,27 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
           <svg id="sendIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
         </button>
       </div>
-      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ</p>
+      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · ပို့တိုင်း ဒီ chat ရဲ့ နောက်ဆုံး message ၄၀ ခု (စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini ဆီ ပို့ပါတယ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ</p>
     </div>
   </main>
 </div>
 
 <!-- Settings -->
-<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
   <div class="sheet">
     <h2 id="settingsTitle">ဆက်တင်များ</h2>
     <p class="sub">Key နဲ့ chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။</p>
 
     <div class="privacy">
-      🔒 <b>Privacy:</b> သင့် API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာပဲ သိမ်းပြီး
-      Google Gemini API ကိုပဲ တိုက်ရိုက်ပို့ပါတယ်။ တခြား server ဆီ မပို့ပါဘူး၊ ဒီ demo ဆောက်သူကလည်း
-      သင့် key နဲ့ chat တွေကို မမြင်ရပါဘူး။ ဒါပေမဲ့ ကိုယ့်ဖုန်း/ကွန်ပျူတာ မဟုတ်ရင် key မထည့်ပါနဲ့ —
-      သုံးပြီးရင် အောက်က “Key ဖျက်ရန်” နဲ့ ပြန်ဖျက်သွားပါ။
+      🔒 <b>Privacy နဲ့ key လုံခြုံရေး</b>
+      <ul>
+        <li>API key နဲ့ chat တွေကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာပဲ သိမ်းပါတယ်။ တခြား server ဆီ မပို့ပါဘူး၊ ဒီ demo ဆောက်သူကလည်း မမြင်ရပါဘူး။</li>
+        <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
+        <li><b>Shared / public computer မှာ key မထည့်ပါနဲ့။</b> ထည့်မိရင် သုံးပြီးတာနဲ့ အောက်က “Key ဖျက်ရန်” နဲ့ ဖျက်သွားပါ။</li>
+        <li>ပိုစိတ်ချရအောင် Google Cloud Console → APIs &amp; Services → Credentials မှာ key ကို ကန့်သတ်ထားပါ — Application restriction: <b>HTTP referrers</b> မှာ <code>https://hanhtun34.github.io/*</code> ၊ API restriction: <b>Gemini API (Generative Language API) တစ်ခုတည်း</b>။ တခြား domain ကနေ ဖွင့်သုံးရင် အဲဒီ domain ကိုပါ referrer ထဲ ထည့်ရပါမယ်။</li>
+        <li>မေးခွန်းပို့တိုင်း ဒီ chat ရဲ့ သမိုင်း (နောက်ဆုံး message ၄၀ ခု၊ စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini API ဆီ <code>contents</code> အဖြစ် ပို့ပါတယ်။ အရမ်းရှည်လာရင် အဟောင်းဆုံးတွေကို မပို့တော့ဘဲ chat ထဲမှာ အသိပေးပြပါမယ်။</li>
+        <li>Tab ကို နောက်ခံပို့ထားလည်း အဖြေ stream ကို မရပ်ပါဘူး — ပြန်ဝင်လာရင် ရပြီးသား အဖြေကို ပြပေးပါမယ်။</li>
+      </ul>
     </div>
 
     <div class="field">
@@ -331,6 +424,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
                placeholder="AIza… နဲ့ စတဲ့ key ကို ကူးထည့်ပါ">
         <button class="btn" id="toggleKeyBtn" type="button">ပြရန်</button>
       </div>
+      <p class="hint" id="keyMaskedHint"></p>
       <p class="hint">Key မရှိသေးရင်
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
         မှာ Google account နဲ့ အလကား ယူလို့ရပါတယ်။</p>
@@ -350,7 +444,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
         <select class="text-in" id="modelSelect" style="flex:1"></select>
         <button class="btn" id="fetchModelsBtn" type="button">Model စာရင်း ယူရန်</button>
       </div>
-      <p class="hint">“Model စာရင်း ယူရန်” က သင့် key နဲ့ သုံးလို့ရတဲ့ model အကုန်ကို Google ဆီက တိုက်ရိုက်ယူပြပါတယ်။</p>
+      <p class="hint">“Model စာရင်း ယူရန်” က သင့် key နဲ့ သုံးလို့ရတဲ့ model အကုန်ကို Google ဆီက ယူပြပါတယ်။ စာရင်းကို ၁ နာရီ cache သိမ်းထားလို့ ထပ်နှိပ်ရင် cache က ပြပြီး quota သက်သာပါတယ်။</p>
       <p class="status-line" id="modelStatus" role="status"></p>
     </div>
 
@@ -374,13 +468,26 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
     <hr class="sep">
 
     <div class="field">
+      <label for="themeSelect">အသွင်အပြင် (Theme)</label>
+      <select class="text-in" id="themeSelect">
+        <option value="system">System အတိုင်း (ဖုန်း/ကွန်ပျူတာ ဆက်တင်)</option>
+        <option value="dark">အမှောင် (Dark)</option>
+        <option value="light">အလင်း (Light)</option>
+        <option value="contrast">High contrast (စာလုံး ပိုထင်ရှား)</option>
+      </select>
+      <p class="hint">ရွေးထားတာကို ဒီ browser ထဲမှာ သိမ်းထားပေးပါမယ်။</p>
+    </div>
+
+    <hr class="sep">
+
+    <div class="field">
       <label>Chat backup</label>
       <div class="btn-row">
         <button class="btn" id="exportBtn" type="button">⬇ Backup ထုတ်ရန် (JSON)</button>
         <button class="btn" id="importBtn" type="button">⬆ Backup ပြန်ထည့်ရန်</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
-      <p class="hint">Backup ထဲမှာ chat တွေနဲ့ ဆက်တင်ပါပြီး <b>API key မပါပါဘူး</b> — စိတ်ချလက်ချ သိမ်းထားလို့ရပါတယ်။</p>
+      <p class="hint">Backup ထဲမှာ chat စာသားအပြည့်အစုံနဲ့ ဆက်တင်ပါပြီး <b>API key မပါပါဘူး</b>။ Chat စာတွေက ကိုယ်ရေးကိုယ်တာ ဖြစ်နိုင်လို့ backup ဖိုင်ကို လုံခြုံတဲ့နေရာမှာ သိမ်းပါ၊ သူများကို မပို့ပါနဲ့။</p>
       <p class="status-line" id="backupStatus" role="status"></p>
     </div>
 
@@ -395,7 +502,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
 </div>
 
 <!-- Generic modal -->
-<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody" aria-hidden="true">
   <div class="sheet" style="max-width:480px">
     <h2 id="modalTitle"></h2>
     <p class="sub" id="modalBody"></p>
@@ -415,10 +522,24 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
 <script>
 "use strict";
 /* AI Studio Demo — static, BYOK. No server. Key + chats live in localStorage;
-   the only network call is to Google's Gemini API with the visitor's own key. */
+   the only network call is to Google's Gemini API with the visitor's own key.
+   Generation is tracked per chat: switching chats never blocks or misroutes a
+   reply, and hiding the tab does NOT abort a stream — it finishes in the
+   background and the UI re-renders on return (visibilitychange). */
 var LS_STATE = "ai-studio-demo-v1";
 var LS_KEY = "ai-studio-demo-key";
+var LS_MODEL_CACHE = "ai-studio-demo-models-v1";
 var API_BASE = "https://generativelanguage.googleapis.com/v1beta";
+var MAX_HISTORY_MESSAGES = 40;      /* context budget sent to the API */
+var MAX_HISTORY_CHARS = 60000;
+var SEND_COOLDOWN_MS = 2000;        /* gentle client-side rate limit */
+var MODEL_CACHE_TTL_MS = 60 * 60 * 1000;
+var CONNECT_TIMEOUT_MS = 20000;     /* waiting for response headers */
+var STREAM_IDLE_TIMEOUT_MS = 45000; /* no chunk for this long = stalled */
+var STREAM_OVERALL_TIMEOUT_MS = 180000;
+var API_GET_TIMEOUT_MS = 15000;
+var MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+var STORAGE_WARN_BYTES = 4 * 1024 * 1024;
 
 var PRESETS = [
   { id:"nova", name:"Nova", desc:"ပုံမှန် AI — persona မရှိ၊ တိုက်ရိုက်ဖြေတယ်", initial:"N",
@@ -444,40 +565,176 @@ var STARTERS = [
   "ပုဂံ ခရီးစဉ် ၂ ရက် စီစဉ်ပေးပါ"
 ];
 var DEFAULT_MODELS = ["gemini-2.5-flash","gemini-2.5-pro","gemini-2.5-flash-lite","gemini-2.0-flash"];
+var THEMES = ["system","dark","light","contrast"];
+
+/* ---------- validation / sanitisation ----------
+   Everything from localStorage or an imported backup is untrusted: fields are
+   type-checked, clamped, whitelisted or dropped before they reach the UI. */
+function isObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+function cleanStr(v, max, fallback){
+  if(typeof v !== "string") return fallback;
+  return v.slice(0, max);
+}
+function cleanTs(v, fallback){
+  var n = Number(v);
+  if(!isFinite(n) || n <= 0) return fallback;
+  return Math.min(n, Date.now() + 86400000);
+}
+function validModelName(v){
+  return typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9._/-]{0,79}$/.test(v) &&
+         v.indexOf("..") === -1;
+}
+function safeUrl(v){
+  if(typeof v !== "string" || v.length > 2048) return null;
+  try{
+    var u = new URL(v);
+    if(u.protocol !== "http:" && u.protocol !== "https:") return null;
+    return u.href;
+  }catch(e){ return null; }
+}
+function presetById(id){
+  return PRESETS.find(function(p){ return p.id === id; }) || null;
+}
+function cleanColor(v, fallback){
+  /* Only preset-style two-stop gradients; blocks CSS injection via style attr. */
+  if(typeof v === "string" &&
+     /^linear-gradient\(135deg,#[0-9a-fA-F]{3,8},#[0-9a-fA-F]{3,8}\)$/.test(v)) return v;
+  return fallback;
+}
+function sanitizeMessage(m){
+  if(!isObj(m)) return null;
+  if(m.role !== "user" && m.role !== "assistant") return null;
+  if(typeof m.text !== "string" && typeof m.error !== "string") return null;
+  var out = { role:m.role, text:cleanStr(m.text, 200000, ""), ts:cleanTs(m.ts, Date.now()) };
+  if(typeof m.error === "string" && m.error) out.error = m.error.slice(0, 2000);
+  if(typeof m.notice === "string" && m.notice) out.notice = m.notice.slice(0, 1000);
+  if(m.stopped === true) out.stopped = true;
+  if(Array.isArray(m.sources)){
+    var srcs = [];
+    m.sources.slice(0, 20).forEach(function(s){
+      if(!isObj(s)) return;
+      var uri = safeUrl(s.uri);
+      if(uri) srcs.push({ uri:uri, title:cleanStr(s.title, 300, uri) || uri });
+    });
+    if(srcs.length) out.sources = srcs;
+  }
+  return out;
+}
+function sanitizeChat(c, seenIds){
+  if(!isObj(c)) return null;
+  if(typeof c.id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(c.id)) return null;
+  if(seenIds[c.id]) return null;
+  seenIds[c.id] = 1;
+  var preset = presetById(c.presetId) || PRESETS[0];
+  var messages = [], dropped = 0;
+  if(Array.isArray(c.messages)){
+    c.messages.slice(-1000).forEach(function(m){
+      var sm = sanitizeMessage(m);
+      if(sm) messages.push(sm); else dropped++;
+    });
+  }
+  var now = Date.now();
+  return {
+    chat:{
+      id:c.id,
+      title:cleanStr(c.title, 80, preset.name) || preset.name,
+      presetId:preset.id,
+      system:cleanStr(c.system, 4000, preset.system) || preset.system,
+      initial:cleanStr(c.initial, 3, preset.initial) || preset.initial,
+      color:cleanColor(c.color, preset.color),
+      pinned:c.id === "nova",
+      createdAt:cleanTs(c.createdAt, now),
+      updatedAt:cleanTs(c.updatedAt, now),
+      contextTrimmed:(isFinite(Number(c.contextTrimmed)) && Number(c.contextTrimmed) > 0)
+        ? Math.min(Math.floor(Number(c.contextTrimmed)), 100000) : 0,
+      messages:messages
+    },
+    droppedMessages:dropped
+  };
+}
+function sanitizeSettings(s){
+  var out = { model:"gemini-2.5-flash", temperature:0.7, grounding:false, theme:"system" };
+  if(!isObj(s)) return out;
+  if(validModelName(s.model)) out.model = s.model;
+  var t = Number(s.temperature);
+  if(isFinite(t)) out.temperature = Math.min(2, Math.max(0, t));
+  out.grounding = s.grounding === true;
+  if(THEMES.indexOf(s.theme) !== -1) out.theme = s.theme;
+  return out;
+}
+function sanitizeState(raw){
+  if(!isObj(raw) || !Array.isArray(raw.chats)) return null;
+  var seen = {}, chats = [], droppedChats = 0, droppedMessages = 0;
+  raw.chats.slice(0, 500).forEach(function(c){
+    var r = sanitizeChat(c, seen);
+    if(r){ chats.push(r.chat); droppedMessages += r.droppedMessages; }
+    else droppedChats++;
+  });
+  if(!chats.length) return null;
+  if(!chats.some(function(c){ return c.id === "nova"; })) chats.unshift(novaChat());
+  var activeId = chats.some(function(c){ return c.id === raw.activeId; }) ? raw.activeId : "nova";
+  return {
+    state:{ chats:chats, activeId:activeId, settings:sanitizeSettings(raw.settings) },
+    droppedChats:droppedChats, droppedMessages:droppedMessages
+  };
+}
 
 /* ---------- state ---------- */
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function novaChat(){
   var p = PRESETS[0];
   return { id:"nova", title:"Nova", presetId:"nova", system:p.system, initial:p.initial,
-           color:p.color, pinned:true, createdAt:Date.now(), updatedAt:Date.now(), messages:[] };
+           color:p.color, pinned:true, createdAt:Date.now(), updatedAt:Date.now(),
+           contextTrimmed:0, messages:[] };
 }
 function defaultState(){
   return { chats:[novaChat()], activeId:"nova",
-           settings:{ model:"gemini-2.5-flash", temperature:0.7, grounding:false } };
+           settings:{ model:"gemini-2.5-flash", temperature:0.7, grounding:false, theme:"system" } };
 }
 var state = loadState();
 function loadState(){
   try{
     var raw = localStorage.getItem(LS_STATE);
     if(!raw) return defaultState();
-    var s = JSON.parse(raw);
-    if(!s || !Array.isArray(s.chats) || !s.chats.length) return defaultState();
-    s.settings = Object.assign(defaultState().settings, s.settings || {});
-    if(!s.chats.some(function(c){return c.id==="nova";})) s.chats.unshift(novaChat());
-    if(!s.chats.some(function(c){return c.id===s.activeId;})) s.activeId = "nova";
-    return s;
+    var clean = sanitizeState(JSON.parse(raw));
+    return clean ? clean.state : defaultState();
   }catch(e){ return defaultState(); }
 }
+var storageWarnedAt = 0;
 function saveState(){
-  try{ localStorage.setItem(LS_STATE, JSON.stringify(state)); }
-  catch(e){ toast("⚠️ သိမ်းလို့မရတော့ပါ — browser storage ပြည့်နေနိုင်ပါတယ်။ Backup ထုတ်ပြီး chat အဟောင်းတွေ ဖျက်ကြည့်ပါ။"); }
+  var json;
+  try{ json = JSON.stringify(state); }catch(e){ return false; }
+  try{
+    localStorage.setItem(LS_STATE, json);
+    if(json.length > STORAGE_WARN_BYTES){
+      showStorageBanner("⚠️ Chat data ကြီးလာနေပါပြီ (" + Math.round(json.length/1024/1024*10)/10 +
+        " MB) — browser storage ပြည့်သွားနိုင်လို့ Backup ထုတ်ထားပြီး chat အဟောင်းတွေ ရှင်းထားပါ။");
+    } else hideStorageBanner();
+    return true;
+  }catch(e){
+    showStorageBanner("⚠️ Browser storage ပြည့်နေလို့ chat တွေ သိမ်းလို့ မရတော့ပါ။ Backup အရင်ထုတ်ပြီး chat အဟောင်းတွေ ဖျက်ပါ — မဖျက်ရင် နောက်ဆုံးစာတွေ ပျောက်နိုင်ပါတယ်။");
+    if(Date.now() - storageWarnedAt > 30000){
+      storageWarnedAt = Date.now();
+      toast("⚠️ သိမ်းလို့မရတော့ပါ — storage ပြည့်နေပါတယ်။ Backup ထုတ်ပါ။");
+    }
+    return false;
+  }
+}
+function showStorageBanner(msg){
+  var b = $("storageBanner");
+  if(!b) return;
+  $("storageBannerText").textContent = msg;
+  b.hidden = false;
+}
+function hideStorageBanner(){
+  var b = $("storageBanner");
+  if(b) b.hidden = true;
 }
 function getKey(){ try{ return localStorage.getItem(LS_KEY) || ""; }catch(e){ return ""; } }
 function activeChat(){
   return state.chats.find(function(c){return c.id===state.activeId;}) || state.chats[0];
 }
-function presetOf(chat){ return PRESETS.find(function(p){return p.id===chat.presetId;}) || PRESETS[0]; }
+function presetOf(chat){ return presetById(chat.presetId) || PRESETS[0]; }
 
 /* ---------- dom helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -490,22 +747,73 @@ var toastTimer = null;
 function toast(msg){
   var t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
 }
 
-/* ---------- markdown (small, safe) ---------- */
-function inlineMd(s){
-  s = esc(s);
-  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+/* ---------- markdown (small, safe) ----------
+   HTML is always escaped; code spans are protected from formatting; links are
+   http/https only (javascript: etc. render as plain text); AI headings are
+   demoted one level so the page keeps a sane document outline. */
+function formatEscaped(s){
+  s = s.replace(/\*\*((?:[^*]|\*(?!\*))+)\*\*/g, function(_, inner){
+    return "<strong>" + formatEscaped(inner) + "</strong>";
+  });
+  s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+  s = s.replace(/(^|[^*\w])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   return s;
+}
+function inlineMd(s){
+  s = String(s == null ? "" : s);
+  var out = "", last = 0, m;
+  var re = /(`+)([\s\S]+?)\1|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  while((m = re.exec(s)) !== null){
+    out += formatEscaped(esc(s.slice(last, m.index)));
+    if(m[2] !== undefined){
+      out += "<code>" + esc(m[2]) + "</code>";
+    } else {
+      var url = safeUrl(m[4]);
+      if(url){
+        out += '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+               formatEscaped(esc(m[3])) + "</a>";
+      } else {
+        out += formatEscaped(esc(m[0])); /* blocked scheme: literal text */
+      }
+    }
+    last = m.index + m[0].length;
+  }
+  out += formatEscaped(esc(s.slice(last)));
+  return out;
+}
+function renderListBlock(items){
+  /* items: [{indent, ordered, text}] — builds nested ul/ol by indentation. */
+  var pos = 0;
+  function parseLevel(indent){
+    var ordered = items[pos].ordered;
+    var html = ordered ? "<ol>" : "<ul>";
+    while(pos < items.length && items[pos].indent >= indent){
+      if(items[pos].indent > indent){
+        html = html.replace(/<\/li>$/, "") + parseLevel(items[pos].indent) + "</li>";
+        continue;
+      }
+      if(items[pos].ordered !== ordered) break;
+      var text = items[pos].text;
+      var task = text.match(/^\[([ xX])\]\s+(.*)$/);
+      if(task) text = (task[1].toLowerCase() === "x" ? "☑ " : "☐ ") + task[2];
+      html += "<li>" + inlineMd(text) + "</li>";
+      pos++;
+    }
+    return html + (ordered ? "</ol>" : "</ul>");
+  }
+  var out = "";
+  while(pos < items.length) out += parseLevel(items[pos].indent);
+  return out;
 }
 function renderMd(text){
   var lines = String(text || "").split("\n"), out = [], i = 0;
   function isTableRow(l){ return /^\s*\|.*\|\s*$/.test(l); }
+  function splitRow(l){
+    return l.trim().replace(/^\||\|$/g,"").split("|").map(function(c){ return c.trim(); });
+  }
   while(i < lines.length){
     var line = lines[i];
     if(/^```/.test(line)){
@@ -515,40 +823,44 @@ function renderMd(text){
       out.push("<pre><code>" + esc(buf.join("\n")) + "</code></pre>");
     } else if(/^\s*$/.test(line)){ i++; }
     else if(/^#{1,4}\s/.test(line)){
-      var lvl = line.match(/^#+/)[0].length;
+      var lvl = Math.min(line.match(/^#+/)[0].length + 1, 5); /* demote */
       out.push("<h"+lvl+">" + inlineMd(line.replace(/^#+\s*/,"")) + "</h"+lvl+">"); i++;
-    } else if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){ out.push("<hr>"); i++; }
+    } else if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){ out.push("<hr>"); i++; }
     else if(/^\s*>\s?/.test(line)){
       var q = [];
       while(i < lines.length && /^\s*>\s?/.test(lines[i])){ q.push(lines[i].replace(/^\s*>\s?/,"")); i++; }
-      out.push("<blockquote>" + inlineMd(q.join(" ")) + "</blockquote>");
+      out.push("<blockquote>" + q.map(inlineMd).join("<br>") + "</blockquote>");
     } else if(isTableRow(line) && i+1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1])){
-      var head = line.trim().replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim();});
+      var head = splitRow(line);
+      var aligns = splitRow(lines[i+1]).map(function(c){
+        if(/^:-+:$/.test(c)) return "center";
+        if(/^-+:$/.test(c)) return "right";
+        return "left";
+      });
       i += 2; var rows = [];
-      while(i < lines.length && isTableRow(lines[i])){
-        rows.push(lines[i].trim().replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim();})); i++;
+      while(i < lines.length && isTableRow(lines[i])){ rows.push(splitRow(lines[i])); i++; }
+      function cell(tag, val, idx){
+        return "<"+tag+' style="text-align:'+(aligns[idx]||"left")+'">' + inlineMd(val || "") + "</"+tag+">";
       }
-      out.push("<table><thead><tr>" + head.map(function(h){return "<th>"+inlineMd(h)+"</th>";}).join("") +
+      out.push("<table><thead><tr>" + head.map(function(h,idx){ return cell("th",h,idx); }).join("") +
         "</tr></thead><tbody>" + rows.map(function(r){
-          return "<tr>" + r.map(function(c){return "<td>"+inlineMd(c)+"</td>";}).join("") + "</tr>";
+          return "<tr>" + head.map(function(_,idx){ return cell("td",r[idx],idx); }).join("") + "</tr>";
         }).join("") + "</tbody></table>");
-    } else if(/^\s*[-*+]\s+/.test(line)){
+    } else if(/^\s*[-*+]\s+/.test(line) || /^\s*\d+[.)]\s+/.test(line)){
       var items = [];
-      while(i < lines.length && /^\s*[-*+]\s+/.test(lines[i])){
-        items.push(lines[i].replace(/^\s*[-*+]\s+/,"")); i++;
+      while(i < lines.length && (/^\s*[-*+]\s+/.test(lines[i]) || /^\s*\d+[.)]\s+/.test(lines[i]))){
+        var mm = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+        items.push({ indent:Math.floor(mm[1].replace(/\t/g,"  ").length / 2),
+                     ordered:/\d/.test(mm[2]), text:mm[3] });
+        i++;
       }
-      out.push("<ul>" + items.map(function(x){return "<li>"+inlineMd(x)+"</li>";}).join("") + "</ul>");
-    } else if(/^\s*\d+[.)]\s+/.test(line)){
-      var nums = [];
-      while(i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])){
-        nums.push(lines[i].replace(/^\s*\d+[.)]\s+/,"")); i++;
-      }
-      out.push("<ol>" + nums.map(function(x){return "<li>"+inlineMd(x)+"</li>";}).join("") + "</ol>");
+      out.push(renderListBlock(items));
     } else {
       var para = [line]; i++;
       while(i < lines.length && !/^\s*$/.test(lines[i]) && !/^```/.test(lines[i]) &&
             !/^#{1,4}\s/.test(lines[i]) && !/^\s*[-*+]\s+/.test(lines[i]) &&
-            !/^\s*\d+[.)]\s+/.test(lines[i]) && !/^\s*>\s?/.test(lines[i])){
+            !/^\s*\d+[.)]\s+/.test(lines[i]) && !/^\s*>\s?/.test(lines[i]) &&
+            !isTableRow(lines[i])){
         para.push(lines[i]); i++;
       }
       out.push("<p>" + para.map(inlineMd).join("<br>") + "</p>");
@@ -567,7 +879,7 @@ function renderPresets(){
   $("presetList").innerHTML = PRESETS.slice(1).map(function(p){
     return '<button class="chat-item" type="button" data-preset="'+p.id+'">' +
       '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
-      '<span class="meta"><span class="t">'+esc(p.name)+'</span>' +
+      '<span class="meta"><span class="t" style="display:block">'+esc(p.name)+'</span>' +
       '<span class="s" style="display:block">'+esc(p.desc)+'</span></span></button>';
   }).join("");
   Array.prototype.forEach.call($("presetList").querySelectorAll("[data-preset]"), function(btn){
@@ -582,10 +894,14 @@ function renderChatList(){
   });
   $("chatList").innerHTML = sorted.map(function(c){
     var active = c.id === state.activeId;
-    return '<div class="chat-item'+(active?" active":"")+'" data-chat="'+c.id+'" role="button" tabindex="0" aria-label="'+esc(c.title)+'">' +
+    var busy = isGenerating(c.id);
+    return '<div class="chat-item'+(active?" active":"")+'">' +
+      '<button class="chat-main" type="button" data-chat="'+c.id+'" ' +
+        (active ? 'aria-current="true" ' : '') + 'aria-label="'+esc(c.title)+'">' +
       '<span class="avatar" style="background:'+esc(c.color)+'">'+esc(c.initial)+'</span>' +
-      '<span class="meta"><span class="t" style="display:block">'+esc(c.title)+'</span>' +
-      '<span class="s" style="display:block">'+esc(lastSnippet(c))+'</span></span>' +
+      '<span class="meta"><span class="t" style="display:block">'+esc(c.title)+
+        (busy ? ' <span aria-label="အဖြေလာနေပါတယ်">⏳</span>' : '') + '</span>' +
+      '<span class="s" style="display:block">'+esc(lastSnippet(c))+'</span></span></button>' +
       (c.pinned ? '<span class="pin" title="အမြဲအပေါ်မှာ">📌</span>' :
         '<span class="item-actions">' +
           '<button class="icon-btn" type="button" data-rename="'+c.id+'" aria-label="နာမည်ပြောင်းရန်" title="နာမည်ပြောင်း">' +
@@ -596,13 +912,7 @@ function renderChatList(){
       '</div>';
   }).join("");
   Array.prototype.forEach.call($("chatList").querySelectorAll("[data-chat]"), function(el){
-    el.addEventListener("click", function(e){
-      if(e.target.closest("[data-rename],[data-delete]")) return;
-      selectChat(el.getAttribute("data-chat"));
-    });
-    el.addEventListener("keydown", function(e){
-      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); selectChat(el.getAttribute("data-chat")); }
-    });
+    el.addEventListener("click", function(){ selectChat(el.getAttribute("data-chat")); });
   });
   Array.prototype.forEach.call($("chatList").querySelectorAll("[data-rename]"), function(btn){
     btn.addEventListener("click", function(){ renameChat(btn.getAttribute("data-rename")); });
@@ -612,20 +922,20 @@ function renderChatList(){
   });
 }
 function selectChat(id){
-  state.activeId = id; saveState(); renderAll(); closeSidebar();
+  state.activeId = id; saveState(); renderAll(); closeSidebar(true);
   $("input").focus();
 }
 function newChat(preset){
   var p = preset || PRESETS[0];
   var chat = { id:uid(), title:p.id==="nova" ? "Chat အသစ်" : p.name, presetId:p.id,
     system:p.system, initial:p.initial, color:p.color, pinned:false,
-    createdAt:Date.now(), updatedAt:Date.now(), messages:[] };
+    createdAt:Date.now(), updatedAt:Date.now(), contextTrimmed:0, messages:[] };
   state.chats.push(chat); state.activeId = chat.id;
-  saveState(); renderAll(); closeSidebar(); $("input").focus();
+  saveState(); renderAll(); closeSidebar(true); $("input").focus();
   return chat;
 }
 function startPresetChat(presetId){
-  var p = PRESETS.find(function(x){return x.id===presetId;});
+  var p = presetById(presetId);
   if(p) newChat(p);
 }
 function renameChat(id){
@@ -641,6 +951,10 @@ function renameChat(id){
 function deleteChat(id){
   var chat = state.chats.find(function(c){return c.id===id;});
   if(!chat || chat.pinned) return;
+  if(isGenerating(id)){
+    toast("ဒီ chat မှာ အဖြေလာနေတုန်းပါ — အဲဒီ chat ကို ဖွင့်ပြီး ရပ်ပြီးမှ ဖျက်ပါ။");
+    return;
+  }
   openModal({ title:"Chat ဖျက်မလား?", body:"“"+chat.title+"” ကို အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။",
     ok:"ဖျက်မယ်", danger:true,
     onOk:function(){
@@ -660,11 +974,11 @@ function welcomeHtml(chat){
   var html = '<div class="welcome"><div class="orb" aria-hidden="true">✦</div>' +
     '<h2>' + (chat.id==="nova" ? "မင်္ဂလာပါ၊ Nova ပါ" : esc(chat.title) + " နဲ့ စကားပြောမယ်") + '</h2>' +
     '<p>ဒါက AI Studio ရဲ့ public demo ပါ။ ကိုယ့်ရဲ့ Gemini API key ကိုယ်ထည့်သုံးရပြီး ' +
-    'chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။</p>';
+    'chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ မေးတိုင်း chat သမိုင်းကို Gemini ဆီ ပို့ပါတယ်။</p>';
   if(!hasKey){
     html += '<div class="setup-card"><h3>စသုံးဖို့ အဆင့် ၃ ဆင့်</h3><ol>' +
       '<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> မှာ Google account နဲ့ key အလကား ယူပါ</li>' +
-      '<li>ဆက်တင်ထဲမှာ key ကို ကူးထည့်ပြီး သိမ်းပါ</li>' +
+      '<li>ဆက်တင်ထဲမှာ key ကို ကူးထည့်ပြီး သိမ်းပါ (shared computer ဆိုရင် သုံးပြီးရင် key ပြန်ဖျက်ပါ)</li>' +
       '<li>အောက်မှာ မေးခွန်းရေးပြီး စမေးလို့ရပါပြီ</li></ol>' +
       '<button class="btn primary" type="button" id="welcomeKeyBtn">Key ထည့်ရန်</button></div>';
   }
@@ -697,18 +1011,22 @@ function msgHtml(chat, m, idx){
   } else {
     body = '<div class="md">' + renderMd(m.text) + '</div>';
     if(m.stopped) body += '<div class="stopped-note">⏹ ရပ်လိုက်လို့ အဖြေ မပြီးသေးပါ</div>';
+    if(m.notice) body += '<div class="stopped-note">ℹ️ ' + esc(m.notice) + '</div>';
     if(m.sources && m.sources.length){
-      body += '<div class="sources"><div class="h">🔎 ကိုးကားချက်များ</div>' +
-        m.sources.map(function(s){
-          return '<a href="'+esc(s.uri)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title||s.uri)+'</a>';
-        }).join("") + '</div>';
+      var safeSrcs = m.sources.filter(function(s){ return safeUrl(s.uri); });
+      if(safeSrcs.length){
+        body += '<div class="sources"><div class="h">🔎 ကိုးကားချက်များ</div>' +
+          safeSrcs.map(function(s){
+            return '<a href="'+esc(safeUrl(s.uri))+'" target="_blank" rel="noopener noreferrer">'+esc(s.title||s.uri)+'</a>';
+          }).join("") + '</div>';
+      }
     }
   }
   var isLastAssistant = !isUser && idx === chat.messages.length - 1;
   var actions = '<div class="actions">' +
     (m.text ? '<button class="act-btn" type="button" data-copy="'+idx+'">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>ကူးရန်</button>' : "") +
-    (isLastAssistant && !m.streaming && !m.error && !generating
+    (isLastAssistant && !m.streaming && !m.error && !isGenerating(chat.id)
       ? '<button class="act-btn" type="button" data-regen="1">↻ အဖြေအသစ်</button>' : "") +
     '</div>';
   return '<article class="msg '+(isUser?"user":"assistant")+'">' + avatar +
@@ -729,7 +1047,13 @@ function renderMessages(keepScroll){
       btn.addEventListener("click", function(){ startPresetChat(btn.getAttribute("data-preset-card")); });
     });
   } else {
-    wrap.innerHTML = chat.messages.map(function(m,i){ return msgHtml(chat,m,i); }).join("");
+    var trimNote = chat.contextTrimmed > 0
+      ? '<div class="trim-note">ℹ️ စာရှည်လာလို့ အဟောင်းဆုံး message ' + chat.contextTrimmed +
+        ' ခုကို Gemini ဆီ မပို့တော့ပါ (နောက်ဆုံး message ' + MAX_HISTORY_MESSAGES +
+        ' ခု / စာလုံး ' + MAX_HISTORY_CHARS.toLocaleString() + ' အတွင်းသာ ပို့ပါတယ်)။ ' +
+        'Chat ထဲမှာတော့ အကုန်လုံး ကျန်နေပါတယ်။</div>'
+      : "";
+    wrap.innerHTML = trimNote + chat.messages.map(function(m,i){ return msgHtml(chat,m,i); }).join("");
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-copy]"), function(btn){
       btn.addEventListener("click", function(){
         copyText(chat.messages[+btn.getAttribute("data-copy")].text);
@@ -762,7 +1086,7 @@ function copyText(text){
   }
 }
 
-/* ---------- header / key status ---------- */
+/* ---------- header / key status / send button ---------- */
 function renderHeader(){
   var chat = activeChat();
   $("chatTitleText").textContent = chat.title;
@@ -772,12 +1096,68 @@ function renderHeader(){
   $("keyDot").className = "dot" + (hasKey ? " ok" : "");
   $("keyStatusText").textContent = hasKey ? "API key ထည့်ထားပြီး ✓" : "API key မထည့်ရသေးပါ";
   $("noKeyBanner").hidden = hasKey;
+  updateSendButton();
+  updateOfflineUI();
 }
 function renderAll(){ renderChatList(); renderHeader(); renderMessages(); }
 
-/* ---------- Gemini API ---------- */
-var generating = false, abortCtrl = null;
+/* ---------- per-chat generation state ---------- */
+var generations = {};        /* chatId -> {controller, reader, stopReason, startedAt} */
+var lastGenerationStart = 0;
+var lastSubmitAt = 0;
+function isGenerating(chatId){ return !!generations[chatId]; }
+function updateSendButton(){
+  var btn = $("sendBtn");
+  if(!btn) return;
+  var busy = isGenerating(state.activeId);
+  btn.classList.toggle("stop", busy);
+  btn.setAttribute("aria-label", busy ? "ရပ်ရန်" : "ပို့ရန်");
+  btn.disabled = !busy && !navigator.onLine;
+  $("sendIcon").innerHTML = busy
+    ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'
+    : '<path d="M12 19V5m-6 6 6-6 6 6"/>';
+}
+function updateOfflineUI(){
+  var off = !navigator.onLine;
+  var b = $("offlineBanner");
+  if(b) b.hidden = !off;
+  updateSendButton();
+}
+/* Synchronous reservation: set before any await so double-Enter / double-tap
+   can never start two generations in the same chat. */
+function reserveGeneration(chat){
+  if(isGenerating(chat.id)){
+    toast("ဒီ chat မှာ အဖြေလာနေတုန်းပါ — ပြီးမှ ထပ်ပို့ပါ၊ ဒါမှမဟုတ် ⏹ ရပ်ပါ။");
+    return null;
+  }
+  var wait = SEND_COOLDOWN_MS - (Date.now() - lastGenerationStart);
+  if(lastGenerationStart && wait > 0){
+    toast("⏳ Quota သက်သာအောင် ခဏစောင့်ပါ — " + Math.ceil(wait/1000) + " စက္ကန့်နေမှ ထပ်ပို့ပါ။");
+    return null;
+  }
+  var gen = { controller:("AbortController" in window) ? new AbortController() : null,
+              reader:null, stopReason:null, startedAt:Date.now() };
+  generations[chat.id] = gen;
+  lastGenerationStart = Date.now();
+  return gen;
+}
+function releaseGeneration(chat, gen){
+  if(generations[chat.id] === gen) delete generations[chat.id];
+  gen.controller = null;
+  gen.reader = null;
+}
+function stopGeneration(chatId, reason){
+  var gen = generations[chatId];
+  if(!gen) return;
+  gen.stopReason = reason || "user";
+  try{ if(gen.reader) gen.reader.cancel(); }catch(e){}
+  try{ if(gen.controller) gen.controller.abort(); }catch(e){}
+}
+function stopAllGenerations(reason){
+  Object.keys(generations).forEach(function(id){ stopGeneration(id, reason || "discard"); });
+}
 
+/* ---------- Gemini API ---------- */
 function friendlyError(status, apiMsg){
   var m = String(apiMsg || "");
   if(status === 400 && /API key/i.test(m))
@@ -785,7 +1165,7 @@ function friendlyError(status, apiMsg){
   if(status === 400)
     return "တောင်းဆိုချက် မမှန်ပါ (400)။ " + (m || "Model ဒါမှမဟုတ် ဆက်တင် တစ်ခုခု ပြဿနာရှိနိုင်ပါတယ်။ ဆက်တင်ထဲမှာ model ပြောင်းစမ်းပါ။");
   if(status === 401 || status === 403)
-    return "API key ကို Google က လက်မခံပါ ("+status+")။ Key မှန်လား၊ အဲဒီ Google account မှာ Gemini API ဖွင့်ထားလား စစ်ပါ။ လိုရင် key အသစ် ပြန်ယူပါ။";
+    return "API key ကို Google က လက်မခံပါ ("+status+")။ Key မှန်လား၊ အဲဒီ Google account မှာ Gemini API ဖွင့်ထားလား၊ key restriction (referrer/API) က ဒီ site ကို ပိတ်ထားလား စစ်ပါ။ လိုရင် key အသစ် ပြန်ယူပါ။";
   if(status === 404)
     return "ဒီ model ("+state.settings.model+") ကို မတွေ့ပါ / သင့် key နဲ့ သုံးလို့မရပါ။ ဆက်တင်ထဲမှာ “Model စာရင်း ယူရန်” နှိပ်ပြီး ရတဲ့ model တစ်ခု ရွေးပါ။";
   if(status === 429)
@@ -794,21 +1174,116 @@ function friendlyError(status, apiMsg){
     return "Google server ဘက်က ပြဿနာဖြစ်နေပါတယ် ("+status+")။ ခဏနေမှ ထပ်စမ်းပါ။";
   return "အမှားဖြစ်သွားပါတယ် ("+status+")။ " + (m || "ထပ်စမ်းကြည့်ပါ။");
 }
-
-async function streamReply(chat, assistantMsg){
-  var key = getKey();
-  var history = chat.messages.filter(function(m){ return !m.error && m !== assistantMsg && m.text; });
-  var contents = history.map(function(m){
-    return { role: m.role === "user" ? "user" : "model", parts:[{ text:m.text }] };
+function safetyMessage(reason){
+  var map = {
+    SAFETY:"ဒီအကြောင်းအရာကို Google ရဲ့ safety စနစ်က ပိတ်လိုက်ပါတယ် (SAFETY)။ မေးခွန်းကို တခြားပုံစံနဲ့ ပြန်မေးကြည့်ပါ။",
+    PROHIBITED_CONTENT:"ဒီအကြောင်းအရာကို Google က တားမြစ်ထားလို့ မဖြေနိုင်ပါ (PROHIBITED_CONTENT)။ တခြားအကြောင်း မေးကြည့်ပါ။",
+    RECITATION:"အဖြေက မူပိုင်ခွင့်ရှိတဲ့ စာသားနဲ့ အရမ်းတူနေလို့ Google က ရပ်လိုက်ပါတယ် (RECITATION)။ အနှစ်ချုပ်/ကိုယ့်စကားနဲ့ ပြန်မေးကြည့်ပါ။",
+    SPII:"ကိုယ်ရေးအချက်အလက် ပါဝင်နိုင်လို့ Google က ရပ်လိုက်ပါတယ် (SPII)။ ကိုယ်ရေးအချက်အလက် မပါဘဲ ပြန်မေးပါ။",
+    BLOCKLIST:"တားမြစ်စကားလုံး ပါနေလို့ Google က ပိတ်လိုက်ပါတယ် (BLOCKLIST)။ စကားလုံး ပြောင်းပြီး ပြန်မေးပါ။",
+    MAX_TOKENS:"အဖြေ အရမ်းရှည်လို့ အလယ်မှာ ပြတ်သွားပါတယ် (MAX_TOKENS)။ “ဆက်ရေးပါ” လို့ ပြောပြီး ဆက်ခိုင်းလို့ရပါတယ်။"
+  };
+  return map[reason] || ("Google က အဖြေကို ရပ်လိုက်ပါတယ် (" + reason + ")။ တခြားပုံစံနဲ့ ပြန်မေးကြည့်ပါ။");
+}
+/* Validate one Gemini chunk; returns {text, sources, finishReason, blockReason,
+   sawCandidate} or throws {friendly} for API-level errors. Schema drift is
+   reported via sawCandidate=false instead of crashing. */
+function parseGeminiChunk(obj){
+  var out = { text:"", sources:[], finishReason:null, blockReason:null, sawCandidate:false };
+  if(!isObj(obj)) return out;
+  if(isObj(obj.error)){
+    throw { friendly:friendlyError(Number(obj.error.code) || 0, obj.error.message) };
+  }
+  if(isObj(obj.promptFeedback) && typeof obj.promptFeedback.blockReason === "string"){
+    out.blockReason = obj.promptFeedback.blockReason;
+  }
+  if(!Array.isArray(obj.candidates) || !obj.candidates.length) return out;
+  var cand = obj.candidates[0];
+  if(!isObj(cand)) return out;
+  out.sawCandidate = true;
+  if(typeof cand.finishReason === "string") out.finishReason = cand.finishReason;
+  if(isObj(cand.content) && Array.isArray(cand.content.parts)){
+    out.text = cand.content.parts.map(function(p){
+      return (isObj(p) && typeof p.text === "string") ? p.text : "";
+    }).join("");
+  }
+  try{
+    var chunks = cand.groundingMetadata.groundingChunks || [];
+    var seen = {};
+    chunks.forEach(function(c){
+      if(isObj(c) && isObj(c.web)){
+        var uri = safeUrl(c.web.uri);
+        if(uri && !seen[uri]){
+          seen[uri] = 1;
+          out.sources.push({ uri:uri, title:cleanStr(c.web.title, 300, uri) || uri });
+        }
+      }
+    });
+  }catch(e){}
+  return out;
+}
+function buildContents(chat, assistantMsg){
+  var history = chat.messages.filter(function(m){
+    return !m.error && m !== assistantMsg && typeof m.text === "string" && m.text;
   });
+  var total = history.length;
+  var kept = history.slice(-MAX_HISTORY_MESSAGES);
+  var chars = kept.reduce(function(n,m){ return n + m.text.length; }, 0);
+  while(kept.length > 1 && chars > MAX_HISTORY_CHARS){
+    chars -= kept[0].text.length;
+    kept.shift();
+  }
+  while(kept.length && kept[0].role !== "user") kept.shift();
+  var dropped = total - kept.length;
+  var contents = [];
+  kept.forEach(function(m){
+    var role = m.role === "user" ? "user" : "model";
+    var prev = contents[contents.length - 1];
+    if(prev && prev.role === role){
+      prev.parts[0].text += "\n\n" + m.text; /* merge consecutive same-role */
+    } else {
+      contents.push({ role:role, parts:[{ text:m.text }] });
+    }
+  });
+  return { contents:contents, dropped:dropped };
+}
+
+async function streamReply(chat, assistantMsg, gen){
+  var key = getKey();
+  var built = buildContents(chat, assistantMsg);
+  if(built.dropped > 0 && built.dropped !== chat.contextTrimmed){
+    toast("ℹ️ စာရှည်လာလို့ အဟောင်းဆုံး message " + built.dropped +
+          " ခုကို API ဆီ မပို့တော့ပါ (chat ထဲမှာ ကျန်ပါတယ်)။");
+  }
+  chat.contextTrimmed = built.dropped;
   var body = {
-    contents: contents,
+    contents: built.contents,
     systemInstruction: { parts:[{ text: chat.system }] },
     generationConfig: { temperature: state.settings.temperature, maxOutputTokens: 8192 }
   };
   if(state.settings.grounding) body.tools = [{ google_search:{} }];
 
-  abortCtrl = ("AbortController" in window) ? new AbortController() : null;
+  var connectTimer = setTimeout(function(){
+    gen.stopReason = gen.stopReason || "timeout";
+    try{ if(gen.controller) gen.controller.abort(); }catch(e){}
+  }, CONNECT_TIMEOUT_MS);
+  var overallTimer = setTimeout(function(){
+    gen.stopReason = gen.stopReason || "timeout";
+    stopGeneration(chat.id, "timeout");
+  }, STREAM_OVERALL_TIMEOUT_MS);
+  var idleTimer = null;
+  function armIdleTimer(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){
+      gen.stopReason = gen.stopReason || "timeout";
+      stopGeneration(chat.id, "timeout");
+    }, STREAM_IDLE_TIMEOUT_MS);
+  }
+  function timeoutError(){
+    return { friendly:"Google API က အချိန်ကြာလွန်းလို့ ရပ်လိုက်ပါတယ် (timeout)။ " +
+      "Connection နှေးနေနိုင်ပါတယ် — ခဏနေမှ ထပ်စမ်းပါ၊ ဒါမှမဟုတ် model အသေးပြောင်းသုံးပါ။" };
+  }
+
   var resp;
   try{
     resp = await fetch(API_BASE + "/models/" + encodeURIComponent(state.settings.model) +
@@ -816,120 +1291,173 @@ async function streamReply(chat, assistantMsg){
       method:"POST",
       headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
       body: JSON.stringify(body),
-      signal: abortCtrl ? abortCtrl.signal : undefined
+      signal: gen.controller ? gen.controller.signal : undefined
     });
   }catch(e){
-    if(e && e.name === "AbortError") throw { stopped:true };
+    clearTimeout(connectTimer); clearTimeout(overallTimer);
+    if(gen.stopReason === "timeout") throw timeoutError();
+    if((e && e.name === "AbortError") || gen.stopReason === "user") throw { stopped:true };
+    if(gen.stopReason === "discard") throw { discarded:true };
     if(!navigator.onLine) throw { friendly:"အင်တာနက် မရှိပါ (offline)။ Connection ပြန်ရမှ ထပ်စမ်းပါ။" };
     throw { friendly:"Google API ဆီ ဆက်သွယ်လို့ မရပါ။ အင်တာနက် connection စစ်ပြီး ထပ်စမ်းပါ။ (" + (e && e.message || e) + ")" };
   }
+  clearTimeout(connectTimer);
   if(!resp.ok){
+    clearTimeout(overallTimer);
     var apiMsg = "";
     try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
     throw { friendly: friendlyError(resp.status, apiMsg) };
   }
-  if(!resp.body || !resp.body.getReader){
-    var data = await resp.json().catch(function(){ return null; });
-    var t = extractText(data);
-    if(t) assistantMsg.text = t;
-    return;
+
+  var finishReason = null, blockReason = null, sawCandidate = false, sawAnyChunk = false;
+  function applyChunk(obj){
+    var parsed = parseGeminiChunk(obj);
+    sawAnyChunk = true;
+    if(parsed.sawCandidate) sawCandidate = true;
+    if(parsed.text) assistantMsg.text += parsed.text;
+    if(parsed.sources.length) assistantMsg.sources = parsed.sources;
+    if(parsed.finishReason) finishReason = parsed.finishReason;
+    if(parsed.blockReason) blockReason = parsed.blockReason;
   }
-  var reader = resp.body.getReader(), decoder = new TextDecoder(), buf = "", lastPaint = 0;
-  while(true){
-    var chunk;
-    try{ chunk = await reader.read(); }
-    catch(e){
-      if(e && e.name === "AbortError") throw { stopped:true };
-      throw { friendly:"အဖြေ လာနေတုန်း connection ပြတ်သွားပါတယ်။ ထပ်စမ်းကြည့်ပါ။" };
+  function finishChecks(){
+    if(blockReason && !assistantMsg.text) throw { friendly:safetyMessage(blockReason) };
+    if(blockReason) assistantMsg.notice = safetyMessage(blockReason);
+    if(finishReason && finishReason !== "STOP"){
+      if(!assistantMsg.text) throw { friendly:safetyMessage(finishReason) };
+      assistantMsg.notice = safetyMessage(finishReason);
     }
-    if(chunk.done) break;
-    buf += decoder.decode(chunk.value, { stream:true });
-    var lines = buf.split("\n"); buf = lines.pop();
-    for(var i=0;i<lines.length;i++){
-      var line = lines[i].trim();
-      if(line.indexOf("data:") !== 0) continue;
+    if(!assistantMsg.text && !sawCandidate && sawAnyChunk){
+      throw { friendly:"Google ရဲ့ အဖြေပုံစံ ပြောင်းသွားနိုင်ပါတယ် (response schema မကိုက်ပါ)။ " +
+        "Model ပြောင်းစမ်းပါ၊ ဆက်ဖြစ်နေရင် ခဏနေမှ ထပ်စမ်းပါ။" };
+    }
+  }
+
+  try{
+    if(!resp.body || !resp.body.getReader){
+      var data = await resp.json().catch(function(){ return null; });
+      if(data) applyChunk(data);
+      finishChecks();
+      return;
+    }
+    var reader = resp.body.getReader();
+    gen.reader = reader;
+    var decoder = new TextDecoder(), buf = "", lastPaint = 0, streamDone = false;
+    function processLine(line){
+      line = line.trim();
+      if(line.indexOf("data:") !== 0) return;
       var payload = line.slice(5).trim();
-      if(!payload || payload === "[DONE]") continue;
-      var obj; try{ obj = JSON.parse(payload); }catch(e){ continue; }
-      var piece = extractText(obj);
-      if(piece) assistantMsg.text += piece;
-      var srcs = extractSources(obj);
-      if(srcs.length) assistantMsg.sources = srcs;
-      var block = obj && obj.promptFeedback && obj.promptFeedback.blockReason;
-      if(block) throw { friendly:"ဒီမေးခွန်းကို Google ရဲ့ safety စနစ်က ပိတ်လိုက်ပါတယ် ("+block+")။ တခြားပုံစံနဲ့ ပြန်မေးကြည့်ပါ။" };
+      if(!payload || payload === "[DONE]") return;
+      var obj;
+      try{ obj = JSON.parse(payload); }
+      catch(e){ sawAnyChunk = true; return; } /* malformed chunk: skip, drift check at end */
+      applyChunk(obj);
     }
-    var now = Date.now();
-    if(now - lastPaint > 60){ lastPaint = now; renderMessages(true); }
+    armIdleTimer();
+    try{
+      while(true){
+        var chunk;
+        try{ chunk = await reader.read(); }
+        catch(e){
+          if(gen.stopReason === "timeout") throw timeoutError();
+          if((e && e.name === "AbortError") || gen.stopReason === "user") throw { stopped:true };
+          if(gen.stopReason === "discard") throw { discarded:true };
+          throw { friendly:"အဖြေ လာနေတုန်း connection ပြတ်သွားပါတယ်။ ထပ်စမ်းကြည့်ပါ။" };
+        }
+        if(chunk.done){ streamDone = true; break; }
+        armIdleTimer();
+        buf += decoder.decode(chunk.value, { stream:true });
+        var lines = buf.split("\n"); buf = lines.pop();
+        for(var i=0;i<lines.length;i++) processLine(lines[i]);
+        var now = Date.now();
+        if(now - lastPaint > 60){
+          lastPaint = now;
+          if(state.activeId === chat.id) renderMessages(true);
+        }
+      }
+      /* Flush decoder + trailing buffer: the last SSE chunk may have no
+         trailing newline and must not be lost. */
+      buf += decoder.decode();
+      if(buf.trim()) buf.split("\n").forEach(processLine);
+      buf = "";
+    } finally {
+      clearTimeout(idleTimer);
+      if(!streamDone){
+        try{ await reader.cancel(); }catch(e){}
+      }
+      try{ reader.releaseLock(); }catch(e){}
+      if(gen.reader === reader) gen.reader = null;
+    }
+    if(gen.stopReason === "timeout") throw timeoutError();
+    if(gen.stopReason === "user") throw { stopped:true };
+    if(gen.stopReason === "discard") throw { discarded:true };
+    finishChecks();
+  } finally {
+    clearTimeout(overallTimer);
+    clearTimeout(idleTimer);
   }
 }
-function extractText(obj){
-  try{
-    var parts = obj.candidates[0].content.parts || [];
-    return parts.map(function(p){ return p.text || ""; }).join("");
-  }catch(e){ return ""; }
-}
-function extractSources(obj){
-  try{
-    var chunks = obj.candidates[0].groundingMetadata.groundingChunks || [];
-    var seen = {}, out = [];
-    chunks.forEach(function(c){
-      if(c.web && c.web.uri && !seen[c.web.uri]){
-        seen[c.web.uri] = 1;
-        out.push({ uri:c.web.uri, title:c.web.title || c.web.uri });
-      }
-    });
-    return out;
-  }catch(e){ return []; }
-}
 
-function setGenerating(on){
-  generating = on;
-  var btn = $("sendBtn");
-  btn.classList.toggle("stop", on);
-  btn.setAttribute("aria-label", on ? "ရပ်ရန်" : "ပို့ရန်");
-  $("sendIcon").innerHTML = on
-    ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'
-    : '<path d="M12 19V5m-6 6 6-6 6 6"/>';
-}
-
-async function runGeneration(chat){
+async function runGeneration(chat, gen){
   var assistantMsg = { role:"assistant", text:"", ts:Date.now(), streaming:true };
   chat.messages.push(assistantMsg);
-  setGenerating(true); renderMessages();
+  updateSendButton();
+  if(state.activeId === chat.id) renderMessages();
+  renderChatList();
   try{
-    await streamReply(chat, assistantMsg);
-    if(!assistantMsg.text){
+    await streamReply(chat, assistantMsg, gen);
+    if(!assistantMsg.text && !assistantMsg.error){
       assistantMsg.error = "အဖြေ ဘာမှ မလာပါ။ Model ပြောင်းစမ်းတာ ဒါမှမဟုတ် မေးခွန်းကို တခြားပုံစံ ပြန်မေးကြည့်ပါ။";
     }
   }catch(e){
-    if(e && e.stopped){
+    if(e && e.discarded){
+      /* chat replaced/wiped mid-generation: drop quietly */
+    } else if(e && e.stopped){
       assistantMsg.stopped = true;
-      if(!assistantMsg.text) assistantMsg.text = "";
+    } else if(assistantMsg.text){
+      /* Keep the partial reply visible; explain why it stopped. */
+      assistantMsg.notice = (e && e.friendly) || "အဖြေ မပြီးခင် ရပ်သွားပါတယ်။";
     } else {
       assistantMsg.error = (e && e.friendly) || "မမျှော်လင့်တဲ့ အမှား ဖြစ်သွားပါတယ်။ ထပ်စမ်းကြည့်ပါ။";
-      assistantMsg.text = assistantMsg.text || "";
     }
   }finally{
     delete assistantMsg.streaming;
+    var discarded = gen.stopReason === "discard";
     if(assistantMsg.stopped && !assistantMsg.text){
       chat.messages = chat.messages.filter(function(m){ return m !== assistantMsg; });
-      toast("ရပ်လိုက်ပါပြီ");
+      if(!discarded) toast("ရပ်လိုက်ပါပြီ");
     }
     chat.updatedAt = Date.now();
-    setGenerating(false);
-    saveState(); renderAll();
+    releaseGeneration(chat, gen);
+    if(!discarded){
+      saveState();
+      renderAll();
+      if(state.activeId !== chat.id && assistantMsg.text){
+        toast("✅ “" + chat.title + "” မှာ အဖြေရပါပြီ");
+      }
+    } else {
+      updateSendButton();
+    }
   }
 }
-
-function sendText(text){
-  text = String(text || "").trim();
-  if(!text || generating) return;
+function guardCanSend(){
+  if(!navigator.onLine){
+    toast("📴 အင်တာနက် မရှိပါ (offline) — connection ပြန်ရမှ ပို့ပါ။");
+    return false;
+  }
   if(!getKey()){
     toast("အရင်ဆုံး Gemini API key ထည့်ပါ");
     openSettings();
-    return;
+    return false;
   }
+  return true;
+}
+function sendText(text){
+  text = String(text || "").trim();
+  if(!text) return false;
+  if(!guardCanSend()) return false;
   var chat = activeChat();
+  var gen = reserveGeneration(chat);   /* synchronous lock before mutating */
+  if(!gen) return false;
   chat.messages.push({ role:"user", text:text, ts:Date.now() });
   if(chat.messages.filter(function(m){return m.role==="user";}).length === 1 &&
      (chat.title === "Chat အသစ်")){
@@ -937,40 +1465,58 @@ function sendText(text){
   }
   chat.updatedAt = Date.now();
   saveState(); renderAll();
-  runGeneration(chat);
+  runGeneration(chat, gen);
+  return true;
 }
 function regenerate(){
-  if(generating) return;
   var chat = activeChat();
   var last = chat.messages[chat.messages.length-1];
   if(!last || last.role !== "assistant") return;
-  if(!getKey()){ openSettings(); return; }
+  if(!guardCanSend()) return;
+  var gen = reserveGeneration(chat);
+  if(!gen) return;
   chat.messages.pop();
   saveState(); renderAll();
-  runGeneration(chat);
+  runGeneration(chat, gen);
 }
 function retryFrom(idx){
-  if(generating) return;
-  if(!getKey()){ openSettings(); return; }
   var chat = activeChat();
+  if(!guardCanSend()) return;
+  var gen = reserveGeneration(chat);
+  if(!gen) return;
   chat.messages = chat.messages.slice(0, idx); /* drop the error bubble, keep the question */
   saveState(); renderAll();
-  runGeneration(chat);
+  runGeneration(chat, gen);
 }
 
 /* ---------- settings ---------- */
+function maskedKeyHint(){
+  var key = getKey();
+  if(!key) return "သိမ်းထားတဲ့ key မရှိသေးပါ။";
+  return "သိမ်းထားတဲ့ key: •••••••• (အပြည့်မပြပါ၊ စာလုံး " + key.length + " လုံး) — " +
+         "ဒီ browser ထဲမှာပဲ ရှိပြီး shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။";
+}
 function openSettings(){
   $("keyInput").value = getKey();
+  $("keyInput").type = "password";
+  $("toggleKeyBtn").textContent = "ပြရန်";
+  $("keyMaskedHint").textContent = maskedKeyHint();
   $("keyStatus").textContent = ""; $("keyStatus").className = "status-line";
   $("modelStatus").textContent = ""; $("backupStatus").textContent = "";
   fillModelSelect(currentModelList);
   $("tempRange").value = state.settings.temperature;
   $("tempVal").textContent = Number(state.settings.temperature).toFixed(2);
   $("groundingToggle").checked = !!state.settings.grounding;
-  $("settingsOverlay").classList.add("open");
-  setTimeout(function(){ if(!getKey()) $("keyInput").focus(); }, 60);
+  $("themeSelect").value = state.settings.theme;
+  openOverlay("settingsOverlay", !getKey() ? $("keyInput") : $("closeSettingsBtn"));
 }
-function closeSettings(){ $("settingsOverlay").classList.remove("open"); }
+function closeSettings(){
+  closeOverlay("settingsOverlay");
+  /* Re-mask and clear the field so the key is not left sitting in the DOM. */
+  $("keyInput").value = "";
+  $("keyInput").type = "password";
+  $("toggleKeyBtn").textContent = "ပြရန်";
+}
 
 var currentModelList = DEFAULT_MODELS.slice();
 function fillModelSelect(list){
@@ -985,14 +1531,52 @@ function setStatus(id, msg, ok){
   var el = $(id); el.textContent = msg;
   el.className = "status-line " + (ok ? "ok" : "err");
 }
+function keyFingerprint(key){
+  var h = 5381;
+  for(var i=0;i<key.length;i++) h = ((h << 5) + h + key.charCodeAt(i)) >>> 0;
+  return h.toString(36) + ":" + key.length;
+}
+function readModelCache(key){
+  try{
+    var raw = localStorage.getItem(LS_MODEL_CACHE);
+    if(!raw) return null;
+    var c = JSON.parse(raw);
+    if(!isObj(c) || c.fp !== keyFingerprint(key)) return null;
+    if(!isFinite(Number(c.ts)) || Date.now() - Number(c.ts) > MODEL_CACHE_TTL_MS) return null;
+    if(!Array.isArray(c.models)) return null;
+    var models = c.models.filter(validModelName).slice(0, 300);
+    return models.length ? { models:models, ageMin:Math.max(0, Math.round((Date.now()-Number(c.ts))/60000)) } : null;
+  }catch(e){ return null; }
+}
+function writeModelCache(key, models){
+  try{
+    localStorage.setItem(LS_MODEL_CACHE, JSON.stringify({
+      fp:keyFingerprint(key), ts:Date.now(), models:models.slice(0,300)
+    }));
+  }catch(e){}
+}
+function clearModelCache(){
+  try{ localStorage.removeItem(LS_MODEL_CACHE); }catch(e){}
+}
 async function apiGet(path, key){
+  if(!navigator.onLine) throw new Error("အင်တာနက် မရှိပါ (offline)။ Connection ပြန်ရမှ ထပ်စမ်းပါ။");
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timedOut = false;
+  var timer = setTimeout(function(){
+    timedOut = true;
+    try{ if(ctrl) ctrl.abort(); }catch(e){}
+  }, API_GET_TIMEOUT_MS);
   var resp;
   try{
-    resp = await fetch(API_BASE + path, { headers:{ "x-goog-api-key":key } });
+    resp = await fetch(API_BASE + path, {
+      headers:{ "x-goog-api-key":key },
+      signal: ctrl ? ctrl.signal : undefined
+    });
   }catch(e){
+    if(timedOut) throw new Error("Google API က အချိန်ကြာလွန်းလို့ ရပ်လိုက်ပါတယ် (timeout ၁၅ စက္ကန့်)။ Connection စစ်ပြီး ထပ်စမ်းပါ။");
     if(!navigator.onLine) throw new Error("အင်တာနက် မရှိပါ (offline)။ Connection ပြန်ရမှ ထပ်စမ်းပါ။");
     throw new Error("Google API ဆီ ဆက်သွယ်လို့ မရပါ။ အင်တာနက် စစ်ပြီး ထပ်စမ်းပါ။");
-  }
+  } finally { clearTimeout(timer); }
   if(!resp.ok){
     var apiMsg = "";
     try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
@@ -1000,16 +1584,93 @@ async function apiGet(path, key){
   }
   return resp.json();
 }
-async function fetchModels(key){
+/* Returns {models, cached, ageMin}. force=true always hits the network
+   (used by "Key စမ်းရန်" so the key is really validated). */
+async function fetchModels(key, force){
+  if(!force){
+    var cached = readModelCache(key);
+    if(cached) return { models:cached.models, cached:true, ageMin:cached.ageMin };
+  }
   var data = await apiGet("/models?pageSize=200", key);
-  var models = (data.models || [])
+  var models = (Array.isArray(data && data.models) ? data.models : [])
     .filter(function(m){
-      return (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1;
+      return isObj(m) && Array.isArray(m.supportedGenerationMethods) &&
+             m.supportedGenerationMethods.indexOf("generateContent") !== -1;
     })
     .map(function(m){ return String(m.name || "").replace(/^models\//,""); })
-    .filter(Boolean)
+    .filter(validModelName)
     .sort();
-  return models;
+  if(models.length) writeModelCache(key, models);
+  return { models:models, cached:false, ageMin:0 };
+}
+
+/* ---------- overlays: focus trap, aria, focus restoration ---------- */
+var overlayStack = []; /* [{id, returnFocus}] — last is topmost */
+function focusableIn(root){
+  return Array.prototype.filter.call(
+    root.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),' +
+      'select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'),
+    function(el){ return el.offsetParent !== null || el === document.activeElement; }
+  );
+}
+function syncOverlayAria(){
+  ["settingsOverlay","modalOverlay"].forEach(function(id){
+    var el = $(id);
+    var idx = overlayStack.findIndex(function(o){ return o.id === id; });
+    var isTop = idx !== -1 && idx === overlayStack.length - 1;
+    el.classList.toggle("open", idx !== -1);
+    el.setAttribute("aria-hidden", isTop ? "false" : "true");
+    try{ el.inert = !isTop; }catch(e){}
+  });
+  var app = $("app");
+  var anyOpen = overlayStack.length > 0;
+  app.setAttribute("aria-hidden", anyOpen ? "true" : "false");
+  try{ app.inert = anyOpen; }catch(e){}
+}
+function openOverlay(id, focusEl){
+  if(overlayStack.some(function(o){ return o.id === id; })) return;
+  overlayStack.push({ id:id, returnFocus:document.activeElement });
+  syncOverlayAria();
+  var target = focusEl || focusableIn($(id))[0];
+  if(target) target.focus();
+  setTimeout(function(){
+    if(target && document.activeElement !== target &&
+       overlayStack.length && overlayStack[overlayStack.length-1].id === id) target.focus();
+  }, 60);
+}
+function closeOverlay(id){
+  var idx = overlayStack.findIndex(function(o){ return o.id === id; });
+  if(idx === -1) return;
+  var entry = overlayStack[idx];
+  overlayStack.splice(idx, 1);
+  syncOverlayAria();
+  var back = entry.returnFocus;
+  setTimeout(function(){
+    var restored = false;
+    if(back && document.contains(back) && typeof back.focus === "function" &&
+       !back.closest("[inert]") && back.offsetParent !== null){
+      try{ back.focus(); restored = document.activeElement === back; }catch(e){}
+    }
+    if(!restored && !overlayStack.length && !sidebarOpenMobile()){
+      var input = $("input");
+      if(input) input.focus();
+    }
+  }, 30);
+}
+function trapTab(e){
+  if(e.key !== "Tab") return;
+  var root = null;
+  if(overlayStack.length) root = $(overlayStack[overlayStack.length-1].id);
+  else if(sidebarOpenMobile()) root = $("sidebar");
+  if(!root) return;
+  var items = focusableIn(root);
+  if(!items.length) return;
+  var first = items[0], last = items[items.length-1];
+  if(e.shiftKey && document.activeElement === first){
+    e.preventDefault(); last.focus();
+  } else if(!e.shiftKey && document.activeElement === last){
+    e.preventDefault(); first.focus();
+  }
 }
 
 /* ---------- modal ---------- */
@@ -1024,19 +1685,85 @@ function openModal(opts){
   ok.textContent = opts.ok || "လုပ်မယ်";
   ok.className = "btn " + (opts.danger ? "danger" : "primary");
   modalOnOk = opts.onOk;
-  $("modalOverlay").classList.add("open");
-  setTimeout(function(){ (opts.input != null ? $("modalInput") : ok).focus(); }, 60);
+  openOverlay("modalOverlay", opts.input != null ? $("modalInput") : ok);
 }
-function closeModal(){ $("modalOverlay").classList.remove("open"); modalOnOk = null; }
+function closeModal(){
+  closeOverlay("modalOverlay");
+  modalOnOk = null;
+  $("modalInput").value = "";
+}
 
 /* ---------- sidebar (mobile) ---------- */
-function openSidebar(){ $("sidebar").classList.add("open"); $("scrim").classList.add("show"); }
-function closeSidebar(){ $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); }
+var sidebarReturnFocus = null;
+function isMobileLayout(){
+  return window.matchMedia && window.matchMedia("(max-width:820px)").matches;
+}
+function sidebarOpenMobile(){
+  return isMobileLayout() && $("sidebar").classList.contains("open");
+}
+function syncSidebarAria(){
+  var mobile = isMobileLayout();
+  var open = $("sidebar").classList.contains("open");
+  $("menuBtn").setAttribute("aria-expanded", mobile && open ? "true" : "false");
+  var sb = $("sidebar");
+  if(mobile && !open){
+    sb.setAttribute("aria-hidden","true");
+    try{ sb.inert = true; }catch(e){}
+  } else {
+    sb.removeAttribute("aria-hidden");
+    try{ sb.inert = false; }catch(e){}
+  }
+  var main = $("main");
+  if(mobile && open && !overlayStack.length){
+    main.setAttribute("aria-hidden","true");
+    try{ main.inert = true; }catch(e){}
+  } else if(!overlayStack.length){
+    main.removeAttribute("aria-hidden");
+    try{ main.inert = false; }catch(e){}
+  }
+}
+function openSidebar(){
+  sidebarReturnFocus = document.activeElement;
+  $("sidebar").classList.add("open");
+  $("scrim").classList.add("show");
+  syncSidebarAria();
+  setTimeout(function(){
+    var first = $("sidebar").querySelector(".chat-main, button");
+    if(first) first.focus();
+  }, 60);
+}
+function closeSidebar(skipFocus){
+  var wasOpen = $("sidebar").classList.contains("open");
+  $("sidebar").classList.remove("open");
+  $("scrim").classList.remove("show");
+  syncSidebarAria();
+  if(wasOpen && !skipFocus && sidebarReturnFocus && document.contains(sidebarReturnFocus)){
+    try{ sidebarReturnFocus.focus(); }catch(e){}
+  }
+  sidebarReturnFocus = null;
+}
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  var theme = state.settings.theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  var dark = theme === "dark" || theme === "contrast" ||
+    (theme === "system" && window.matchMedia &&
+     window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var meta = $("themeColorMeta");
+  if(meta) meta.setAttribute("content",
+    theme === "contrast" ? "#000000" : (dark ? "#0a0d13" : "#f4f6fb"));
+}
 
 /* ---------- backup ---------- */
-function exportBackup(){
+function doExportBackup(){
+  var chats = state.chats.map(function(c){
+    var copy = JSON.parse(JSON.stringify(c));
+    copy.messages.forEach(function(m){ delete m.streaming; });
+    return copy;
+  });
   var payload = { app:"ai-studio-demo", version:1, exportedAt:new Date().toISOString(),
-                  chats:state.chats, activeId:state.activeId, settings:state.settings };
+                  chats:chats, activeId:state.activeId, settings:state.settings };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
@@ -1044,29 +1771,48 @@ function exportBackup(){
   a.download = "ai-studio-demo-backup-" + new Date().toISOString().slice(0,10) + ".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  setStatus("backupStatus", "Backup ထုတ်ပြီးပါပြီ ✓ (API key မပါပါ)", true);
+  setStatus("backupStatus", "Backup ထုတ်ပြီးပါပြီ ✓ (API key မပါပါ — chat စာတွေတော့ အပြည့်ပါပါတယ်)", true);
+  toast("Backup ထုတ်ပြီးပါပြီ ✓ လုံခြုံတဲ့နေရာမှာ သိမ်းပါ");
+}
+function exportBackup(){
+  var msgCount = state.chats.reduce(function(n,c){ return n + c.messages.length; }, 0);
+  openModal({ title:"Backup ထုတ်မလား?",
+    body:"Backup ဖိုင်ထဲမှာ chat " + state.chats.length + " ခု၊ message " + msgCount +
+      " ခုရဲ့ စာသားအပြည့်အစုံ ပါပါမယ် (API key မပါပါ)။ ကိုယ်ရေးစာတွေ ပါနိုင်လို့ " +
+      "ဖိုင်ကို လုံခြုံတဲ့နေရာမှာ သိမ်းပြီး သူများကို မပို့ပါနဲ့။",
+    ok:"ထုတ်မယ်",
+    onOk:function(){ doExportBackup(); }});
 }
 function importBackup(file){
+  if(file.size > MAX_IMPORT_BYTES){
+    setStatus("backupStatus", "ဖိုင်က အရမ်းကြီးပါတယ် (၁၀ MB ကျော်) — backup ဖိုင် ဟုတ်ရဲ့လား စစ်ပါ။", false);
+    return;
+  }
   var reader = new FileReader();
   reader.onload = function(){
     var data;
     try{ data = JSON.parse(String(reader.result)); }
     catch(e){ setStatus("backupStatus", "ဒီဖိုင်က JSON မဟုတ်ပါ / ပျက်နေပါတယ်။", false); return; }
-    if(!data || data.app !== "ai-studio-demo" || !Array.isArray(data.chats) || !data.chats.length){
+    if(!isObj(data) || data.app !== "ai-studio-demo" || !Array.isArray(data.chats) || !data.chats.length){
       setStatus("backupStatus", "ဒါက AI Studio Demo backup ဖိုင် မဟုတ်ပါ။", false); return;
     }
-    var valid = data.chats.every(function(c){
-      return c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.messages);
-    });
-    if(!valid){ setStatus("backupStatus", "Backup ထဲက data ပုံစံ မမှန်ပါ။", false); return; }
+    var clean = sanitizeState(data);
+    if(!clean){
+      setStatus("backupStatus", "Backup ထဲက data ပုံစံ မမှန်လို့ မထည့်ပါ။ လက်ရှိ chat တွေ မပျက်ပါဘူး။", false);
+      return;
+    }
+    var droppedNote = (clean.droppedChats || clean.droppedMessages)
+      ? " ပုံစံမမှန်တဲ့ chat " + clean.droppedChats + " ခုနဲ့ message " + clean.droppedMessages +
+        " ခုကို ကျော်သွားပါမယ်။"
+      : "";
     openModal({ title:"Backup ပြန်ထည့်မလား?",
-      body:"လက်ရှိ chat "+state.chats.length+" ခုကို backup ထဲက chat "+data.chats.length+" ခုနဲ့ အစားထိုးပါမယ်။ API key ကို မထိပါဘူး။",
+      body:"လက်ရှိ chat "+state.chats.length+" ခုကို backup ထဲက chat "+clean.state.chats.length+
+        " ခုနဲ့ အစားထိုးပါမယ်။ API key ကို မထိပါဘူး။" + droppedNote,
       ok:"အစားထိုးမယ်", danger:true,
       onOk:function(){
-        state.chats = data.chats;
-        if(!state.chats.some(function(c){return c.id==="nova";})) state.chats.unshift(novaChat());
-        state.activeId = state.chats.some(function(c){return c.id===data.activeId;}) ? data.activeId : "nova";
-        if(data.settings) state.settings = Object.assign(state.settings, data.settings);
+        stopAllGenerations("discard");
+        state = clean.state;
+        applyTheme();
         saveState(); renderAll(); closeSettings();
         toast("Backup ပြန်ထည့်ပြီးပါပြီ ✓");
       }});
@@ -1082,26 +1828,51 @@ function autoGrow(){
   ta.style.height = Math.min(ta.scrollHeight, 150) + "px";
 }
 function submitInput(){
-  if(generating){
-    if(abortCtrl) abortCtrl.abort();
+  var now = Date.now();
+  if(now - lastSubmitAt < 500) return; /* double-tap / double-Enter guard */
+  lastSubmitAt = now;
+  if(isGenerating(state.activeId)){
+    stopGeneration(state.activeId, "user");
     return;
   }
   var text = $("input").value;
   if(!text.trim()) return;
-  $("input").value = ""; autoGrow();
-  sendText(text);
+  if(sendText(text)){
+    $("input").value = ""; autoGrow();
+  }
+}
+function syncViewportOffset(){
+  var vv = window.visualViewport;
+  var offset = 0;
+  if(vv) offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  document.documentElement.style.setProperty("--vv-offset", offset + "px");
 }
 
 document.addEventListener("DOMContentLoaded", function(){
+  applyTheme();
   renderPresets();
   renderAll();
+  syncSidebarAria();
+  syncOverlayAria();
+  updateOfflineUI();
   autoGrow();
+  syncViewportOffset();
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", syncViewportOffset);
+    window.visualViewport.addEventListener("scroll", syncViewportOffset);
+  }
+  window.addEventListener("resize", function(){ syncSidebarAria(); syncViewportOffset(); });
+  if(window.matchMedia){
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if(mq.addEventListener) mq.addEventListener("change", applyTheme);
+  }
 
   $("newChatBtn").addEventListener("click", function(){ newChat(PRESETS[0]); });
   $("menuBtn").addEventListener("click", openSidebar);
-  $("scrim").addEventListener("click", closeSidebar);
-  $("openSettingsBtn").addEventListener("click", function(){ closeSidebar(); openSettings(); });
+  $("scrim").addEventListener("click", function(){ closeSidebar(); });
+  $("openSettingsBtn").addEventListener("click", function(){ closeSidebar(true); openSettings(); });
   $("bannerKeyBtn").addEventListener("click", openSettings);
+  $("storageExportBtn").addEventListener("click", exportBackup);
   $("closeSettingsBtn").addEventListener("click", closeSettings);
   $("settingsOverlay").addEventListener("click", function(e){
     if(e.target === this) closeSettings();
@@ -1119,24 +1890,36 @@ document.addEventListener("DOMContentLoaded", function(){
     if(e.key === "Enter"){ e.preventDefault(); $("modalOk").click(); }
   });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ closeModal(); closeSettings(); closeSidebar(); }
+    trapTab(e);
+    if(e.key === "Escape"){
+      if(overlayStack.length){
+        var top = overlayStack[overlayStack.length-1].id;
+        if(top === "modalOverlay") closeModal(); else closeSettings();
+      } else if(sidebarOpenMobile()){
+        closeSidebar();
+      }
+    }
   });
 
   $("clearChatBtn").addEventListener("click", function(){
     var chat = activeChat();
+    if(isGenerating(chat.id)){
+      toast("အဖြေလာနေတုန်းပါ — ⏹ ရပ်ပြီးမှ စာတွေ ရှင်းပါ။");
+      return;
+    }
     if(!chat.messages.length){ toast("ရှင်းစရာ စာ မရှိသေးပါ"); return; }
     openModal({ title:"စာတွေ ရှင်းမလား?",
-      body:"“"+chat.title+"” ထဲက စာအားလုံးကို ဖျက်ပါမယ်။ Chat ကိုယ်တိုင်တော့ ကျန်နေပါမယ်။",
+      body:"“"+chat.title+"” ထဲက စာအားလုံးကို ဖျက်ပါမယ်။ Chat ကိုယ်တိုင်တော့ ကျန်နေပါမယ်။ ပြန်ယူလို့ မရပါဘူး။",
       ok:"ရှင်းမယ်", danger:true,
       onOk:function(){
-        chat.messages = []; chat.updatedAt = Date.now();
+        chat.messages = []; chat.contextTrimmed = 0; chat.updatedAt = Date.now();
         saveState(); renderAll(); toast("ရှင်းပြီးပါပြီ");
       }});
   });
 
   $("input").addEventListener("input", autoGrow);
   $("input").addEventListener("keydown", function(e){
-    if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
+    if(e.key === "Enter" && !e.shiftKey && !e.isComposing && !e.repeat){
       e.preventDefault(); submitInput();
     }
   });
@@ -1152,14 +1935,22 @@ document.addEventListener("DOMContentLoaded", function(){
   $("saveKeyBtn").addEventListener("click", function(){
     var key = $("keyInput").value.trim();
     if(!key){ setStatus("keyStatus", "Key အရင် ထည့်ပါ။", false); return; }
+    if(/\s/.test(key) || key.length < 20){
+      setStatus("keyStatus", "Key ပုံစံ မမှန်သလိုပါ — space မပါဘဲ အပြည့်အစုံ ကူးထည့်ထားလား စစ်ပါ။", false);
+      return;
+    }
     try{ localStorage.setItem(LS_KEY, key); }
     catch(e){ setStatus("keyStatus", "Browser storage ထဲ သိမ်းလို့ မရပါ။", false); return; }
-    setStatus("keyStatus", "Key သိမ်းပြီးပါပြီ ✓ “Key စမ်းရန်” နဲ့ စစ်ကြည့်ပါ။", true);
+    clearModelCache();
+    $("keyMaskedHint").textContent = maskedKeyHint();
+    setStatus("keyStatus", "Key သိမ်းပြီးပါပြီ ✓ “Key စမ်းရန်” နဲ့ စစ်ကြည့်ပါ။ Shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။", true);
     renderHeader(); renderMessages(true);
   });
   $("deleteKeyBtn").addEventListener("click", function(){
     try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    clearModelCache();
     $("keyInput").value = "";
+    $("keyMaskedHint").textContent = maskedKeyHint();
     setStatus("keyStatus", "Key ဖျက်ပြီးပါပြီ။ Chat တွေတော့ ကျန်နေပါသေးတယ်။", true);
     renderHeader(); renderMessages(true);
   });
@@ -1169,16 +1960,17 @@ document.addEventListener("DOMContentLoaded", function(){
     this.disabled = true;
     setStatus("keyStatus", "စမ်းနေပါတယ်…", true);
     try{
-      var models = await fetchModels(key);
-      setStatus("keyStatus", "Key အလုပ်လုပ်ပါတယ် ✓ Model " + models.length + " ခု သုံးလို့ရပါတယ်။", true);
-      if(models.length){ currentModelList = models; fillModelSelect(models); }
+      var result = await fetchModels(key, true); /* always live: really validates */
+      setStatus("keyStatus", "Key အလုပ်လုပ်ပါတယ် ✓ Model " + result.models.length + " ခု သုံးလို့ရပါတယ်။", true);
+      if(result.models.length){ currentModelList = result.models; fillModelSelect(result.models); }
     }catch(e){
       setStatus("keyStatus", e.message || "Key စမ်းလို့ မရပါ။", false);
     }finally{ this.disabled = false; }
   });
 
-  /* settings: model + generation */
+  /* settings: model + generation + theme */
   $("modelSelect").addEventListener("change", function(){
+    if(!validModelName(this.value)) return;
     state.settings.model = this.value;
     saveState(); renderHeader();
     setStatus("modelStatus", "Model ပြောင်းပြီးပါပြီ: " + this.value, true);
@@ -1189,16 +1981,20 @@ document.addEventListener("DOMContentLoaded", function(){
     this.disabled = true;
     setStatus("modelStatus", "Model စာရင်း ယူနေပါတယ်…", true);
     try{
-      var models = await fetchModels(key);
-      if(!models.length) throw new Error("သုံးလို့ရတဲ့ model မတွေ့ပါ။");
-      currentModelList = models; fillModelSelect(models);
-      setStatus("modelStatus", "Model " + models.length + " ခု ရပါပြီ ✓ ကြိုက်တာ ရွေးပါ။", true);
+      var result = await fetchModels(key, false); /* 1h cache */
+      if(!result.models.length) throw new Error("သုံးလို့ရတဲ့ model မတွေ့ပါ။");
+      currentModelList = result.models; fillModelSelect(result.models);
+      setStatus("modelStatus",
+        "Model " + result.models.length + " ခု ရပါပြီ ✓" +
+        (result.cached ? " (cache ထဲက ပြတာပါ — " + result.ageMin + " မိနစ်က ယူထားတာ၊ ၁ နာရီအထိ သုံးပါမယ်)" : "") +
+        " ကြိုက်တာ ရွေးပါ။", true);
     }catch(e){
       setStatus("modelStatus", e.message || "Model စာရင်း ယူလို့ မရပါ။", false);
     }finally{ this.disabled = false; }
   });
   $("tempRange").addEventListener("input", function(){
-    state.settings.temperature = parseFloat(this.value);
+    var v = parseFloat(this.value);
+    state.settings.temperature = isFinite(v) ? Math.min(2, Math.max(0, v)) : 0.7;
     $("tempVal").textContent = state.settings.temperature.toFixed(2);
     saveState();
   });
@@ -1206,6 +2002,13 @@ document.addEventListener("DOMContentLoaded", function(){
     state.settings.grounding = this.checked;
     saveState();
     toast(this.checked ? "Web search grounding ဖွင့်ထားပါတယ်" : "Web search grounding ပိတ်ထားပါတယ်");
+  });
+  $("themeSelect").addEventListener("change", function(){
+    if(THEMES.indexOf(this.value) === -1) return;
+    state.settings.theme = this.value;
+    applyTheme();
+    saveState();
+    toast("အသွင်အပြင် ပြောင်းပြီးပါပြီ ✓");
   });
 
   /* settings: backup + wipe */
@@ -1217,20 +2020,42 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   $("wipeBtn").addEventListener("click", function(){
     openModal({ title:"Data အကုန် ဖျက်မလား?",
-      body:"API key၊ chat အားလုံးနဲ့ ဆက်တင်တွေကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။",
+      body:"API key၊ chat အားလုံးနဲ့ ဆက်တင်တွေကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။ လိုရင် အရင် Backup ထုတ်ထားပါ။",
       ok:"အကုန် ဖျက်မယ်", danger:true,
       onOk:function(){
-        try{ localStorage.removeItem(LS_STATE); localStorage.removeItem(LS_KEY); }catch(e){}
+        stopAllGenerations("discard");
+        try{
+          localStorage.removeItem(LS_STATE);
+          localStorage.removeItem(LS_KEY);
+          localStorage.removeItem(LS_MODEL_CACHE);
+        }catch(e){}
         state = defaultState();
         currentModelList = DEFAULT_MODELS.slice();
+        applyTheme();
+        hideStorageBanner();
         closeSettings(); renderAll();
         toast("Data အကုန် ဖျက်ပြီးပါပြီ");
       }});
   });
 
   window.addEventListener("offline", function(){
+    updateOfflineUI();
     toast("⚠️ အင်တာနက် ပြတ်သွားပါတယ် — chat တွေက ဒီ device ထဲမှာ ဆက်ရှိပါတယ်");
   });
+  window.addEventListener("online", function(){
+    updateOfflineUI();
+    toast("✅ အင်တာနက် ပြန်ရပါပြီ — ဆက်ပို့လို့ရပါပြီ");
+  });
+  /* Tab hide must NOT abort generation: the stream keeps running and the
+     reply is saved when it lands. On return we just re-render fresh state. */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible"){
+      renderAll();
+      updateOfflineUI();
+      syncViewportOffset();
+    }
+  });
+  window.addEventListener("pagehide", function(){ saveState(); });
 });
 </script>
 </body>
