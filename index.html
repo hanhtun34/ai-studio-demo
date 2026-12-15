@@ -1317,7 +1317,7 @@ input[type=range]{min-height:44px;cursor:pointer}
               <button class="btn" id="accountSignUpBtn" type="button">✨ Account အသစ် ဖွင့်ရန်</button>
               <button class="btn" id="accountForgotBtn" type="button">Password မေ့သွားလား</button>
             </div>
-            <p class="hint">Account အသစ်ဖွင့်ရင် email အတည်ပြုစာ ပို့ပါမယ် — inbox ထဲက လင့်ခ်နှိပ်ပြီးမှ ဝင်လို့ရပါမယ်။</p>
+            <p class="hint">Account အသစ်ဖွင့်ပြီးတာနဲ့ တန်းဝင်လို့ရပါတယ် — email အတည်ပြုစာ စောင့်စရာ မလိုပါ။ Password မေ့ရင် “Password မေ့သွားလား” ကနေ email နဲ့ ပြန်သတ်မှတ်လို့ရပါတယ်။</p>
           </div>
 
           <div id="accountLoggedIn" hidden>
@@ -1910,6 +1910,32 @@ function sanitizeSettings(s){
   if(isFinite(rate)) out.ttsRate = Math.min(2, Math.max(0.5, rate));
   return out;
 }
+/* Deletion tombstones: { chats:{id:ts}, characters:{id:ts}, prompts:{id:ts} }.
+   Without them the cloud-sync union merge resurrects anything deleted on
+   one device from the other device's (or the cloud's) copy. A tombstone
+   wins over copies last edited at or before the deletion time; an edit
+   made after the deletion (on another device) wins and clears it. */
+function cleanDeleted(raw){
+  var out = { chats:{}, characters:{}, prompts:{} };
+  if(!isObj(raw)) return out;
+  ["chats","characters","prompts"].forEach(function(kind){
+    var src = isObj(raw[kind]) ? raw[kind] : {};
+    Object.keys(src)
+      .filter(function(id){ return /^[A-Za-z0-9_-]{1,64}$/.test(id) && id !== "nova"; })
+      .sort(function(a, b){ return (Number(src[b]) || 0) - (Number(src[a]) || 0); })
+      .slice(0, 500)
+      .forEach(function(id){
+        var ts = cleanTs(src[id], 0);
+        if(ts) out[kind][id] = ts;
+      });
+  });
+  return out;
+}
+function recordDeletion(kind, id){
+  if(!state.deleted) state.deleted = { chats:{}, characters:{}, prompts:{} };
+  if(!state.deleted[kind]) state.deleted[kind] = {};
+  state.deleted[kind][id] = Date.now();
+}
 function sanitizeState(raw){
   if(!isObj(raw) || !Array.isArray(raw.chats)) return null;
   var seenChar = {}, characters = [];
@@ -1939,7 +1965,8 @@ function sanitizeState(raw){
   var activeId = chats.some(function(c){ return c.id === raw.activeId; }) ? raw.activeId : "nova";
   return {
     state:{ chats:chats, activeId:activeId, settings:sanitizeSettings(raw.settings),
-            characters:characters, prompts:prompts },
+            characters:characters, prompts:prompts,
+            deleted:cleanDeleted(raw.deleted) },
     droppedChats:droppedChats, droppedMessages:droppedMessages
   };
 }
@@ -1956,7 +1983,8 @@ function novaChat(){
 }
 function defaultState(){
   return { chats:[novaChat()], activeId:"nova", settings:defaultSettings(),
-           characters:[], prompts:[] };
+           characters:[], prompts:[],
+           deleted:{ chats:{}, characters:{}, prompts:{} } };
 }
 var state = loadState();
 function loadState(){
@@ -2261,6 +2289,7 @@ function deleteChat(id){
     ok:"ဖျက်မယ်", danger:true,
     onOk:function(){
       state.chats = state.chats.filter(function(c){return c.id!==id;});
+      recordDeletion("chats", id);
       if(state.activeId === id) state.activeId = "nova";
       saveState(); renderAll(); toast("Chat ဖျက်ပြီးပါပြီ");
     }});
@@ -4448,6 +4477,7 @@ function doExportBackup(){
   var payload = { app:"ai-studio-demo", version:2, exportedAt:new Date().toISOString(),
                   chats:chats, activeId:state.activeId, settings:state.settings,
                   characters:state.characters, prompts:state.prompts,
+                  deleted:cleanDeleted(state.deleted),
                   games:gameScores, profile:profileData };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
   var url = URL.createObjectURL(blob);
@@ -4558,7 +4588,10 @@ function sanitizeCharacter(c, seenIds){
     initial:cleanStr(c.initial, 4, "🎭") || "🎭",
     color:cleanColor(c.color, COLOR_CHOICES[0].value),
     system:cleanStr(c.system, 4000, "You are " + name + ". Reply in the user's language; Burmese by default."),
-    greeting:cleanStr(c.greeting, 1000, "")
+    greeting:cleanStr(c.greeting, 1000, ""),
+    /* 0 for legacy characters saved before this field existed, so a
+       deletion tombstone still wins over an untouched old copy. */
+    updatedAt:cleanTs(c.updatedAt, 0)
   };
 }
 function presetByIdRaw(id){
@@ -4808,7 +4841,8 @@ function saveCharFromEditor(){
     color:cleanColor($("charColor").value, COLOR_CHOICES[0].value),
     desc:$("charDesc").value.trim().slice(0, 160) || "ကိုယ်ပိုင် character",
     system:system,
-    greeting:$("charGreeting").value.trim().slice(0, 1000)
+    greeting:$("charGreeting").value.trim().slice(0, 1000),
+    updatedAt:Date.now()
   };
   if(editingCharId){
     var existing = characterById(editingCharId);
@@ -4837,6 +4871,7 @@ function deleteChar(id){
     ok:"ဖျက်မယ်", danger:true,
     onOk:function(){
       state.characters = state.characters.filter(function(x){ return x.id !== id; });
+      recordDeletion("characters", id);
       saveState();
       closeOverlay("charOverlay");
       renderPresets(); renderCharList(); renderAll();
@@ -4953,7 +4988,8 @@ function charFromCardData(data){
     initial:cleanStr(d.initial, 4, "🎭") || "🎭",
     color:cleanColor(d.color, COLOR_CHOICES[0].value),
     system:system,
-    greeting:cleanStr(d.greeting || d.first_mes, 1000, "")
+    greeting:cleanStr(d.greeting || d.first_mes, 1000, ""),
+    updatedAt:Date.now()
   };
 }
 function importCharFile(file){
@@ -5513,9 +5549,11 @@ function renderPrompts(){
   });
   Array.prototype.forEach.call(wrap.querySelectorAll("[data-prompt-del]"), function(btn){
     btn.addEventListener("click", function(){
+      var delId = btn.getAttribute("data-prompt-del");
       state.prompts = state.prompts.filter(function(x){
-        return x.id !== btn.getAttribute("data-prompt-del");
+        return x.id !== delId;
       });
+      recordDeletion("prompts", delId);
       saveState(); renderPrompts();
       toast("Prompt ဖျက်ပြီးပါပြီ");
     });
@@ -7963,6 +8001,7 @@ function syncBuildPayload(){
            profileUpdatedAt:syncMeta.profileUpdatedAt || 0,
            chats:chats, activeId:state.activeId, settings:state.settings,
            characters:state.characters, prompts:state.prompts,
+           deleted:cleanDeleted(state.deleted),
            games:gameScores, profile:profileData };
 }
 function mergeById(localArr, cloudArr, pickWinner){
@@ -8026,8 +8065,29 @@ function mergeProfile(localP, cloudP, localTs, cloudTs){
     createdAt: Math.min(lp.createdAt, cp.createdAt)
   });
 }
+function mergeDeleted(a, b){
+  var out = cleanDeleted(a), other = cleanDeleted(b);
+  ["chats","characters","prompts"].forEach(function(kind){
+    Object.keys(other[kind]).forEach(function(id){
+      out[kind][id] = Math.max(out[kind][id] || 0, other[kind][id]);
+    });
+  });
+  return cleanDeleted(out);
+}
+/* Drop items a tombstone covers; an item edited after its deletion
+   survives and clears the tombstone. Nova can never be deleted. */
+function applyTombstones(items, tomb){
+  return (items || []).filter(function(x){
+    if(!isObj(x) || x.id === "nova") return true;
+    var ts = tomb[x.id];
+    if(!ts) return true;
+    if((x.updatedAt || 0) > ts){ delete tomb[x.id]; return true; }
+    return false;
+  });
+}
 function mergePayloads(local, cloud){
   if(!isObj(cloud) || !Array.isArray(cloud.chats)) return local;
+  var deleted = mergeDeleted(local.deleted, cloud.deleted);
   var chats = mergeById(local.chats, cloud.chats, function(l, c){
     var winner;
     if((l.updatedAt || 0) !== (c.updatedAt || 0))
@@ -8043,23 +8103,32 @@ function mergePayloads(local, cloud){
     copy.facts = facts.slice(0, 50);
     return copy;
   });
+  chats = applyTombstones(chats, deleted.chats);
   chats.sort(function(x, y){
     if(x.id === "nova") return -1;
     if(y.id === "nova") return 1;
     return (y.updatedAt || 0) - (x.updatedAt || 0);
   });
+  var characters = applyTombstones(
+    mergeById(local.characters, cloud.characters, function(l, c){
+      return (l.updatedAt || 0) >= (c.updatedAt || 0) ? l : c;
+    }), deleted.characters);
+  var prompts = applyTombstones(
+    mergeById(local.prompts, cloud.prompts, function(l, c){
+      return (l.updatedAt || 0) >= (c.updatedAt || 0) ? l : c;
+    }), deleted.prompts);
   var cloudNewer = (cloud.updatedAt || 0) > (local.updatedAt || 0);
+  var activeId = cloudNewer ? (cloud.activeId || local.activeId) : local.activeId;
+  if(!chats.some(function(c){ return c.id === activeId; })) activeId = "nova";
   return {
     app:"ai-studio-demo", version:3, updatedAt:Date.now(),
     profileUpdatedAt:Math.max(local.profileUpdatedAt || 0, cloud.profileUpdatedAt || 0),
     chats:chats,
-    activeId: cloudNewer ? (cloud.activeId || local.activeId) : local.activeId,
+    activeId:activeId,
     settings: cloudNewer ? cloud.settings : local.settings,
-    characters: mergeById(local.characters, cloud.characters,
-      function(l){ return l; }),
-    prompts: mergeById(local.prompts, cloud.prompts, function(l, c){
-      return (l.updatedAt || 0) >= (c.updatedAt || 0) ? l : c;
-    }),
+    characters:characters,
+    prompts:prompts,
+    deleted:deleted,
     games: mergeGames(local.games, cloud.games),
     profile: mergeProfile(local.profile, cloud.profile,
       local.profileUpdatedAt, cloud.profileUpdatedAt)
@@ -8138,7 +8207,7 @@ function syncNow(reason){
       var hash = syncHashOf(JSON.stringify(merged.chats) +
         JSON.stringify(merged.games) + JSON.stringify(merged.profile) +
         JSON.stringify(merged.settings) + JSON.stringify(merged.characters) +
-        JSON.stringify(merged.prompts));
+        JSON.stringify(merged.prompts) + JSON.stringify(merged.deleted || {}));
       if(hash === syncLastHash && reason === "auto"){
         syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
         syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt), "ok");
@@ -8320,14 +8389,30 @@ function syncResetPassword(){
 /* Email confirmation / password-recovery links land back here with
    tokens in the URL hash. Adopt the session, then scrub the hash. */
 function syncHandleHash(){
-  if(!location.hash || location.hash.indexOf("access_token=") === -1) return;
+  if(!location.hash ||
+     (location.hash.indexOf("access_token=") === -1 &&
+      location.hash.indexOf("error") === -1)) return;
   var params = {};
   location.hash.slice(1).split("&").forEach(function(pair){
     var i = pair.indexOf("=");
-    if(i > 0) params[pair.slice(0, i)] = decodeURIComponent(pair.slice(i + 1));
+    if(i > 0){
+      try{ params[pair.slice(0, i)] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " ")); }
+      catch(e){ params[pair.slice(0, i)] = pair.slice(i + 1); }
+    }
   });
   try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
-  if(!params.access_token) return;
+  if(!params.access_token){
+    /* Expired / already-used email link: Supabase returns #error=... —
+       say so instead of silently landing on the chat screen. */
+    if(params.error || params.error_description || params.error_code){
+      showProfileView();
+      syncSetStatus("⚠️ Email လင့်ခ်က သက်တမ်းကုန်သွားပြီ ဒါမှမဟုတ် သုံးပြီးသား ဖြစ်နေပါတယ် — " +
+        "account ရှိပြီးသားဆိုရင် ဒီမှာ တိုက်ရိုက် ဝင်ပါ၊ password မေ့ရင် " +
+        "“Password မေ့သွားလား” ကနေ လင့်ခ်အသစ် တောင်းပါ။", "err");
+    }
+    return;
+  }
+  if(params.type === "recovery") syncRecoveryToken = params.access_token;
   var adopted = syncAdoptSession({
     access_token: params.access_token,
     refresh_token: params.refresh_token || "",
