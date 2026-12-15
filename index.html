@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="AI Studio Demo — ကိုယ့် Gemini API key ကိုယ်ထည့်သုံးရတဲ့ မြန်မာ AI chat demo" />
+<link rel="icon" href="data:," />
+<title>AI Studio Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d13; --bg2:#0e121b; --panel:#131826; --panel2:#171e2f; --line:#232b40;
+  --text:#e8ecf6; --muted:#9aa6bf; --faint:#6b7690;
+  --accent:#7c6cff; --accent2:#2dd4bf; --accent-soft:rgba(124,108,255,.16);
+  --user-bubble:#2a2560; --danger:#fb7185; --warn:#fbbf24; --ok:#34d399;
+  --radius:16px; --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans Myanmar",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:40px}
+input,select,textarea{font:inherit;color:var(--text)}
+a{color:var(--accent2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a3350;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+#app{display:flex;height:100dvh;height:100vh;height:100dvh}
+
+/* ---------- Sidebar ---------- */
+#sidebar{width:302px;flex:0 0 302px;background:var(--bg2);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
+.orb{width:34px;height:34px;border-radius:11px;flex:0 0 34px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;font-size:16px}
+.brand h1{font-size:16.5px;margin:0;font-weight:700;letter-spacing:.2px}
+.demo-chip{font-size:10.5px;font-weight:700;color:var(--accent2);border:1px solid rgba(45,212,191,.45);
+  border-radius:999px;padding:1px 8px;line-height:1.6}
+.brand small{display:block;color:var(--faint);font-size:11.5px;line-height:1.9}
+.new-btn{margin:8px 14px 6px;background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff;
+  font-weight:700;border-radius:13px;padding:11px 14px;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 6px 20px rgba(124,108,255,.35)}
+.new-btn:active{transform:scale(.985)}
+.side-label{padding:12px 18px 4px;font-size:11.5px;font-weight:700;color:var(--faint);letter-spacing:.6px}
+#chatList{flex:1;overflow-y:auto;padding:2px 10px 12px}
+.chat-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;
+  border-radius:12px;min-height:52px;position:relative}
+.chat-item:hover{background:var(--panel)}
+.chat-item.active{background:var(--accent-soft)}
+.chat-item .avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;
+  font-weight:700;font-size:15px;color:#fff}
+.chat-item .meta{flex:1;min-width:0}
+.chat-item .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.9}
+.chat-item .s{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.9}
+.pin{color:var(--accent2);font-size:12px;flex:0 0 auto}
+.item-actions{display:none;gap:2px}
+.chat-item:hover .item-actions,.chat-item.active .item-actions{display:flex}
+.icon-btn{width:38px;height:38px;min-height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
+.icon-btn:hover{background:var(--panel2);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.side-foot{border-top:1px solid var(--line);padding:10px 14px calc(10px + var(--bottom-pad))}
+.key-status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.6}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:0 0 9px}
+.dot.ok{background:var(--ok)}
+.settings-btn{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-weight:600;display:flex;align-items:center;gap:9px;justify-content:center}
+.settings-btn:hover{background:var(--panel2)}
+#scrim{display:none}
+
+/* ---------- Main ---------- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(124,108,255,.13),transparent 60%),
+  radial-gradient(700px 420px at -10% 110%,rgba(45,212,191,.08),transparent 60%),var(--bg)}
+#topbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);
+  background:rgba(10,13,19,.72);backdrop-filter:blur(10px)}
+#menuBtn{display:none}
+#chatTitle{flex:1;min-width:0}
+#chatTitle .t{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.8}
+#chatTitle .s{color:var(--faint);font-size:12px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.model-chip{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;
+  padding:3px 10px;background:var(--panel);white-space:nowrap;font-family:"JetBrains Mono",monospace}
+
+#messages{flex:1;overflow-y:auto;padding:22px 18px 12px;scroll-behavior:smooth}
+.wrap{max-width:800px;margin:0 auto}
+.msg{display:flex;gap:12px;margin-bottom:22px}
+.msg .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+  font-weight:700;color:#fff;font-size:14px;margin-top:2px}
+.msg .body{flex:1;min-width:0}
+.msg .who{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.msg .who time{font-weight:400;color:var(--faint);margin-left:8px;font-size:11.5px}
+.msg.user{flex-direction:row-reverse}
+.msg.user .body{display:flex;flex-direction:column;align-items:flex-end}
+.msg.user .bubble{background:var(--user-bubble);border:1px solid rgba(124,108,255,.4);
+  border-radius:18px 18px 6px 18px;padding:10px 16px;max-width:88%;white-space:pre-wrap;word-break:break-word}
+.msg .actions{display:flex;gap:2px;margin-top:4px;opacity:0;transition:opacity .15s}
+.msg:hover .actions,.msg:focus-within .actions{opacity:1}
+@media(hover:none){.msg .actions{opacity:.75}}
+.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--faint);
+  padding:5px 9px;border-radius:8px;min-height:34px}
+.act-btn:hover{background:var(--panel);color:var(--text)}
+.act-btn svg{width:14px;height:14px}
+.stopped-note{color:var(--warn);font-size:12.5px;margin-top:6px}
+.sources{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.sources .h{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.sources a{display:block;font-size:13px;padding:3px 0;word-break:break-all;text-decoration:none}
+.sources a:hover{text-decoration:underline}
+.typing{display:inline-flex;gap:5px;padding:8px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s;background:var(--accent2)}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.err-box{background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.4);border-radius:14px;
+  padding:12px 16px;color:#fecdd3}
+.err-box b{color:var(--danger)}
+.err-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* markdown */
+.md{word-break:break-word}
+.md p{margin:0 0 10px}.md p:last-child{margin-bottom:0}
+.md h1,.md h2,.md h3,.md h4{margin:16px 0 8px;line-height:1.5}
+.md h1{font-size:21px}.md h2{font-size:18.5px}.md h3{font-size:16.5px}.md h4{font-size:15.5px}
+.md ul,.md ol{margin:6px 0 12px;padding-left:24px}
+.md li{margin:3px 0}
+.md code{font-family:"JetBrains Mono",monospace;font-size:.86em;background:var(--panel2);
+  border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.md pre{background:#0b0f18;border:1px solid var(--line);border-radius:13px;padding:14px 16px;
+  overflow-x:auto;margin:10px 0}
+.md pre code{background:none;border:0;padding:0;font-size:13px;line-height:1.65;white-space:pre}
+.md blockquote{border-left:3px solid var(--accent);margin:10px 0;padding:2px 0 2px 14px;color:var(--muted)}
+.md table{border-collapse:collapse;margin:10px 0;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--line);padding:7px 12px;text-align:left;font-size:14px}
+.md th{background:var(--panel)}
+.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.md a{word-break:break-all}
+
+/* welcome / empty */
+.welcome{text-align:center;padding:34px 6px 10px}
+.welcome .orb{width:64px;height:64px;border-radius:20px;font-size:28px;margin:0 auto 16px}
+.welcome h2{margin:0 0 8px;font-size:23px;line-height:1.55}
+.welcome p{color:var(--muted);max-width:540px;margin:0 auto 8px}
+.setup-card{max-width:560px;margin:20px auto 6px;text-align:left;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.setup-card h3{margin:0 0 6px;font-size:16px}
+.setup-card ol{margin:8px 0 14px;padding-left:22px;color:var(--muted)}
+.setup-card li{margin:5px 0}
+.starters{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:20px auto 6px;max-width:640px}
+.starter{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;
+  font-size:13.5px;min-height:42px}
+.starter:hover{border-color:var(--accent);background:var(--accent-soft)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;max-width:680px;margin:22px auto 8px;text-align:left}
+.preset{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;text-align:left}
+.preset:hover{border-color:var(--accent)}
+.preset .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:9px}
+.preset .n{font-weight:700;font-size:14.5px;line-height:1.55}
+.preset .d{color:var(--faint);font-size:12.5px;line-height:1.65}
+
+/* composer */
+#composer{padding:10px 16px calc(12px + var(--bottom-pad))}
+.composer-in{max-width:800px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:8px}
+.composer-in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#input{flex:1;background:none;border:0;resize:none;outline:none;max-height:150px;padding:9px 0;
+  line-height:1.65;min-height:42px}
+#input::placeholder{color:var(--faint)}
+#sendBtn{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff}
+#sendBtn:disabled{opacity:.4;cursor:default}
+#sendBtn.stop{background:var(--danger)}
+#sendBtn svg{width:20px;height:20px}
+.composer-note{max-width:800px;margin:8px auto 0;text-align:center;color:var(--faint);font-size:11.5px;line-height:1.6}
+#noKeyBanner{max-width:800px;margin:0 auto 10px;background:rgba(251,191,36,.09);
+  border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:13px;padding:10px 15px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+#noKeyBanner[hidden]{display:none}
+#noKeyBanner span{flex:1;min-width:200px}
+
+/* buttons */
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 16px;font-weight:600;min-height:42px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff;border:0}
+.btn.danger{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.45);color:var(--danger)}
+.btn.small{padding:6px 12px;min-height:38px;font-size:13px}
+
+/* modal / settings */
+.overlay{position:fixed;inset:0;background:rgba(4,6,10,.68);backdrop-filter:blur(3px);z-index:60;
+  display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;
+  max-width:640px;max-height:92dvh;overflow-y:auto;padding:20px 20px calc(20px + var(--bottom-pad))}
+@media(min-width:700px){.overlay{align-items:center;padding:22px}.sheet{border-radius:22px}}
+.sheet h2{margin:0 0 4px;font-size:19px}
+.sheet .sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
+.field .hint{color:var(--faint);font-size:12.5px;margin-top:5px;line-height:1.65}
+.text-in{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;outline:none;min-height:46px}
+.text-in:focus{border-color:var(--accent)}
+select.text-in{appearance:none}
+.key-row{display:flex;gap:8px}.key-row .text-in{flex:1;font-family:"JetBrains Mono",monospace;font-size:13.5px}
+.privacy{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.35);border-radius:13px;
+  padding:12px 15px;font-size:13px;color:#ccfbf1;margin-bottom:16px;line-height:1.75}
+.slider-row{display:flex;align-items:center;gap:14px}
+.slider-row input[type=range]{flex:1;accent-color:var(--accent);min-height:36px}
+.slider-val{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;padding:3px 10px;min-width:52px;text-align:center}
+.toggle-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:12px 15px;margin-bottom:16px;cursor:pointer}
+.toggle-row .grow{flex:1}
+.toggle-row .t{font-weight:700;font-size:14px;line-height:1.55}
+.toggle-row .d{color:var(--faint);font-size:12.5px;line-height:1.65}
+.switch{width:52px;height:30px;border-radius:999px;background:#2a3350;position:relative;flex:0 0 52px;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#cbd5e1;transition:transform .15s}
+.toggle-row input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle-row input:checked + .switch{background:var(--accent)}
+.toggle-row input:checked + .switch::after{transform:translateX(22px);background:#fff}
+.toggle-row input:focus-visible + .switch{outline:2px solid var(--accent);outline-offset:2px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+.btn-row .spacer{flex:1}
+.status-line{font-size:13px;margin-top:8px;min-height:22px;line-height:1.65}
+.status-line.ok{color:var(--ok)}.status-line.err{color:var(--danger)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + var(--bottom-pad));transform:translate(-50%,16px);
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:13px;
+  padding:11px 18px;font-size:13.5px;z-index:90;opacity:0;pointer-events:none;transition:.2s;
+  max-width:92vw;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:820px){
+  #sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-105%);
+    transition:transform .22s,visibility 0s .22s;visibility:hidden;
+    box-shadow:24px 0 60px rgba(0,0,0,.5);width:min(84vw,320px);flex-basis:auto}
+  #sidebar.open{transform:none;visibility:visible;transition:transform .22s}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(4,6,10,.6);z-index:39;opacity:0;pointer-events:none;transition:opacity .2s}
+  #scrim.show{opacity:1;pointer-events:auto}
+  #menuBtn{display:grid}
+  .model-chip{display:none}
+  #messages{padding:16px 13px 8px}
+  .msg{gap:9px}
+  .msg.user .bubble{max-width:94%}
+  .welcome{padding-top:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  #messages{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scrim"></div>
+
+  <aside id="sidebar" aria-label="Chat စာရင်း">
+    <div class="brand">
+      <div class="orb" aria-hidden="true">✦</div>
+      <div>
+        <h1>AI Studio <span class="demo-chip">DEMO</span></h1>
+        <small>ကိုယ့် key ကိုယ်ထည့်သုံးရတဲ့ demo</small>
+      </div>
+    </div>
+    <button class="new-btn" id="newChatBtn" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Chat အသစ်
+    </button>
+    <div class="side-label">CHARACTER များ</div>
+    <div id="presetList" style="padding:0 10px"></div>
+    <div class="side-label">CHAT များ</div>
+    <nav id="chatList" aria-label="သိမ်းထားသော chat များ"></nav>
+    <div class="side-foot">
+      <div class="key-status"><span class="dot" id="keyDot"></span><span id="keyStatusText">API key မထည့်ရသေးပါ</span></div>
+      <button class="settings-btn" id="openSettingsBtn" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+        ဆက်တင်များ
+      </button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <button class="icon-btn" id="menuBtn" type="button" aria-label="Chat စာရင်း ဖွင့်ရန်">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
+      <span class="model-chip" id="modelChip"></span>
+      <button class="icon-btn" id="clearChatBtn" type="button" aria-label="ဒီ chat က စာတွေ ရှင်းရန်" title="စာတွေ ရှင်းရန်">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+      </button>
+    </header>
+
+    <section id="messages" aria-live="off"><div class="wrap" id="msgWrap"></div></section>
+
+    <div id="composer">
+      <div id="noKeyBanner" hidden>
+        <span>⚠️ စသုံးဖို့ ကိုယ့်ရဲ့ Gemini API key အရင်ထည့်ရပါမယ်။ အလကားရပါတယ်။</span>
+        <button class="btn small primary" id="bannerKeyBtn" type="button">Key ထည့်ရန်</button>
+      </div>
+      <div class="composer-in">
+        <textarea id="input" rows="1" placeholder="မေးခွန်းရေးပါ… (မြန်မာလို မေးလို့ရပါတယ်)" aria-label="စာရိုက်ရန်"></textarea>
+        <button id="sendBtn" type="button" aria-label="ပို့ရန်">
+          <svg id="sendIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        </button>
+      </div>
+      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ</p>
+    </div>
+  </main>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <h2 id="settingsTitle">ဆက်တင်များ</h2>
+    <p class="sub">Key နဲ့ chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။</p>
+
+    <div class="privacy">
+      🔒 <b>Privacy:</b> သင့် API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာပဲ သိမ်းပြီး
+      Google Gemini API ကိုပဲ တိုက်ရိုက်ပို့ပါတယ်။ တခြား server ဆီ မပို့ပါဘူး၊ ဒီ demo ဆောက်သူကလည်း
+      သင့် key နဲ့ chat တွေကို မမြင်ရပါဘူး။ ဒါပေမဲ့ ကိုယ့်ဖုန်း/ကွန်ပျူတာ မဟုတ်ရင် key မထည့်ပါနဲ့ —
+      သုံးပြီးရင် အောက်က “Key ဖျက်ရန်” နဲ့ ပြန်ဖျက်သွားပါ။
+    </div>
+
+    <div class="field">
+      <label for="keyInput">Gemini API key</label>
+      <div class="key-row">
+        <input class="text-in" id="keyInput" type="password" autocomplete="off" spellcheck="false"
+               placeholder="AIza… နဲ့ စတဲ့ key ကို ကူးထည့်ပါ">
+        <button class="btn" id="toggleKeyBtn" type="button">ပြရန်</button>
+      </div>
+      <p class="hint">Key မရှိသေးရင်
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+        မှာ Google account နဲ့ အလကား ယူလို့ရပါတယ်။</p>
+      <div class="btn-row">
+        <button class="btn primary" id="saveKeyBtn" type="button">Key သိမ်းရန်</button>
+        <button class="btn" id="testKeyBtn" type="button">Key စမ်းရန်</button>
+        <button class="btn danger" id="deleteKeyBtn" type="button">Key ဖျက်ရန်</button>
+      </div>
+      <p class="status-line" id="keyStatus" role="status"></p>
+    </div>
+
+    <hr class="sep">
+
+    <div class="field">
+      <label for="modelSelect">Model</label>
+      <div class="key-row">
+        <select class="text-in" id="modelSelect" style="flex:1"></select>
+        <button class="btn" id="fetchModelsBtn" type="button">Model စာရင်း ယူရန်</button>
+      </div>
+      <p class="hint">“Model စာရင်း ယူရန်” က သင့် key နဲ့ သုံးလို့ရတဲ့ model အကုန်ကို Google ဆီက တိုက်ရိုက်ယူပြပါတယ်။</p>
+      <p class="status-line" id="modelStatus" role="status"></p>
+    </div>
+
+    <div class="field">
+      <label for="tempRange">Temperature — <span style="color:var(--muted);font-weight:400">နိမ့်ရင် တိကျ၊ မြင့်ရင် ဖန်တီးမှုများ</span></label>
+      <div class="slider-row">
+        <input type="range" id="tempRange" min="0" max="2" step="0.05">
+        <span class="slider-val" id="tempVal">0.70</span>
+      </div>
+    </div>
+
+    <label class="toggle-row">
+      <span class="grow">
+        <span class="t">Web search grounding</span><br>
+        <span class="d">Google Search နဲ့ နောက်ဆုံးသတင်းတွေ ရှာပြီး ဖြေခိုင်းရန် (model တချို့မှာပဲ ရပြီး quota ပိုကုန်နိုင်ပါတယ်)</span>
+      </span>
+      <input type="checkbox" id="groundingToggle">
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+
+    <hr class="sep">
+
+    <div class="field">
+      <label>Chat backup</label>
+      <div class="btn-row">
+        <button class="btn" id="exportBtn" type="button">⬇ Backup ထုတ်ရန် (JSON)</button>
+        <button class="btn" id="importBtn" type="button">⬆ Backup ပြန်ထည့်ရန်</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint">Backup ထဲမှာ chat တွေနဲ့ ဆက်တင်ပါပြီး <b>API key မပါပါဘူး</b> — စိတ်ချလက်ချ သိမ်းထားလို့ရပါတယ်။</p>
+      <p class="status-line" id="backupStatus" role="status"></p>
+    </div>
+
+    <hr class="sep">
+
+    <div class="btn-row">
+      <button class="btn danger" id="wipeBtn" type="button">Data အကုန် ဖျက်ရန်</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="closeSettingsBtn" type="button">ပြီးပါပြီ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic modal -->
+<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="sheet" style="max-width:480px">
+    <h2 id="modalTitle"></h2>
+    <p class="sub" id="modalBody"></p>
+    <div class="field" id="modalFieldWrap" hidden>
+      <input class="text-in" id="modalInput" type="text" aria-label="ထည့်သွင်းရန်">
+    </div>
+    <div class="btn-row">
+      <span class="spacer"></span>
+      <button class="btn" id="modalCancel" type="button">မလုပ်တော့ဘူး</button>
+      <button class="btn primary" id="modalOk" type="button">လုပ်မယ်</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* AI Studio Demo — static, BYOK. No server. Key + chats live in localStorage;
+   the only network call is to Google's Gemini API with the visitor's own key. */
+var LS_STATE = "ai-studio-demo-v1";
+var LS_KEY = "ai-studio-demo-key";
+var API_BASE = "https://generativelanguage.googleapis.com/v1beta";
+
+var PRESETS = [
+  { id:"nova", name:"Nova", desc:"ပုံမှန် AI — persona မရှိ၊ တိုက်ရိုက်ဖြေတယ်", initial:"N",
+    color:"linear-gradient(135deg,#7c6cff,#2dd4bf)",
+    system:"You are Nova, a plain, helpful AI assistant with no persona or character roleplay. Answer directly and clearly. Reply in the same language the user writes in; if they write in Burmese (Myanmar), reply in natural Burmese. Use markdown when it helps readability." },
+  { id:"teacher", name:"မြန်မာစာ ဆရာ", desc:"ခက်တာတွေကို လွယ်လွယ်ရှင်းပြပေးတယ်", initial:"ဆ",
+    color:"linear-gradient(135deg,#f59e0b,#ef4444)",
+    system:"You are a warm, patient Myanmar teacher. Explain things step by step in simple, clear Burmese, with everyday examples a Myanmar learner would recognise. Check understanding with a short question at the end when suitable. Reply in Burmese unless the user writes in another language." },
+  { id:"coder", name:"ကုဒ် မိတ်ဆွေ", desc:"Code ရေးတာ၊ error ပြင်တာ ကူညီတယ်", initial:"</>",
+    color:"linear-gradient(135deg,#0ea5e9,#6366f1)",
+    system:"You are a friendly senior programmer helping a Myanmar developer. Explain in Burmese (keep code, commands and technical terms in English), give working code in fenced blocks, point out pitfalls, and prefer simple solutions that run on a phone browser when relevant." },
+  { id:"poet", name:"ကဗျာဆရာ", desc:"ကဗျာ၊ ပုံပြင်၊ စာရေးတာ ဖန်တီးပေးတယ်", initial:"က",
+    color:"linear-gradient(135deg,#ec4899,#8b5cf6)",
+    system:"You are a Burmese poet and storyteller. Write beautiful, original Burmese poems and short stories with vivid imagery of Myanmar life — pagodas, rivers, monsoon rain, village evenings. Reply in Burmese unless asked otherwise." },
+  { id:"travel", name:"ခရီးသွား လမ်းညွှန်", desc:"မြန်မာပြည် ခရီးစဉ်တွေ စီစဉ်ပေးတယ်", initial:"ခ",
+    color:"linear-gradient(135deg,#10b981,#0ea5e9)",
+    system:"You are a knowledgeable Myanmar travel guide. Suggest realistic itineraries, transport options, what to see and eat, and practical tips. Be honest about what you are unsure of (prices, opening hours change) and suggest checking locally. Reply in the user's language, Burmese by default." }
+];
+var STARTERS = [
+  "မြန်မာလို မိတ်ဆက်ပေးပါ",
+  "နေ့တိုင်း ကျန်းမာဖို့ အကြံပေးပါ",
+  "HTML နဲ့ countdown timer ရေးပြပါ",
+  "ပုဂံ ခရီးစဉ် ၂ ရက် စီစဉ်ပေးပါ"
+];
+var DEFAULT_MODELS = ["gemini-2.5-flash","gemini-2.5-pro","gemini-2.5-flash-lite","gemini-2.0-flash"];
+
+/* ---------- state ---------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function novaChat(){
+  var p = PRESETS[0];
+  return { id:"nova", title:"Nova", presetId:"nova", system:p.system, initial:p.initial,
+           color:p.color, pinned:true, createdAt:Date.now(), updatedAt:Date.now(), messages:[] };
+}
+function defaultState(){
+  return { chats:[novaChat()], activeId:"nova",
+           settings:{ model:"gemini-2.5-flash", temperature:0.7, grounding:false } };
+}
+var state = loadState();
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_STATE);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.chats) || !s.chats.length) return defaultState();
+    s.settings = Object.assign(defaultState().settings, s.settings || {});
+    if(!s.chats.some(function(c){return c.id==="nova";})) s.chats.unshift(novaChat());
+    if(!s.chats.some(function(c){return c.id===s.activeId;})) s.activeId = "nova";
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(LS_STATE, JSON.stringify(state)); }
+  catch(e){ toast("⚠️ သိမ်းလို့မရတော့ပါ — browser storage ပြည့်နေနိုင်ပါတယ်။ Backup ထုတ်ပြီး chat အဟောင်းတွေ ဖျက်ကြည့်ပါ။"); }
+}
+function getKey(){ try{ return localStorage.getItem(LS_KEY) || ""; }catch(e){ return ""; } }
+function activeChat(){
+  return state.chats.find(function(c){return c.id===state.activeId;}) || state.chats[0];
+}
+function presetOf(chat){ return PRESETS.find(function(p){return p.id===chat.presetId;}) || PRESETS[0]; }
+
+/* ---------- dom helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+}
+
+/* ---------- markdown (small, safe) ---------- */
+function inlineMd(s){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return s;
+}
+function renderMd(text){
+  var lines = String(text || "").split("\n"), out = [], i = 0;
+  function isTableRow(l){ return /^\s*\|.*\|\s*$/.test(l); }
+  while(i < lines.length){
+    var line = lines[i];
+    if(/^```/.test(line)){
+      var buf = []; i++;
+      while(i < lines.length && !/^```/.test(lines[i])){ buf.push(lines[i]); i++; }
+      i++;
+      out.push("<pre><code>" + esc(buf.join("\n")) + "</code></pre>");
+    } else if(/^\s*$/.test(line)){ i++; }
+    else if(/^#{1,4}\s/.test(line)){
+      var lvl = line.match(/^#+/)[0].length;
+      out.push("<h"+lvl+">" + inlineMd(line.replace(/^#+\s*/,"")) + "</h"+lvl+">"); i++;
+    } else if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){ out.push("<hr>"); i++; }
+    else if(/^\s*>\s?/.test(line)){
+      var q = [];
+      while(i < lines.length && /^\s*>\s?/.test(lines[i])){ q.push(lines[i].replace(/^\s*>\s?/,"")); i++; }
+      out.push("<blockquote>" + inlineMd(q.join(" ")) + "</blockquote>");
+    } else if(isTableRow(line) && i+1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1])){
+      var head = line.trim().replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim();});
+      i += 2; var rows = [];
+      while(i < lines.length && isTableRow(lines[i])){
+        rows.push(lines[i].trim().replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim();})); i++;
+      }
+      out.push("<table><thead><tr>" + head.map(function(h){return "<th>"+inlineMd(h)+"</th>";}).join("") +
+        "</tr></thead><tbody>" + rows.map(function(r){
+          return "<tr>" + r.map(function(c){return "<td>"+inlineMd(c)+"</td>";}).join("") + "</tr>";
+        }).join("") + "</tbody></table>");
+    } else if(/^\s*[-*+]\s+/.test(line)){
+      var items = [];
+      while(i < lines.length && /^\s*[-*+]\s+/.test(lines[i])){
+        items.push(lines[i].replace(/^\s*[-*+]\s+/,"")); i++;
+      }
+      out.push("<ul>" + items.map(function(x){return "<li>"+inlineMd(x)+"</li>";}).join("") + "</ul>");
+    } else if(/^\s*\d+[.)]\s+/.test(line)){
+      var nums = [];
+      while(i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])){
+        nums.push(lines[i].replace(/^\s*\d+[.)]\s+/,"")); i++;
+      }
+      out.push("<ol>" + nums.map(function(x){return "<li>"+inlineMd(x)+"</li>";}).join("") + "</ol>");
+    } else {
+      var para = [line]; i++;
+      while(i < lines.length && !/^\s*$/.test(lines[i]) && !/^```/.test(lines[i]) &&
+            !/^#{1,4}\s/.test(lines[i]) && !/^\s*[-*+]\s+/.test(lines[i]) &&
+            !/^\s*\d+[.)]\s+/.test(lines[i]) && !/^\s*>\s?/.test(lines[i])){
+        para.push(lines[i]); i++;
+      }
+      out.push("<p>" + para.map(inlineMd).join("<br>") + "</p>");
+    }
+  }
+  return out.join("");
+}
+
+/* ---------- sidebar ---------- */
+function lastSnippet(chat){
+  if(!chat.messages.length) return presetOf(chat).desc;
+  var m = chat.messages[chat.messages.length-1];
+  return (m.role === "user" ? "သင်: " : "") + String(m.text||"").replace(/\s+/g," ").slice(0,60);
+}
+function renderPresets(){
+  $("presetList").innerHTML = PRESETS.slice(1).map(function(p){
+    return '<button class="chat-item" type="button" data-preset="'+p.id+'">' +
+      '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
+      '<span class="meta"><span class="t">'+esc(p.name)+'</span>' +
+      '<span class="s" style="display:block">'+esc(p.desc)+'</span></span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("presetList").querySelectorAll("[data-preset]"), function(btn){
+    btn.addEventListener("click", function(){ startPresetChat(btn.getAttribute("data-preset")); });
+  });
+}
+function renderChatList(){
+  var sorted = state.chats.slice().sort(function(a,b){
+    if(a.pinned && !b.pinned) return -1;
+    if(b.pinned && !a.pinned) return 1;
+    return b.updatedAt - a.updatedAt;
+  });
+  $("chatList").innerHTML = sorted.map(function(c){
+    var active = c.id === state.activeId;
+    return '<div class="chat-item'+(active?" active":"")+'" data-chat="'+c.id+'" role="button" tabindex="0" aria-label="'+esc(c.title)+'">' +
+      '<span class="avatar" style="background:'+esc(c.color)+'">'+esc(c.initial)+'</span>' +
+      '<span class="meta"><span class="t" style="display:block">'+esc(c.title)+'</span>' +
+      '<span class="s" style="display:block">'+esc(lastSnippet(c))+'</span></span>' +
+      (c.pinned ? '<span class="pin" title="အမြဲအပေါ်မှာ">📌</span>' :
+        '<span class="item-actions">' +
+          '<button class="icon-btn" type="button" data-rename="'+c.id+'" aria-label="နာမည်ပြောင်းရန်" title="နာမည်ပြောင်း">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>' +
+          '<button class="icon-btn" type="button" data-delete="'+c.id+'" aria-label="Chat ဖျက်ရန်" title="ဖျက်ရန်">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>' +
+        '</span>') +
+      '</div>';
+  }).join("");
+  Array.prototype.forEach.call($("chatList").querySelectorAll("[data-chat]"), function(el){
+    el.addEventListener("click", function(e){
+      if(e.target.closest("[data-rename],[data-delete]")) return;
+      selectChat(el.getAttribute("data-chat"));
+    });
+    el.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); selectChat(el.getAttribute("data-chat")); }
+    });
+  });
+  Array.prototype.forEach.call($("chatList").querySelectorAll("[data-rename]"), function(btn){
+    btn.addEventListener("click", function(){ renameChat(btn.getAttribute("data-rename")); });
+  });
+  Array.prototype.forEach.call($("chatList").querySelectorAll("[data-delete]"), function(btn){
+    btn.addEventListener("click", function(){ deleteChat(btn.getAttribute("data-delete")); });
+  });
+}
+function selectChat(id){
+  state.activeId = id; saveState(); renderAll(); closeSidebar();
+  $("input").focus();
+}
+function newChat(preset){
+  var p = preset || PRESETS[0];
+  var chat = { id:uid(), title:p.id==="nova" ? "Chat အသစ်" : p.name, presetId:p.id,
+    system:p.system, initial:p.initial, color:p.color, pinned:false,
+    createdAt:Date.now(), updatedAt:Date.now(), messages:[] };
+  state.chats.push(chat); state.activeId = chat.id;
+  saveState(); renderAll(); closeSidebar(); $("input").focus();
+  return chat;
+}
+function startPresetChat(presetId){
+  var p = PRESETS.find(function(x){return x.id===presetId;});
+  if(p) newChat(p);
+}
+function renameChat(id){
+  var chat = state.chats.find(function(c){return c.id===id;});
+  if(!chat) return;
+  openModal({ title:"Chat နာမည်ပြောင်းရန်", body:"နာမည်အသစ် ရေးပါ။", input:chat.title, ok:"သိမ်းမယ်",
+    onOk:function(val){
+      val = (val||"").trim(); if(!val) return;
+      chat.title = val.slice(0,80); chat.updatedAt = Date.now();
+      saveState(); renderAll(); toast("နာမည်ပြောင်းပြီးပါပြီ");
+    }});
+}
+function deleteChat(id){
+  var chat = state.chats.find(function(c){return c.id===id;});
+  if(!chat || chat.pinned) return;
+  openModal({ title:"Chat ဖျက်မလား?", body:"“"+chat.title+"” ကို အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။",
+    ok:"ဖျက်မယ်", danger:true,
+    onOk:function(){
+      state.chats = state.chats.filter(function(c){return c.id!==id;});
+      if(state.activeId === id) state.activeId = "nova";
+      saveState(); renderAll(); toast("Chat ဖျက်ပြီးပါပြီ");
+    }});
+}
+
+/* ---------- messages ---------- */
+function fmtTime(ts){
+  try{ return new Date(ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+  catch(e){ return ""; }
+}
+function welcomeHtml(chat){
+  var hasKey = !!getKey();
+  var html = '<div class="welcome"><div class="orb" aria-hidden="true">✦</div>' +
+    '<h2>' + (chat.id==="nova" ? "မင်္ဂလာပါ၊ Nova ပါ" : esc(chat.title) + " နဲ့ စကားပြောမယ်") + '</h2>' +
+    '<p>ဒါက AI Studio ရဲ့ public demo ပါ။ ကိုယ့်ရဲ့ Gemini API key ကိုယ်ထည့်သုံးရပြီး ' +
+    'chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။</p>';
+  if(!hasKey){
+    html += '<div class="setup-card"><h3>စသုံးဖို့ အဆင့် ၃ ဆင့်</h3><ol>' +
+      '<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> မှာ Google account နဲ့ key အလကား ယူပါ</li>' +
+      '<li>ဆက်တင်ထဲမှာ key ကို ကူးထည့်ပြီး သိမ်းပါ</li>' +
+      '<li>အောက်မှာ မေးခွန်းရေးပြီး စမေးလို့ရပါပြီ</li></ol>' +
+      '<button class="btn primary" type="button" id="welcomeKeyBtn">Key ထည့်ရန်</button></div>';
+  }
+  html += '<div class="starters">' + STARTERS.map(function(s){
+      return '<button class="starter" type="button" data-starter="'+esc(s)+'">'+esc(s)+'</button>';
+    }).join("") + '</div>';
+  html += '<div class="presets">' + PRESETS.slice(1).map(function(p){
+      return '<button class="preset" type="button" data-preset-card="'+p.id+'">' +
+        '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
+        '<span class="n" style="display:block">'+esc(p.name)+'</span>' +
+        '<span class="d" style="display:block">'+esc(p.desc)+'</span></button>';
+    }).join("") + '</div></div>';
+  return html;
+}
+function msgHtml(chat, m, idx){
+  var isUser = m.role === "user";
+  var who = isUser ? "သင်" : chat.title;
+  var avatar = isUser
+    ? '<span class="avatar" style="background:linear-gradient(135deg,#334155,#64748b)">သင်</span>'
+    : '<span class="avatar" style="background:'+esc(chat.color)+'">'+esc(chat.initial)+'</span>';
+  var body;
+  if(m.error){
+    body = '<div class="err-box"><b>⚠️ မအောင်မြင်ပါ</b><br>' + esc(m.error) +
+      '<div class="row"><button class="btn small" type="button" data-retry="'+idx+'">↻ ထပ်စမ်းရန်</button>' +
+      '<button class="btn small" type="button" data-open-settings="1">ဆက်တင် ဖွင့်ရန်</button></div></div>';
+  } else if(!isUser && m.streaming && !m.text){
+    body = '<span class="typing" aria-label="စဉ်းစားနေပါတယ်"><i></i><i></i><i></i></span>';
+  } else if(isUser){
+    body = '<div class="bubble">' + esc(m.text) + '</div>';
+  } else {
+    body = '<div class="md">' + renderMd(m.text) + '</div>';
+    if(m.stopped) body += '<div class="stopped-note">⏹ ရပ်လိုက်လို့ အဖြေ မပြီးသေးပါ</div>';
+    if(m.sources && m.sources.length){
+      body += '<div class="sources"><div class="h">🔎 ကိုးကားချက်များ</div>' +
+        m.sources.map(function(s){
+          return '<a href="'+esc(s.uri)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title||s.uri)+'</a>';
+        }).join("") + '</div>';
+    }
+  }
+  var isLastAssistant = !isUser && idx === chat.messages.length - 1;
+  var actions = '<div class="actions">' +
+    (m.text ? '<button class="act-btn" type="button" data-copy="'+idx+'">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>ကူးရန်</button>' : "") +
+    (isLastAssistant && !m.streaming && !m.error && !generating
+      ? '<button class="act-btn" type="button" data-regen="1">↻ အဖြေအသစ်</button>' : "") +
+    '</div>';
+  return '<article class="msg '+(isUser?"user":"assistant")+'">' + avatar +
+    '<div class="body"><div class="who">'+esc(who)+'<time>'+fmtTime(m.ts)+'</time></div>' +
+    body + actions + '</div></article>';
+}
+function renderMessages(keepScroll){
+  var chat = activeChat(), wrap = $("msgWrap"), box = $("messages");
+  var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+  if(!chat.messages.length){
+    wrap.innerHTML = welcomeHtml(chat);
+    var wk = $("welcomeKeyBtn");
+    if(wk) wk.addEventListener("click", openSettings);
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-starter]"), function(btn){
+      btn.addEventListener("click", function(){ sendText(btn.getAttribute("data-starter")); });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-preset-card]"), function(btn){
+      btn.addEventListener("click", function(){ startPresetChat(btn.getAttribute("data-preset-card")); });
+    });
+  } else {
+    wrap.innerHTML = chat.messages.map(function(m,i){ return msgHtml(chat,m,i); }).join("");
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-copy]"), function(btn){
+      btn.addEventListener("click", function(){
+        copyText(chat.messages[+btn.getAttribute("data-copy")].text);
+      });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-retry]"), function(btn){
+      btn.addEventListener("click", function(){ retryFrom(+btn.getAttribute("data-retry")); });
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-open-settings]"), function(btn){
+      btn.addEventListener("click", openSettings);
+    });
+    var regen = wrap.querySelector("[data-regen]");
+    if(regen) regen.addEventListener("click", regenerate);
+  }
+  if(!chat.messages.length) box.scrollTop = 0;
+  else if(!keepScroll || nearBottom) box.scrollTop = box.scrollHeight;
+}
+function copyText(text){
+  function done(){ toast("ကူးပြီးပါပြီ ✓"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("ကူးလို့ မရပါ — စာကို ကိုယ်တိုင် ရွေးကူးပါ"); }
+    ta.remove();
+  }
+}
+
+/* ---------- header / key status ---------- */
+function renderHeader(){
+  var chat = activeChat();
+  $("chatTitleText").textContent = chat.title;
+  $("chatTitleSub").textContent = presetOf(chat).desc;
+  $("modelChip").textContent = state.settings.model;
+  var hasKey = !!getKey();
+  $("keyDot").className = "dot" + (hasKey ? " ok" : "");
+  $("keyStatusText").textContent = hasKey ? "API key ထည့်ထားပြီး ✓" : "API key မထည့်ရသေးပါ";
+  $("noKeyBanner").hidden = hasKey;
+}
+function renderAll(){ renderChatList(); renderHeader(); renderMessages(); }
+
+/* ---------- Gemini API ---------- */
+var generating = false, abortCtrl = null;
+
+function friendlyError(status, apiMsg){
+  var m = String(apiMsg || "");
+  if(status === 400 && /API key/i.test(m))
+    return "API key မမှန်ပါ။ ဆက်တင်ထဲမှာ key ကို ပြန်စစ်ပြီး အပြည့်အစုံ ကူးထည့်ထားလား ကြည့်ပါ။";
+  if(status === 400)
+    return "တောင်းဆိုချက် မမှန်ပါ (400)။ " + (m || "Model ဒါမှမဟုတ် ဆက်တင် တစ်ခုခု ပြဿနာရှိနိုင်ပါတယ်။ ဆက်တင်ထဲမှာ model ပြောင်းစမ်းပါ။");
+  if(status === 401 || status === 403)
+    return "API key ကို Google က လက်မခံပါ ("+status+")။ Key မှန်လား၊ အဲဒီ Google account မှာ Gemini API ဖွင့်ထားလား စစ်ပါ။ လိုရင် key အသစ် ပြန်ယူပါ။";
+  if(status === 404)
+    return "ဒီ model ("+state.settings.model+") ကို မတွေ့ပါ / သင့် key နဲ့ သုံးလို့မရပါ။ ဆက်တင်ထဲမှာ “Model စာရင်း ယူရန်” နှိပ်ပြီး ရတဲ့ model တစ်ခု ရွေးပါ။";
+  if(status === 429)
+    return "Quota ကုန်သွားပါပြီ / အရမ်းမြန်မြန် ပို့နေပါတယ် (429)။ ခဏစောင့်ပြီး ထပ်စမ်းပါ။ အလကား key ဆိုရင် တစ်နေ့စာ အကန့်အသတ် ကုန်သွားတာလည်း ဖြစ်နိုင်ပါတယ် — မနက်ဖြန်မှ ပြန်ရပါမယ်။";
+  if(status >= 500)
+    return "Google server ဘက်က ပြဿနာဖြစ်နေပါတယ် ("+status+")။ ခဏနေမှ ထပ်စမ်းပါ။";
+  return "အမှားဖြစ်သွားပါတယ် ("+status+")။ " + (m || "ထပ်စမ်းကြည့်ပါ။");
+}
+
+async function streamReply(chat, assistantMsg){
+  var key = getKey();
+  var history = chat.messages.filter(function(m){ return !m.error && m !== assistantMsg && m.text; });
+  var contents = history.map(function(m){
+    return { role: m.role === "user" ? "user" : "model", parts:[{ text:m.text }] };
+  });
+  var body = {
+    contents: contents,
+    systemInstruction: { parts:[{ text: chat.system }] },
+    generationConfig: { temperature: state.settings.temperature, maxOutputTokens: 8192 }
+  };
+  if(state.settings.grounding) body.tools = [{ google_search:{} }];
+
+  abortCtrl = ("AbortController" in window) ? new AbortController() : null;
+  var resp;
+  try{
+    resp = await fetch(API_BASE + "/models/" + encodeURIComponent(state.settings.model) +
+      ":streamGenerateContent?alt=sse", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+      body: JSON.stringify(body),
+      signal: abortCtrl ? abortCtrl.signal : undefined
+    });
+  }catch(e){
+    if(e && e.name === "AbortError") throw { stopped:true };
+    if(!navigator.onLine) throw { friendly:"အင်တာနက် မရှိပါ (offline)။ Connection ပြန်ရမှ ထပ်စမ်းပါ။" };
+    throw { friendly:"Google API ဆီ ဆက်သွယ်လို့ မရပါ။ အင်တာနက် connection စစ်ပြီး ထပ်စမ်းပါ။ (" + (e && e.message || e) + ")" };
+  }
+  if(!resp.ok){
+    var apiMsg = "";
+    try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
+    throw { friendly: friendlyError(resp.status, apiMsg) };
+  }
+  if(!resp.body || !resp.body.getReader){
+    var data = await resp.json().catch(function(){ return null; });
+    var t = extractText(data);
+    if(t) assistantMsg.text = t;
+    return;
+  }
+  var reader = resp.body.getReader(), decoder = new TextDecoder(), buf = "", lastPaint = 0;
+  while(true){
+    var chunk;
+    try{ chunk = await reader.read(); }
+    catch(e){
+      if(e && e.name === "AbortError") throw { stopped:true };
+      throw { friendly:"အဖြေ လာနေတုန်း connection ပြတ်သွားပါတယ်။ ထပ်စမ်းကြည့်ပါ။" };
+    }
+    if(chunk.done) break;
+    buf += decoder.decode(chunk.value, { stream:true });
+    var lines = buf.split("\n"); buf = lines.pop();
+    for(var i=0;i<lines.length;i++){
+      var line = lines[i].trim();
+      if(line.indexOf("data:") !== 0) continue;
+      var payload = line.slice(5).trim();
+      if(!payload || payload === "[DONE]") continue;
+      var obj; try{ obj = JSON.parse(payload); }catch(e){ continue; }
+      var piece = extractText(obj);
+      if(piece) assistantMsg.text += piece;
+      var srcs = extractSources(obj);
+      if(srcs.length) assistantMsg.sources = srcs;
+      var block = obj && obj.promptFeedback && obj.promptFeedback.blockReason;
+      if(block) throw { friendly:"ဒီမေးခွန်းကို Google ရဲ့ safety စနစ်က ပိတ်လိုက်ပါတယ် ("+block+")။ တခြားပုံစံနဲ့ ပြန်မေးကြည့်ပါ။" };
+    }
+    var now = Date.now();
+    if(now - lastPaint > 60){ lastPaint = now; renderMessages(true); }
+  }
+}
+function extractText(obj){
+  try{
+    var parts = obj.candidates[0].content.parts || [];
+    return parts.map(function(p){ return p.text || ""; }).join("");
+  }catch(e){ return ""; }
+}
+function extractSources(obj){
+  try{
+    var chunks = obj.candidates[0].groundingMetadata.groundingChunks || [];
+    var seen = {}, out = [];
+    chunks.forEach(function(c){
+      if(c.web && c.web.uri && !seen[c.web.uri]){
+        seen[c.web.uri] = 1;
+        out.push({ uri:c.web.uri, title:c.web.title || c.web.uri });
+      }
+    });
+    return out;
+  }catch(e){ return []; }
+}
+
+function setGenerating(on){
+  generating = on;
+  var btn = $("sendBtn");
+  btn.classList.toggle("stop", on);
+  btn.setAttribute("aria-label", on ? "ရပ်ရန်" : "ပို့ရန်");
+  $("sendIcon").innerHTML = on
+    ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'
+    : '<path d="M12 19V5m-6 6 6-6 6 6"/>';
+}
+
+async function runGeneration(chat){
+  var assistantMsg = { role:"assistant", text:"", ts:Date.now(), streaming:true };
+  chat.messages.push(assistantMsg);
+  setGenerating(true); renderMessages();
+  try{
+    await streamReply(chat, assistantMsg);
+    if(!assistantMsg.text){
+      assistantMsg.error = "အဖြေ ဘာမှ မလာပါ။ Model ပြောင်းစမ်းတာ ဒါမှမဟုတ် မေးခွန်းကို တခြားပုံစံ ပြန်မေးကြည့်ပါ။";
+    }
+  }catch(e){
+    if(e && e.stopped){
+      assistantMsg.stopped = true;
+      if(!assistantMsg.text) assistantMsg.text = "";
+    } else {
+      assistantMsg.error = (e && e.friendly) || "မမျှော်လင့်တဲ့ အမှား ဖြစ်သွားပါတယ်။ ထပ်စမ်းကြည့်ပါ။";
+      assistantMsg.text = assistantMsg.text || "";
+    }
+  }finally{
+    delete assistantMsg.streaming;
+    if(assistantMsg.stopped && !assistantMsg.text){
+      chat.messages = chat.messages.filter(function(m){ return m !== assistantMsg; });
+      toast("ရပ်လိုက်ပါပြီ");
+    }
+    chat.updatedAt = Date.now();
+    setGenerating(false);
+    saveState(); renderAll();
+  }
+}
+
+function sendText(text){
+  text = String(text || "").trim();
+  if(!text || generating) return;
+  if(!getKey()){
+    toast("အရင်ဆုံး Gemini API key ထည့်ပါ");
+    openSettings();
+    return;
+  }
+  var chat = activeChat();
+  chat.messages.push({ role:"user", text:text, ts:Date.now() });
+  if(chat.messages.filter(function(m){return m.role==="user";}).length === 1 &&
+     (chat.title === "Chat အသစ်")){
+    chat.title = text.replace(/\s+/g," ").slice(0,42);
+  }
+  chat.updatedAt = Date.now();
+  saveState(); renderAll();
+  runGeneration(chat);
+}
+function regenerate(){
+  if(generating) return;
+  var chat = activeChat();
+  var last = chat.messages[chat.messages.length-1];
+  if(!last || last.role !== "assistant") return;
+  if(!getKey()){ openSettings(); return; }
+  chat.messages.pop();
+  saveState(); renderAll();
+  runGeneration(chat);
+}
+function retryFrom(idx){
+  if(generating) return;
+  if(!getKey()){ openSettings(); return; }
+  var chat = activeChat();
+  chat.messages = chat.messages.slice(0, idx); /* drop the error bubble, keep the question */
+  saveState(); renderAll();
+  runGeneration(chat);
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  $("keyInput").value = getKey();
+  $("keyStatus").textContent = ""; $("keyStatus").className = "status-line";
+  $("modelStatus").textContent = ""; $("backupStatus").textContent = "";
+  fillModelSelect(currentModelList);
+  $("tempRange").value = state.settings.temperature;
+  $("tempVal").textContent = Number(state.settings.temperature).toFixed(2);
+  $("groundingToggle").checked = !!state.settings.grounding;
+  $("settingsOverlay").classList.add("open");
+  setTimeout(function(){ if(!getKey()) $("keyInput").focus(); }, 60);
+}
+function closeSettings(){ $("settingsOverlay").classList.remove("open"); }
+
+var currentModelList = DEFAULT_MODELS.slice();
+function fillModelSelect(list){
+  var sel = $("modelSelect");
+  var models = list.slice();
+  if(models.indexOf(state.settings.model) === -1) models.unshift(state.settings.model);
+  sel.innerHTML = models.map(function(m){
+    return '<option value="'+esc(m)+'"'+(m===state.settings.model?" selected":"")+'>'+esc(m)+'</option>';
+  }).join("");
+}
+function setStatus(id, msg, ok){
+  var el = $(id); el.textContent = msg;
+  el.className = "status-line " + (ok ? "ok" : "err");
+}
+async function apiGet(path, key){
+  var resp;
+  try{
+    resp = await fetch(API_BASE + path, { headers:{ "x-goog-api-key":key } });
+  }catch(e){
+    if(!navigator.onLine) throw new Error("အင်တာနက် မရှိပါ (offline)။ Connection ပြန်ရမှ ထပ်စမ်းပါ။");
+    throw new Error("Google API ဆီ ဆက်သွယ်လို့ မရပါ။ အင်တာနက် စစ်ပြီး ထပ်စမ်းပါ။");
+  }
+  if(!resp.ok){
+    var apiMsg = "";
+    try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
+    throw new Error(friendlyError(resp.status, apiMsg));
+  }
+  return resp.json();
+}
+async function fetchModels(key){
+  var data = await apiGet("/models?pageSize=200", key);
+  var models = (data.models || [])
+    .filter(function(m){
+      return (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1;
+    })
+    .map(function(m){ return String(m.name || "").replace(/^models\//,""); })
+    .filter(Boolean)
+    .sort();
+  return models;
+}
+
+/* ---------- modal ---------- */
+var modalOnOk = null;
+function openModal(opts){
+  $("modalTitle").textContent = opts.title;
+  $("modalBody").textContent = opts.body || "";
+  var wrap = $("modalFieldWrap");
+  wrap.hidden = opts.input == null;
+  if(opts.input != null) $("modalInput").value = opts.input;
+  var ok = $("modalOk");
+  ok.textContent = opts.ok || "လုပ်မယ်";
+  ok.className = "btn " + (opts.danger ? "danger" : "primary");
+  modalOnOk = opts.onOk;
+  $("modalOverlay").classList.add("open");
+  setTimeout(function(){ (opts.input != null ? $("modalInput") : ok).focus(); }, 60);
+}
+function closeModal(){ $("modalOverlay").classList.remove("open"); modalOnOk = null; }
+
+/* ---------- sidebar (mobile) ---------- */
+function openSidebar(){ $("sidebar").classList.add("open"); $("scrim").classList.add("show"); }
+function closeSidebar(){ $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); }
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  var payload = { app:"ai-studio-demo", version:1, exportedAt:new Date().toISOString(),
+                  chats:state.chats, activeId:state.activeId, settings:state.settings };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "ai-studio-demo-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  setStatus("backupStatus", "Backup ထုတ်ပြီးပါပြီ ✓ (API key မပါပါ)", true);
+}
+function importBackup(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    var data;
+    try{ data = JSON.parse(String(reader.result)); }
+    catch(e){ setStatus("backupStatus", "ဒီဖိုင်က JSON မဟုတ်ပါ / ပျက်နေပါတယ်။", false); return; }
+    if(!data || data.app !== "ai-studio-demo" || !Array.isArray(data.chats) || !data.chats.length){
+      setStatus("backupStatus", "ဒါက AI Studio Demo backup ဖိုင် မဟုတ်ပါ။", false); return;
+    }
+    var valid = data.chats.every(function(c){
+      return c && typeof c.id === "string" && typeof c.title === "string" && Array.isArray(c.messages);
+    });
+    if(!valid){ setStatus("backupStatus", "Backup ထဲက data ပုံစံ မမှန်ပါ။", false); return; }
+    openModal({ title:"Backup ပြန်ထည့်မလား?",
+      body:"လက်ရှိ chat "+state.chats.length+" ခုကို backup ထဲက chat "+data.chats.length+" ခုနဲ့ အစားထိုးပါမယ်။ API key ကို မထိပါဘူး။",
+      ok:"အစားထိုးမယ်", danger:true,
+      onOk:function(){
+        state.chats = data.chats;
+        if(!state.chats.some(function(c){return c.id==="nova";})) state.chats.unshift(novaChat());
+        state.activeId = state.chats.some(function(c){return c.id===data.activeId;}) ? data.activeId : "nova";
+        if(data.settings) state.settings = Object.assign(state.settings, data.settings);
+        saveState(); renderAll(); closeSettings();
+        toast("Backup ပြန်ထည့်ပြီးပါပြီ ✓");
+      }});
+  };
+  reader.onerror = function(){ setStatus("backupStatus", "ဖိုင် ဖတ်လို့ မရပါ။", false); };
+  reader.readAsText(file);
+}
+
+/* ---------- wiring ---------- */
+function autoGrow(){
+  var ta = $("input");
+  ta.style.height = "auto";
+  ta.style.height = Math.min(ta.scrollHeight, 150) + "px";
+}
+function submitInput(){
+  if(generating){
+    if(abortCtrl) abortCtrl.abort();
+    return;
+  }
+  var text = $("input").value;
+  if(!text.trim()) return;
+  $("input").value = ""; autoGrow();
+  sendText(text);
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  renderPresets();
+  renderAll();
+  autoGrow();
+
+  $("newChatBtn").addEventListener("click", function(){ newChat(PRESETS[0]); });
+  $("menuBtn").addEventListener("click", openSidebar);
+  $("scrim").addEventListener("click", closeSidebar);
+  $("openSettingsBtn").addEventListener("click", function(){ closeSidebar(); openSettings(); });
+  $("bannerKeyBtn").addEventListener("click", openSettings);
+  $("closeSettingsBtn").addEventListener("click", closeSettings);
+  $("settingsOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeSettings();
+  });
+  $("modalOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeModal();
+  });
+  $("modalCancel").addEventListener("click", closeModal);
+  $("modalOk").addEventListener("click", function(){
+    var fn = modalOnOk, val = $("modalInput").value;
+    closeModal();
+    if(fn) fn(val);
+  });
+  $("modalInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); $("modalOk").click(); }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ closeModal(); closeSettings(); closeSidebar(); }
+  });
+
+  $("clearChatBtn").addEventListener("click", function(){
+    var chat = activeChat();
+    if(!chat.messages.length){ toast("ရှင်းစရာ စာ မရှိသေးပါ"); return; }
+    openModal({ title:"စာတွေ ရှင်းမလား?",
+      body:"“"+chat.title+"” ထဲက စာအားလုံးကို ဖျက်ပါမယ်။ Chat ကိုယ်တိုင်တော့ ကျန်နေပါမယ်။",
+      ok:"ရှင်းမယ်", danger:true,
+      onOk:function(){
+        chat.messages = []; chat.updatedAt = Date.now();
+        saveState(); renderAll(); toast("ရှင်းပြီးပါပြီ");
+      }});
+  });
+
+  $("input").addEventListener("input", autoGrow);
+  $("input").addEventListener("keydown", function(e){
+    if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
+      e.preventDefault(); submitInput();
+    }
+  });
+  $("sendBtn").addEventListener("click", submitInput);
+
+  /* settings: key */
+  $("toggleKeyBtn").addEventListener("click", function(){
+    var inp = $("keyInput");
+    var show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    this.textContent = show ? "ဖျောက်ရန်" : "ပြရန်";
+  });
+  $("saveKeyBtn").addEventListener("click", function(){
+    var key = $("keyInput").value.trim();
+    if(!key){ setStatus("keyStatus", "Key အရင် ထည့်ပါ။", false); return; }
+    try{ localStorage.setItem(LS_KEY, key); }
+    catch(e){ setStatus("keyStatus", "Browser storage ထဲ သိမ်းလို့ မရပါ။", false); return; }
+    setStatus("keyStatus", "Key သိမ်းပြီးပါပြီ ✓ “Key စမ်းရန်” နဲ့ စစ်ကြည့်ပါ။", true);
+    renderHeader(); renderMessages(true);
+  });
+  $("deleteKeyBtn").addEventListener("click", function(){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    $("keyInput").value = "";
+    setStatus("keyStatus", "Key ဖျက်ပြီးပါပြီ။ Chat တွေတော့ ကျန်နေပါသေးတယ်။", true);
+    renderHeader(); renderMessages(true);
+  });
+  $("testKeyBtn").addEventListener("click", async function(){
+    var key = $("keyInput").value.trim() || getKey();
+    if(!key){ setStatus("keyStatus", "Key အရင် ထည့်ပါ။", false); return; }
+    this.disabled = true;
+    setStatus("keyStatus", "စမ်းနေပါတယ်…", true);
+    try{
+      var models = await fetchModels(key);
+      setStatus("keyStatus", "Key အလုပ်လုပ်ပါတယ် ✓ Model " + models.length + " ခု သုံးလို့ရပါတယ်။", true);
+      if(models.length){ currentModelList = models; fillModelSelect(models); }
+    }catch(e){
+      setStatus("keyStatus", e.message || "Key စမ်းလို့ မရပါ။", false);
+    }finally{ this.disabled = false; }
+  });
+
+  /* settings: model + generation */
+  $("modelSelect").addEventListener("change", function(){
+    state.settings.model = this.value;
+    saveState(); renderHeader();
+    setStatus("modelStatus", "Model ပြောင်းပြီးပါပြီ: " + this.value, true);
+  });
+  $("fetchModelsBtn").addEventListener("click", async function(){
+    var key = $("keyInput").value.trim() || getKey();
+    if(!key){ setStatus("modelStatus", "Model စာရင်းယူဖို့ API key အရင် ထည့်ပါ။", false); return; }
+    this.disabled = true;
+    setStatus("modelStatus", "Model စာရင်း ယူနေပါတယ်…", true);
+    try{
+      var models = await fetchModels(key);
+      if(!models.length) throw new Error("သုံးလို့ရတဲ့ model မတွေ့ပါ။");
+      currentModelList = models; fillModelSelect(models);
+      setStatus("modelStatus", "Model " + models.length + " ခု ရပါပြီ ✓ ကြိုက်တာ ရွေးပါ။", true);
+    }catch(e){
+      setStatus("modelStatus", e.message || "Model စာရင်း ယူလို့ မရပါ။", false);
+    }finally{ this.disabled = false; }
+  });
+  $("tempRange").addEventListener("input", function(){
+    state.settings.temperature = parseFloat(this.value);
+    $("tempVal").textContent = state.settings.temperature.toFixed(2);
+    saveState();
+  });
+  $("groundingToggle").addEventListener("change", function(){
+    state.settings.grounding = this.checked;
+    saveState();
+    toast(this.checked ? "Web search grounding ဖွင့်ထားပါတယ်" : "Web search grounding ပိတ်ထားပါတယ်");
+  });
+
+  /* settings: backup + wipe */
+  $("exportBtn").addEventListener("click", exportBackup);
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    if(this.files && this.files[0]) importBackup(this.files[0]);
+    this.value = "";
+  });
+  $("wipeBtn").addEventListener("click", function(){
+    openModal({ title:"Data အကုန် ဖျက်မလား?",
+      body:"API key၊ chat အားလုံးနဲ့ ဆက်တင်တွေကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။",
+      ok:"အကုန် ဖျက်မယ်", danger:true,
+      onOk:function(){
+        try{ localStorage.removeItem(LS_STATE); localStorage.removeItem(LS_KEY); }catch(e){}
+        state = defaultState();
+        currentModelList = DEFAULT_MODELS.slice();
+        closeSettings(); renderAll();
+        toast("Data အကုန် ဖျက်ပြီးပါပြီ");
+      }});
+  });
+
+  window.addEventListener("offline", function(){
+    toast("⚠️ အင်တာနက် ပြတ်သွားပါတယ် — chat တွေက ဒီ device ထဲမှာ ဆက်ရှိပါတယ်");
+  });
+});
+</script>
+</body>
+</html>
