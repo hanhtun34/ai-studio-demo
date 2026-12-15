@@ -894,6 +894,13 @@ input[type=range]{min-height:44px;cursor:pointer}
 .account-card .field{margin-bottom:12px}
 .account-email{font-weight:800;word-break:break-all}
 .account-card .btn.danger{color:var(--danger)}
+.enc-key-box{margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
+.enc-key-box h4{margin:0 0 6px;font-size:15.5px}
+.enc-key-info{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-size:13.5px;line-height:1.75;margin:0 0 14px}
+.enc-strength{font-size:13px;font-weight:700;margin-top:6px;line-height:1.65}
+.enc-strength.weak{color:var(--danger)}.enc-strength.mid{color:var(--warn)}
+.enc-strength.strong{color:var(--ok)}
 .profile-sec-title{font-size:18px;margin:22px 0 4px}
 .profile-sec-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.75}
 .game-prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -1117,7 +1124,7 @@ input[type=range]{min-height:44px;cursor:pointer}
         <div class="tools-head">
           <h2>🧰 Studio ကိရိယာများ</h2>
           <p>AI Studio app ထဲက လုပ်ဆောင်ချက်တွေကို ဒီ demo ထဲမှာ ကိုယ့် Gemini key နဲ့ သုံးလို့ရအောင် ထည့်ထားပါတယ် — ပုံထုတ်ခြင်း၊ စာရွက်စာတမ်း၊ prompt library၊ မှတ်ဉာဏ်နဲ့ character စီမံခြင်းပါ။</p>
-          <div class="limit-note">ℹ️ <b>Static demo ကန့်သတ်ချက်</b> — page ပိတ်ထားချိန် အလိုအလျောက် run တဲ့ automation/schedule မရပါ။ History မပျောက်အောင် Profile မှာ account ဝင်ပြီး cloud sync ဖွင့်ထားပါ (API key နဲ့ ပုံတွေ မပါပါ) — မဝင်ထားရင် data က ဒီ browser ထဲမှာပဲ ရှိလို့ Backup ပုံမှန် ထုတ်ထားပါ။</div>
+          <div class="limit-note">ℹ️ <b>Static demo ကန့်သတ်ချက်</b> — page ပိတ်ထားချိန် အလိုအလျောက် run တဲ့ automation/schedule မရပါ။ History မပျောက်အောင် Profile မှာ account ဝင်ပြီး cloud sync ဖွင့်ထားပါ (API key က Encrypted key sync ဖွင့်ထားမှသာ encrypt ပုံစံနဲ့ ပါပြီး ပုံတွေ မပါပါ) — မဝင်ထားရင် data က ဒီ browser ထဲမှာပဲ ရှိလို့ Backup ပုံမှန် ထုတ်ထားပါ။</div>
           <div class="btn-row"><button class="btn" id="toolsBackBtn" type="button">💬 Chat သို့ ပြန်ရန်</button></div>
         </div>
         <div class="tool-tabs" role="tablist" aria-label="ကိရိယာ ရွေးရန်">
@@ -1298,8 +1305,10 @@ input[type=range]{min-height:44px;cursor:pointer}
           <h3>☁️ Account နှင့် History Sync</h3>
           <p class="how">Account ဝင်ထားရင် chat history၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊
           profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေကို cloud မှာ အလိုအလျောက် သိမ်းပေးပါတယ် —
-          ဖုန်းပြောင်း/ဖျက်မိလည်း ပြန်ဝင်ရင် အကုန်ပြန်ရပါမယ်။ Gemini API key နဲ့ ပုံတွေကိုတော့
-          လုံခြုံရေးအတွက် cloud မတင်ပါ။ Account မဝင်ဘဲ ဒီ device ထဲမှာပဲ ဆက်သုံးလို့လည်း ရပါတယ်။</p>
+          ဖုန်းပြောင်း/ဖျက်မိလည်း ပြန်ဝင်ရင် အကုန်ပြန်ရပါမယ်။ Gemini API key ကိုတော့
+          ပုံမှန်အားဖြင့် cloud မတင်ပါ — အောက်က <b>Encrypted key sync</b> ကို ကိုယ်တိုင်
+          ဖွင့်မှသာ passphrase နဲ့ encrypt လုပ်ထားတဲ့ key ကိုပဲ တင်ပါမယ်။ ပုံတွေကိုတော့
+          cloud မတင်ပါ။ Account မဝင်ဘဲ ဒီ device ထဲမှာပဲ ဆက်သုံးလို့လည်း ရပါတယ်။</p>
 
           <div id="accountLoggedOut">
             <div class="field">
@@ -1328,6 +1337,81 @@ input[type=range]{min-height:44px;cursor:pointer}
               <button class="btn" id="accountExportBtn" type="button">⬇ Data ထုတ်ရန် (JSON)</button>
               <button class="btn danger" id="accountDeleteCloudBtn" type="button">🗑 Cloud data ဖျက်ရန်</button>
               <button class="btn" id="accountSignOutBtn" type="button">ထွက်ရန်</button>
+            </div>
+
+            <div class="enc-key-box" id="encKeyBox">
+              <h4>🔐 Encrypted API key sync <span style="color:var(--faint);font-weight:600;font-size:12.5px">(ရွေးချယ်ခွင့် — ပုံမှန် ပိတ်ထားပါတယ်)</span></h4>
+              <p class="how">ဖွင့်ထားရင် သိမ်းထားတဲ့ Gemini API key တွေကို ကိုယ်ပိုင်
+              passphrase နဲ့ ဒီ device ထဲမှာပဲ encrypt (PBKDF2 + AES-GCM-256) လုပ်ပြီးမှ
+              cloud တင်ပါမယ်။ Server က passphrase ကို မသိလို့ key ကို ဖတ်လို့ မရပါ —
+              ဖုန်းအသစ်မှာ account ဝင်ပြီး passphrase ရိုက်မှ key ပြန်ရပါမယ်။
+              Account password နဲ့ မတူတဲ့ passphrase သီးသန့် သုံးပါ။</p>
+              <div class="safety-note">⚠️ <b>Passphrase မေ့သွားရင် cloud ထဲက key ကို
+              ဘယ်သူမှ ပြန်ယူပေးလို့ မရပါ</b> — server မှာလည်း မရှိပါ။ အဲဒီအခါ
+              key အသစ် ပြန်ထည့်ပြီး encrypted sync ကို အသစ် ပြန်ဖွင့်ရပါမယ်။
+              Passphrase ကို လုံခြုံတဲ့နေရာမှာ မှတ်ထားပါ။</div>
+              <p class="enc-key-info" id="encKeyInfo" role="status"></p>
+
+              <div id="encKeySetup">
+                <div class="field">
+                  <label for="encPassInput">Sync passphrase အသစ် (အနည်းဆုံး စာလုံး ၁၀ လုံး)</label>
+                  <input class="text-in" id="encPassInput" type="password" autocomplete="off"
+                         placeholder="မှတ်မိလွယ်ပြီး ခန့်မှန်းရခက်တဲ့ စာကြောင်းရှည်">
+                  <p class="enc-strength" id="encPassStrength" role="status"></p>
+                  <p class="hint">စာလုံး ၁၄ လုံးကျော်၊ စာလုံးကြီး/သေး၊ ဂဏန်း၊ သင်္ကေတ ရောထားရင် ပိုလုံခြုံပါတယ်။ ဥပမာ — ကိုယ်ပဲသိတဲ့ စာကြောင်းတစ်ကြောင်း။</p>
+                </div>
+                <div class="field">
+                  <label for="encPassConfirm">Passphrase ကို ထပ်ရိုက်ပြီး အတည်ပြုရန်</label>
+                  <input class="text-in" id="encPassConfirm" type="password" autocomplete="off"
+                         placeholder="အပေါ်က passphrase အတိုင်း ထပ်ရိုက်ပါ">
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="encEnableBtn" type="button">🔐 Encrypt လုပ်ပြီး cloud တင်ရန်</button>
+                </div>
+              </div>
+
+              <div id="encKeyUnlock" hidden>
+                <div class="field" id="encUnlockField">
+                  <label for="encUnlockInput" id="encUnlockLabel">Sync passphrase</label>
+                  <input class="text-in" id="encUnlockInput" type="password" autocomplete="off"
+                         placeholder="Encrypted key sync passphrase">
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="encRestoreBtn" type="button">⬇ Cloud က key ပြန်ယူရန်</button>
+                  <button class="btn" id="encUnlockBtn" type="button">🔓 Unlock လုပ်ပြီး auto-update ဖွင့်ရန်</button>
+                </div>
+                <p class="hint">“Cloud က key ပြန်ယူရန်” က ဒီ device ထဲက key တွေကို cloud ထဲက key တွေနဲ့ အစားထိုးပါမယ်။ “Unlock” ကတော့ key မပြောင်းဘဲ နောက်ပိုင်း key ပြောင်းတိုင်း အလိုအလျောက် encrypt လုပ်ပြီး update တင်ပေးဖို့ပါ (passphrase ကို မသိမ်းပါ — page ပိတ်ရင် ပြန် lock ဖြစ်ပါမယ်)။</p>
+              </div>
+
+              <div id="encKeyManage" hidden>
+                <div class="btn-row">
+                  <button class="btn" id="encChangeToggleBtn" type="button">Passphrase ပြောင်းရန်</button>
+                  <button class="btn" id="encLockBtn" type="button">🔒 Lock လုပ်ရန်</button>
+                  <button class="btn danger" id="encDisableBtn" type="button">🗑 Encrypted key sync ပိတ်ပြီး cloud က ဖျက်ရန်</button>
+                </div>
+                <div id="encKeyChange" hidden>
+                  <div class="field" style="margin-top:14px">
+                    <label for="encCurrentInput">Passphrase လက်ရှိ</label>
+                    <input class="text-in" id="encCurrentInput" type="password" autocomplete="off"
+                           placeholder="လက်ရှိ passphrase">
+                  </div>
+                  <div class="field">
+                    <label for="encNewInput">Passphrase အသစ် (အနည်းဆုံး စာလုံး ၁၀ လုံး)</label>
+                    <input class="text-in" id="encNewInput" type="password" autocomplete="off"
+                           placeholder="Passphrase အသစ်">
+                    <p class="enc-strength" id="encNewStrength" role="status"></p>
+                  </div>
+                  <div class="field">
+                    <label for="encNewConfirm">Passphrase အသစ်ကို ထပ်ရိုက်ပြီး အတည်ပြုရန်</label>
+                    <input class="text-in" id="encNewConfirm" type="password" autocomplete="off"
+                           placeholder="Passphrase အသစ်အတိုင်း ထပ်ရိုက်ပါ">
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn primary" id="encChangeBtn" type="button">Passphrase ပြောင်းပြီး ပြန် encrypt လုပ်ရန်</button>
+                  </div>
+                </div>
+              </div>
+              <p class="status-line" id="encKeyStatus" role="status"></p>
             </div>
           </div>
 
@@ -1410,7 +1494,7 @@ input[type=range]{min-height:44px;cursor:pointer}
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
   <div class="sheet">
     <h2 id="settingsTitle">ဆက်တင်များ</h2>
-    <p class="sub">Key က ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ Chat တွေကလည်း ဒီ browser ထဲမှာ သိမ်းပြီး Profile မှာ account ဝင်ထားရင် cloud ကိုပါ sync လုပ်ပါတယ်။</p>
+    <p class="sub">Key က ဒီ browser ထဲမှာ သိမ်းထားပါတယ်။ Profile မှာ Encrypted key sync ဖွင့်ထားရင်တော့ encrypt လုပ်ထားတဲ့ key ကိုပဲ cloud တင်ပါမယ်။ Chat တွေကလည်း ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud ကိုပါ sync လုပ်ပါတယ်။</p>
     <div class="settings-search" data-ux-keep="1">
       <input id="settingsSearch" type="search" placeholder="🔎 ဆက်တင် ရှာရန် (ဥပမာ — temperature, safety, theme)" aria-label="ဆက်တင် ရှာရန်">
       <div class="settings-chips" role="group" aria-label="ဆက်တင် အမျိုးအစားသို့ သွားရန်">
@@ -1428,7 +1512,7 @@ input[type=range]{min-height:44px;cursor:pointer}
     <div class="privacy">
       🔒 <b>Privacy နဲ့ key လုံခြုံရေး</b>
       <ul>
-        <li>API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာပဲ သိမ်းပါတယ် — cloud ကို လုံးဝ မတင်ပါဘူး။ Chat/history ကိုလည်း ပုံမှန်အားဖြင့် ဒီ device ထဲမှာပဲ သိမ်းပြီး Profile မှာ ကိုယ်တိုင် account ဝင်ထားမှသာ ကိုယ့် account ရဲ့ cloud (Supabase) ဆီ sync လုပ်ပါတယ်။</li>
+        <li>API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာ သိမ်းပါတယ်။ Cloud ကိုတော့ Profile မှာ <b>Encrypted key sync</b> ကို ကိုယ်တိုင် ဖွင့်မှသာ passphrase နဲ့ encrypt လုပ်ထားတဲ့ key ကိုပဲ တင်ပါတယ် — passphrase နဲ့ key အစစ်ကို server က မသိ/မဖတ်နိုင်ပါ။ မဖွင့်ထားရင် key က cloud ကို လုံးဝ မတင်ပါဘူး။ Chat/history ကိုလည်း ပုံမှန်အားဖြင့် ဒီ device ထဲမှာပဲ သိမ်းပြီး Profile မှာ ကိုယ်တိုင် account ဝင်ထားမှသာ ကိုယ့် account ရဲ့ cloud (Supabase) ဆီ sync လုပ်ပါတယ်။</li>
         <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
         <li><b>Shared / public computer မှာ key မထည့်ပါနဲ့။</b> ထည့်မိရင် သုံးပြီးတာနဲ့ အောက်က “Key ဖျက်ရန်” နဲ့ ဖျက်သွားပါ။</li>
         <li>ပိုစိတ်ချရအောင် Google Cloud Console → APIs &amp; Services → Credentials မှာ key ကို ကန့်သတ်ထားပါ — Application restriction: <b>HTTP referrers</b> မှာ <code>https://hanhtun34.github.io/*</code> ၊ API restriction: <b>Gemini API (Generative Language API) တစ်ခုတည်း</b>။ တခြား domain ကနေ ဖွင့်သုံးရင် အဲဒီ domain ကိုပါ referrer ထဲ ထည့်ရပါမယ်။</li>
@@ -1464,7 +1548,7 @@ input[type=range]{min-height:44px;cursor:pointer}
                placeholder="နောက် key တစ်ခု ထပ်ထည့်ရန်">
         <button class="btn" id="addKeyBtn" type="button">Key ထပ်ထည့်ရန်</button>
       </div>
-      <p class="hint">Key အားလုံး ဒီ browser ထဲမှာပဲ ရှိပြီး backup ထဲ မပါပါဘူး။ Quota (429) ပြည့်ရင် နောက် key နဲ့ လဲပြီး ပြန်စမ်းပေးပါမယ်။ “Key ဖျက်ရန်” က key အားလုံးကို ဖျက်ပါတယ်။</p>
+      <p class="hint">Key အားလုံး ဒီ browser ထဲမှာ ရှိပြီး backup ထဲ မပါပါဘူး။ Profile မှာ Encrypted key sync ဖွင့်ထားရင်တော့ encrypt လုပ်ထားတဲ့ key ကိုပဲ cloud တင်ပါမယ်။ Quota (429) ပြည့်ရင် နောက် key နဲ့ လဲပြီး ပြန်စမ်းပေးပါမယ်။ “Key ဖျက်ရန်” က key အားလုံးကို ဖျက်ပါတယ်။</p>
     </div>
 
     <div class="field">
@@ -4173,7 +4257,7 @@ function maskedKeyHint(){
   var keys = getKeys();
   if(!keys.length) return "သိမ်းထားတဲ့ key မရှိသေးပါ။";
   return "သိမ်းထားတဲ့ key " + keys.length + " ခု (အပြည့်မပြပါ) — " +
-         "ဒီ browser ထဲမှာပဲ ရှိပြီး shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။" +
+         "ဒီ browser ထဲမှာ ရှိပြီး (Encrypted key sync ဖွင့်ထားရင် encrypt ပုံစံနဲ့ cloud မှာပါ ရှိပါမယ်) shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။" +
          (keys.length > 1 ? " Quota ပြည့်ရင် အလိုအလျောက် လဲသုံးပါမယ်။" : "");
 }
 function fillGenerationSettings(){
@@ -6305,8 +6389,10 @@ document.addEventListener("DOMContentLoaded", function(){
           localStorage.removeItem(LS_PROFILE);
           localStorage.removeItem("ai-studio-demo-auth-v1");
           localStorage.removeItem("ai-studio-demo-sync-v1");
+          localStorage.removeItem("ai-studio-demo-enckeys-v1");
         }catch(e){}
         if(window.__syncSignOutLocal) window.__syncSignOutLocal();
+        try{ localStorage.removeItem("ai-studio-demo-enckeys-v1"); }catch(e){}
         state = defaultState();
         gameScores = defaultGameScores(); resetAllGameLevels();
         profileData = defaultProfile();
@@ -7847,7 +7933,10 @@ function refreshGamePreviews(){
    Optional: the app works fully offline/local without an account.
    Only the publishable (anon) key ships in the client; row-level
    security on public.user_data restricts each user to their own row.
-   Gemini API keys and gallery images are NEVER uploaded.
+   Gallery images are never uploaded. Gemini API keys are uploaded
+   ONLY when the user opts in to encrypted key sync, and then only as
+   a PBKDF2 + AES-GCM ciphertext blob (encKeys) — never plaintext,
+   never the passphrase.
    ============================================================ */
 var SUPABASE_URL = "https://byhocfzwlbhzmkusnflx.supabase.co";
 var SUPABASE_KEY = "sb_publishable_TTe0Edac7tcvgn77Kns6Vw_ix7AVHXY";
@@ -7860,6 +7949,19 @@ var syncMeta = { lastSyncedAt:0, profileUpdatedAt:0, paused:false };
 var syncBusy = false, syncPending = false, syncTimer = null, syncSuppress = false;
 var syncLastHash = "";
 var syncRecoveryToken = "";
+/* Encrypted key sync (opt-in). encBlob is the ciphertext blob mirrored
+   locally (safe to store: it is AES-GCM ciphertext, no key material).
+   The passphrase and the derived CryptoKey live in memory only and are
+   never persisted. encStale = local keys changed while locked, so the
+   cloud blob needs a passphrase unlock before it can be re-encrypted. */
+var LS_ENC = "ai-studio-demo-enckeys-v1";
+var ENC_ITERATIONS = 600000;
+var ENC_AAD = "ai-studio-demo-enckeys-v1";
+var encBlob = null, encDeletedAt = 0, encStale = false, encOwner = "";
+var encDerivedKey = null, encDerivedSalt = "";
+var encSuppress = false, encPrompted = false, encBusy = false;
+var encAttempts = { n:0, lockUntil:0 };
+var encChain = Promise.resolve();
 
 function syncLoadLocal(){
   try{
@@ -7873,6 +7975,20 @@ function syncLoadLocal(){
       syncMeta.lastSyncedAt = Number(m.lastSyncedAt) || 0;
       syncMeta.profileUpdatedAt = Number(m.profileUpdatedAt) || 0;
       syncMeta.paused = m.paused === true;
+    }
+  }catch(e){}
+  try{
+    var e2 = JSON.parse(localStorage.getItem(LS_ENC) || "null");
+    if(isObj(e2)){
+      encBlob = sanitizeEncBlob(e2.blob);
+      encOwner = typeof e2.owner === "string" ? e2.owner.slice(0, 80) : "";
+      encDeletedAt = cleanTs(e2.deletedAt, 0);
+      encStale = e2.stale === true && !!encBlob;
+      if(isObj(e2.attempts)){
+        encAttempts.n = Math.min(50, Math.max(0, Math.floor(Number(e2.attempts.n)) || 0));
+        encAttempts.lockUntil = cleanTs(e2.attempts.lockUntil, 0);
+      }
+      if(encBlob && encBlob.updatedAt <= encDeletedAt) encBlob = null;
     }
   }catch(e){}
 }
@@ -7908,8 +8024,9 @@ function syncRenderAccount(){
     $("accountSyncInfo").textContent = syncMeta.paused
       ? "⏸ Cloud data ဖျက်ထားလို့ auto-sync ရပ်ထားပါတယ် — ပြန်စချင်ရင် “အခု sync လုပ်ရန်” နှိပ်ပါ။"
       : "☁️ နောက်ဆုံး sync: " + syncTimeText(syncMeta.lastSyncedAt) +
-        " · chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊ profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေ sync ဖြစ်ပါတယ် (Gemini API key နဲ့ ပုံတွေ မပါပါ)။";
+        " · chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊ profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေ sync ဖြစ်ပါတယ် (API key က Encrypted key sync ဖွင့်ထားမှသာ encrypt ပုံစံနဲ့ ပါပြီး ပုံတွေ မပါပါ)။";
   }
+  encRender();
 }
 function syncAuthErrorText(err, status){
   var m = "";
@@ -7967,6 +8084,7 @@ function syncAdoptSession(data){
       : (syncSession ? syncSession.user : { id:"", email:"" })
   };
   syncSaveSession();
+  encCheckOwner();
   syncRenderAccount();
   return true;
 }
@@ -7984,6 +8102,7 @@ function syncEnsureToken(){
   });
 }
 function syncSessionExpired(){
+  encDerivedKey = null; encDerivedSalt = "";
   syncSession = null;
   syncSaveSession();
   syncRenderAccount();
@@ -7997,11 +8116,14 @@ function syncBuildPayload(){
     copy.messages.forEach(function(m){ delete m.streaming; });
     return copy;
   });
-  return { app:"ai-studio-demo", version:3, updatedAt:Date.now(),
+  return { app:"ai-studio-demo", version:4, updatedAt:Date.now(),
            profileUpdatedAt:syncMeta.profileUpdatedAt || 0,
            chats:chats, activeId:state.activeId, settings:state.settings,
            characters:state.characters, prompts:state.prompts,
            deleted:cleanDeleted(state.deleted),
+           encKeys:(!encOwner || (syncSession && encOwner === syncSession.user.id))
+             ? sanitizeEncBlob(encBlob) : null,
+           encKeysDeletedAt:encDeletedAt || 0,
            games:gameScores, profile:profileData };
 }
 function mergeById(localArr, cloudArr, pickWinner){
@@ -8085,6 +8207,18 @@ function applyTombstones(items, tomb){
     return false;
   });
 }
+/* Encrypted-key blob merge: newer blob wins; a disable/delete tombstone
+   (encKeysDeletedAt) newer than the blob removes it everywhere. An empty
+   side never overwrites a blob — only an explicit delete does. */
+function mergeEncKeys(local, cloud){
+  var deletedAt = Math.max(cleanTs(local && local.encKeysDeletedAt, 0),
+                           cleanTs(cloud && cloud.encKeysDeletedAt, 0));
+  var lb = sanitizeEncBlob(local && local.encKeys);
+  var cb = sanitizeEncBlob(cloud && cloud.encKeys);
+  var blob = lb && cb ? (cb.updatedAt > lb.updatedAt ? cb : lb) : (lb || cb);
+  if(blob && blob.updatedAt <= deletedAt) blob = null;
+  return { encKeys:blob, encKeysDeletedAt:deletedAt };
+}
 function mergePayloads(local, cloud){
   if(!isObj(cloud) || !Array.isArray(cloud.chats)) return local;
   var deleted = mergeDeleted(local.deleted, cloud.deleted);
@@ -8120,8 +8254,10 @@ function mergePayloads(local, cloud){
   var cloudNewer = (cloud.updatedAt || 0) > (local.updatedAt || 0);
   var activeId = cloudNewer ? (cloud.activeId || local.activeId) : local.activeId;
   if(!chats.some(function(c){ return c.id === activeId; })) activeId = "nova";
+  var enc = mergeEncKeys(local, cloud);
   return {
-    app:"ai-studio-demo", version:3, updatedAt:Date.now(),
+    app:"ai-studio-demo", version:4, updatedAt:Date.now(),
+    encKeys:enc.encKeys, encKeysDeletedAt:enc.encKeysDeletedAt,
     profileUpdatedAt:Math.max(local.profileUpdatedAt || 0, cloud.profileUpdatedAt || 0),
     chats:chats,
     activeId:activeId,
@@ -8147,6 +8283,22 @@ function syncApplyPayload(payload){
     profileData = sanitizeProfile(payload.profile);
     if((payload.profileUpdatedAt || 0) > syncMeta.profileUpdatedAt)
       syncMeta.profileUpdatedAt = payload.profileUpdatedAt;
+    encDeletedAt = Math.max(encDeletedAt, cleanTs(payload.encKeysDeletedAt, 0));
+    var incomingBlob = sanitizeEncBlob(payload.encKeys);
+    if(incomingBlob && incomingBlob.updatedAt > encDeletedAt){
+      if(!encBlob || incomingBlob.ct !== encBlob.ct){
+        encBlob = incomingBlob;
+        /* A blob from another device/passphrase invalidates the cached
+           derived key unless it was encrypted with the same salt. */
+        if(encDerivedKey && incomingBlob.salt !== encDerivedSalt){
+          encDerivedKey = null; encDerivedSalt = "";
+        }
+      }
+    }else if(encDeletedAt && (!encBlob || encBlob.updatedAt <= encDeletedAt)){
+      encBlob = null; encStale = false;
+      encDerivedKey = null; encDerivedSalt = "";
+    }
+    encSaveLocal();
     saveState(); saveGameScores(); saveProfile(); syncSaveMeta();
   }finally{ syncSuppress = false; }
   var after = JSON.stringify({ s:state, g:gameScores, p:profileData });
@@ -8158,6 +8310,7 @@ function syncApplyPayload(payload){
     if(currentView === "profile") renderProfile();
     if(typeof uxSyncNav === "function") uxSyncNav();
   }
+  encRender();
   return true;
 }
 function syncHashOf(text){
@@ -8169,6 +8322,7 @@ function syncHashOf(text){
 /* ----- core sync: pull -> merge -> apply -> push ----- */
 function syncNow(reason){
   if(!syncSession) return Promise.resolve(false);
+  encCheckOwner();
   if(syncBusy){ syncPending = true; return Promise.resolve(false); }
   if(reason === "manual" && syncMeta.paused){
     syncMeta.paused = false; syncSaveMeta(); syncRenderAccount();
@@ -8207,7 +8361,8 @@ function syncNow(reason){
       var hash = syncHashOf(JSON.stringify(merged.chats) +
         JSON.stringify(merged.games) + JSON.stringify(merged.profile) +
         JSON.stringify(merged.settings) + JSON.stringify(merged.characters) +
-        JSON.stringify(merged.prompts) + JSON.stringify(merged.deleted || {}));
+        JSON.stringify(merged.prompts) + JSON.stringify(merged.deleted || {}) +
+        JSON.stringify(merged.encKeys || null) + (merged.encKeysDeletedAt || 0));
       if(hash === syncLastHash && reason === "auto"){
         syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
         syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt), "ok");
@@ -8238,6 +8393,8 @@ function syncNow(reason){
     return false;
   }).then(function(result){
     syncBusy = false;
+    encRender();
+    if(result) encMaybePromptRestore(reason);
     if(syncPending){ syncPending = false; syncSchedule(); }
     return result;
   });
@@ -8335,6 +8492,7 @@ function syncForgot(){
 }
 function syncSignOut(){
   var token = syncSession && syncSession.access_token;
+  encClearLocalMirror();
   syncSession = null;
   syncSaveSession();
   syncRenderAccount();
@@ -8346,7 +8504,7 @@ function syncSignOut(){
 function syncDeleteCloud(){
   openModal({
     title:"Cloud data ဖျက်မလား?",
-    body:"Cloud မှာ သိမ်းထားတဲ့ chat history၊ character၊ profile/badge နဲ့ ဂိမ်း level တွေ အကုန် ဖျက်ပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ်။",
+    body:"Cloud မှာ သိမ်းထားတဲ့ chat history၊ character၊ profile/badge၊ ဂိမ်း level နဲ့ encrypted API key တွေ အကုန် ဖျက်ပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ်။",
     ok:"Cloud က ဖျက်မယ်", danger:true,
     onOk:function(){
       syncEnsureToken().then(function(token){
@@ -8355,6 +8513,9 @@ function syncDeleteCloud(){
           { method:"DELETE", token:token, prefer:"return=minimal" });
       }).then(function(r){
         if(!r.ok) throw new Error("delete-failed");
+        encBlob = null; encStale = false;
+        encDerivedKey = null; encDerivedSalt = "";
+        encDeletedAt = Date.now(); encSaveLocal();
         syncMeta.paused = true; syncMeta.lastSyncedAt = 0;
         syncSaveMeta(); syncRenderAccount();
         syncSetStatus("🗑 Cloud data ဖျက်ပြီးပါပြီ — local data က ဆက်ရှိပါတယ်။", "ok");
@@ -8425,7 +8586,7 @@ function syncHandleHash(){
     if(r.ok && isObj(r.data)){
       syncSession.user = { id:String(r.data.id || ""),
                            email:String(r.data.email || "") };
-      syncSaveSession(); syncRenderAccount();
+      syncSaveSession(); encCheckOwner(); syncRenderAccount();
     }
     if(params.type === "recovery"){
       syncRecoveryToken = params.access_token;
@@ -8439,6 +8600,455 @@ function syncHandleHash(){
     }
   }).catch(function(){});
 }
+
+
+/* ============================================================
+   Encrypted API key sync (opt-in, passphrase-based).
+   PBKDF2-HMAC-SHA256 (600k iterations, random 16-byte salt) ->
+   AES-GCM-256 (random 12-byte IV per encryption, AAD bound to this
+   feature). Only {v,kdf,iter,salt,iv,ct,updatedAt,keyCount} ever
+   leaves the device. The passphrase is never stored or sent; the
+   derived CryptoKey is non-extractable and memory-only.
+   ============================================================ */
+function encAvailable(){
+  return !!(window.crypto && crypto.subtle && window.TextEncoder &&
+            window.isSecureContext !== false);
+}
+function encSaveLocal(){
+  try{
+    localStorage.setItem(LS_ENC, JSON.stringify({
+      blob:sanitizeEncBlob(encBlob), deletedAt:encDeletedAt || 0,
+      stale:!!encStale, owner:encOwner || "",
+      attempts:{ n:encAttempts.n, lockUntil:encAttempts.lockUntil }
+    }));
+  }catch(e){}
+}
+function encClearLocalMirror(){
+  encBlob = null; encDeletedAt = 0; encStale = false; encOwner = "";
+  encDerivedKey = null; encDerivedSalt = ""; encPrompted = false;
+  encSaveLocal(); encRender();
+}
+/* A blob mirrored for one account must never merge into another. */
+function encCheckOwner(){
+  if(!syncSession || !syncSession.user || !syncSession.user.id) return;
+  if(encOwner && encOwner !== syncSession.user.id) encClearLocalMirror();
+  if(encOwner !== syncSession.user.id){ encOwner = syncSession.user.id; encSaveLocal(); }
+}
+function encSetStatus(msg, kind){
+  var el = $("encKeyStatus");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "status-line" + (kind ? " " + kind : "");
+}
+function encBytesToB64(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i += 0x8000)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function encB64ToBytes(b64){
+  if(typeof b64 !== "string" || b64.length % 4 !== 0 ||
+     !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+  try{
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }catch(e){ return null; }
+}
+/* Untrusted-input gate for blobs from cloud/localStorage. Iteration
+   bounds stop a tampered blob from making decrypt hang the phone. */
+function sanitizeEncBlob(raw){
+  if(!isObj(raw) || raw.v !== 1 || raw.kdf !== "PBKDF2-SHA256") return null;
+  var iter = Math.floor(Number(raw.iter));
+  if(!isFinite(iter) || iter < 100000 || iter > 2000000) return null;
+  var salt = encB64ToBytes(raw.salt), iv = encB64ToBytes(raw.iv),
+      ct = encB64ToBytes(raw.ct);
+  if(!salt || salt.length < 16 || salt.length > 32) return null;
+  if(!iv || iv.length !== 12) return null;
+  if(!ct || ct.length < 28 || ct.length > 4096) return null;
+  var updatedAt = cleanTs(raw.updatedAt, 0);
+  if(!updatedAt) return null;
+  var keyCount = Math.floor(Number(raw.keyCount));
+  if(!isFinite(keyCount) || keyCount < 1 || keyCount > MAX_KEYS) return null;
+  return { v:1, kdf:"PBKDF2-SHA256", iter:iter, salt:raw.salt, iv:raw.iv,
+           ct:raw.ct, updatedAt:updatedAt, keyCount:keyCount };
+}
+function encStrength(pass){
+  pass = String(pass || "");
+  var score = 0;
+  if(pass.length >= 10) score++;
+  if(pass.length >= 14) score++;
+  if(pass.length >= 20) score++;
+  if(/[a-z]/.test(pass) && /[A-Z]/.test(pass)) score++;
+  if(/[0-9]/.test(pass)) score++;
+  if(/[^A-Za-z0-9]/.test(pass)) score++;
+  var uniq = {};
+  pass.split("").forEach(function(ch){ uniq[ch] = 1; });
+  if(Object.keys(uniq).length < 5) score = Math.min(score, 1);
+  return score; /* 0..6 */
+}
+function encStrengthRender(inputId, outId){
+  var input = $(inputId), out = $(outId);
+  if(!input || !out) return;
+  var pass = input.value || "";
+  if(!pass){ out.textContent = ""; out.className = "enc-strength"; return; }
+  var score = encStrength(pass);
+  var label = pass.length < 10 ? "တိုလွန်းပါတယ် — အနည်းဆုံး စာလုံး ၁၀ လုံး ထည့်ပါ"
+    : score <= 2 ? "အားနည်းပါတယ် — ပိုရှည်ပြီး စာလုံး/ဂဏန်း/သင်္ကေတ ရောပါ"
+    : score <= 4 ? "အလယ်အလတ် အားကောင်းပါတယ် — ၁၄ လုံးကျော်ရင် ပိုကောင်းပါတယ်"
+    : "အားကောင်းပါတယ် ✓";
+  out.textContent = "Passphrase အားကောင်းမှု: " + label;
+  out.className = "enc-strength " +
+    (pass.length < 10 || score <= 2 ? "weak" : score <= 4 ? "mid" : "strong");
+}
+var ENC_COMMON = ["password","123456789","1234567890","qwerty","passphrase",
+  "letmein","myanmar","yangon","ai-studio","gemini","iloveyou","admin123"];
+function encValidateNewPassphrase(pass, confirm){
+  if(!pass || pass.length < 10)
+    return "Passphrase အနည်းဆုံး စာလုံး ၁၀ လုံး ထည့်ပါ — ပိုရှည်လေ ပိုလုံခြုံလေပါ။";
+  if(pass !== confirm)
+    return "Passphrase နှစ်ခု မတူပါ — ပြန်စစ်ပြီး ထပ်ရိုက်ပါ။";
+  var low = pass.toLowerCase();
+  for(var i = 0; i < ENC_COMMON.length; i++)
+    if(low.indexOf(ENC_COMMON[i]) !== -1)
+      return "ဒီ passphrase က ခန့်မှန်းရလွယ်တဲ့ စာလုံးတွေ ပါနေပါတယ် — ကိုယ်ပဲသိတဲ့ စာကြောင်းရှည် ပြောင်းသုံးပါ။";
+  if(/^(.)\1+$/.test(pass))
+    return "စာလုံးတစ်မျိုးတည်း ထပ်နေတဲ့ passphrase မသုံးပါနဲ့။";
+  var acct = $("accountPasswordInput");
+  if(acct && acct.value && acct.value === pass)
+    return "Account password နဲ့ တူနေပါတယ် — လုံခြုံရေးအတွက် သီးသန့် passphrase သုံးပါ။";
+  return "";
+}
+function encDerive(pass, saltBytes, iter){
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(pass),
+    "PBKDF2", false, ["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      { name:"PBKDF2", salt:saltBytes, iterations:iter, hash:"SHA-256" },
+      base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+  });
+}
+function encEncryptWithDerived(derived, saltB64, iter, keys){
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var plain = new TextEncoder().encode(JSON.stringify(
+    { v:1, keys:keys.slice(0, MAX_KEYS), savedAt:Date.now() }));
+  return crypto.subtle.encrypt(
+    { name:"AES-GCM", iv:iv, additionalData:new TextEncoder().encode(ENC_AAD) },
+    derived, plain).then(function(ctBuf){
+    return { v:1, kdf:"PBKDF2-SHA256", iter:iter, salt:saltB64,
+             iv:encBytesToB64(iv), ct:encBytesToB64(new Uint8Array(ctBuf)),
+             updatedAt:Date.now(), keyCount:Math.min(keys.length, MAX_KEYS) };
+  });
+}
+function encEncryptKeys(pass, keys){
+  var salt = crypto.getRandomValues(new Uint8Array(16));
+  var saltB64 = encBytesToB64(salt);
+  return encDerive(pass, salt, ENC_ITERATIONS).then(function(derived){
+    return encEncryptWithDerived(derived, saltB64, ENC_ITERATIONS, keys)
+      .then(function(blob){
+        return { blob:blob, derived:derived, saltB64:saltB64 };
+      });
+  });
+}
+function encDecryptWithDerived(derived, blob){
+  return crypto.subtle.decrypt(
+    { name:"AES-GCM", iv:encB64ToBytes(blob.iv),
+      additionalData:new TextEncoder().encode(ENC_AAD) },
+    derived, encB64ToBytes(blob.ct)).then(function(buf){
+    var data = JSON.parse(new TextDecoder().decode(buf));
+    if(!isObj(data) || !Array.isArray(data.keys)) throw new Error("bad-plain");
+    var keys = data.keys.filter(function(k){
+      return typeof k === "string" && k.trim().length >= 20 && !/\s/.test(k.trim());
+    }).map(function(k){ return k.trim(); }).slice(0, MAX_KEYS);
+    if(!keys.length) throw new Error("bad-plain");
+    return keys;
+  });
+}
+function encDecryptBlob(pass, blob){
+  var clean = sanitizeEncBlob(blob);
+  if(!clean) return Promise.reject(new Error("bad-blob"));
+  return encDerive(pass, encB64ToBytes(clean.salt), clean.iter)
+    .then(function(derived){
+      return encDecryptWithDerived(derived, clean).then(function(keys){
+        return { keys:keys, derived:derived };
+      });
+    });
+}
+/* Local attempt throttling (PBKDF2 cost is the real defence; this just
+   slows casual guessing on an unlocked phone). */
+function encRateWaitSeconds(){
+  var ms = encAttempts.lockUntil - Date.now();
+  return ms > 0 ? Math.ceil(ms / 1000) : 0;
+}
+function encDecryptWithRate(pass, blob){
+  var wait = encRateWaitSeconds();
+  if(wait) return Promise.reject(new Error(
+    "ကြိုးစားမှု များသွားလို့ " + wait + " စက္ကန့် စောင့်ပြီးမှ ထပ်ကြိုးစားပါ။"));
+  return encDecryptBlob(pass, blob).then(function(result){
+    encAttempts = { n:0, lockUntil:0 }; encSaveLocal();
+    return result;
+  }, function(err){
+    encAttempts.n++;
+    if(encAttempts.n >= 3){
+      var secs = Math.min(300, 30 * Math.pow(2, encAttempts.n - 3));
+      encAttempts.lockUntil = Date.now() + secs * 1000;
+    }
+    encSaveLocal();
+    var wait2 = encRateWaitSeconds();
+    throw new Error("Passphrase မှားနေပါတယ် ဒါမှမဟုတ် cloud data ပျက်နေပါတယ် — " +
+      "ပြန်စစ်ပြီး ထပ်ကြိုးစားပါ။" +
+      (wait2 ? " ကြိုးစားမှု များလို့ " + wait2 + " စက္ကန့် စောင့်ရပါမယ်။" : ""));
+  });
+}
+function encRender(){
+  var info = $("encKeyInfo");
+  if(!info) return;
+  var localKeys = getKeys();
+  var setup = $("encKeySetup"), unlock = $("encKeyUnlock"),
+      manage = $("encKeyManage");
+  if(!encAvailable()){
+    info.textContent = "⚠️ ဒီ browser/လိပ်စာမှာ WebCrypto မရလို့ encrypted key sync သုံးလို့ မရပါ — https လိပ်စာကနေ ဖွင့်ပါ။";
+    setup.hidden = true; unlock.hidden = true; manage.hidden = true;
+    return;
+  }
+  if(encBlob){
+    info.textContent = "✅ ဖွင့်ထားပါတယ် · cloud မှာ encrypted key " + encBlob.keyCount +
+      " ခု · နောက်ဆုံး update: " + syncTimeText(encBlob.updatedAt) + " · " +
+      (encDerivedKey
+        ? "🔓 Unlock ထားလို့ key ပြောင်းတိုင်း auto-update ဖြစ်ပါမယ်။"
+        : "🔒 Lock ဖြစ်နေပါတယ် — key ပြောင်းရင် passphrase unlock လုပ်မှ cloud update ဖြစ်ပါမယ်။") +
+      (encStale && localKeys.length
+        ? " ⚠️ ဒီ device က key အသစ်တွေ cloud ကို မတင်ရသေးပါ — unlock လုပ်ပေးပါ။" : "") +
+      (!localKeys.length
+        ? " ဒီ device မှာ key မရှိသေးပါ — အောက်မှာ passphrase ရိုက်ပြီး cloud က ပြန်ယူပါ။" : "");
+  }else{
+    info.textContent = "⏸ ပိတ်ထားပါတယ် — ဖွင့်မှသာ encrypted key ကို cloud တင်ပါမယ်။ " +
+      (localKeys.length
+        ? "ဒီ device မှာ key " + localKeys.length + " ခု ရှိပါတယ်။"
+        : "အရင် ဆက်တင်မှာ Gemini API key ထည့်ထားမှ ဖွင့်လို့ရပါမယ်။");
+  }
+  setup.hidden = !!encBlob;
+  unlock.hidden = !encBlob || (!!encDerivedKey && localKeys.length > 0);
+  manage.hidden = !encBlob;
+  $("encUnlockField").hidden = !!encDerivedKey;
+  $("encUnlockBtn").hidden = !!encDerivedKey || !localKeys.length;
+  $("encLockBtn").hidden = !encDerivedKey;
+  $("encEnableBtn").disabled = encBusy || !localKeys.length;
+  ["encRestoreBtn","encUnlockBtn","encChangeBtn","encDisableBtn",
+   "encChangeToggleBtn","encLockBtn"].forEach(function(id){
+    var b = $(id); if(b) b.disabled = encBusy;
+  });
+}
+function encPushAfterChange(doneMsg){
+  if(syncMeta.paused){
+    encSetStatus(doneMsg + " ဒါပေမဲ့ auto-sync ရပ်ထားလို့ cloud ကို မတင်ရသေးပါ — “အခု sync လုပ်ရန်” နှိပ်မှ တင်ပါမယ်။", "err");
+    return;
+  }
+  encSetStatus(doneMsg + " Cloud တင်နေပါတယ်…", "ok");
+  syncNow("manual");
+}
+async function encEnable(){
+  if(encBusy) return;
+  if(!syncSession){ encSetStatus("အရင် account ဝင်ပါ။", "err"); return; }
+  encCheckOwner();
+  var keys = getKeys();
+  if(!keys.length){
+    encSetStatus("အရင် ဆက်တင်မှာ Gemini API key ထည့်ထားပါ။", "err"); return;
+  }
+  var pass = $("encPassInput").value || "";
+  var err = encValidateNewPassphrase(pass, $("encPassConfirm").value || "");
+  if(err){ encSetStatus(err, "err"); return; }
+  encBusy = true; encRender();
+  encSetStatus("Encrypt လုပ်နေပါတယ်… (စက္ကန့်အနည်းငယ် ကြာနိုင်ပါတယ်)", "busy");
+  try{
+    var result = await encEncryptKeys(pass, keys);
+    encBlob = result.blob; encDerivedKey = result.derived;
+    encDerivedSalt = result.saltB64; encStale = false; encPrompted = true;
+    encSaveLocal();
+    $("encPassInput").value = ""; $("encPassConfirm").value = "";
+    encStrengthRender("encPassInput", "encPassStrength");
+    toast("🔐 Encrypted key sync ဖွင့်ပြီးပါပြီ");
+    encPushAfterChange("✅ Key " + keys.length + " ခုကို encrypt လုပ်ပြီးပါပြီ။");
+  }catch(e){
+    encSetStatus("⚠️ Encrypt လုပ်လို့ မရပါ — browser ကို update လုပ်ပြီး ထပ်ကြိုးစားပါ။ Key တွေ မပျက်ပါဘူး။", "err");
+  }finally{ encBusy = false; encRender(); }
+}
+function encApplyRestoredKeys(keys, derived, saltB64){
+  encSuppress = true;
+  try{ setKeys(keys); }finally{ encSuppress = false; }
+  encDerivedKey = derived; encDerivedSalt = saltB64;
+  encStale = false; encPrompted = true; encSaveLocal();
+  var ki = $("keyInput"); if(ki) ki.value = keys[0] || "";
+  var hint = $("keyMaskedHint"); if(hint) hint.textContent = maskedKeyHint();
+  renderExtraKeys(); renderHeader(); renderMessages(true);
+  encRender();
+  encSetStatus("✅ Cloud က key " + keys.length + " ခု ပြန်ယူပြီး ဒီ device မှာ သိမ်းပြီးပါပြီ။", "ok");
+  toast("🔑 API key ပြန်ရပါပြီ ✓");
+}
+async function encRestore(){
+  if(encBusy || !encBlob) return;
+  encBusy = true; encRender();
+  encSetStatus("Decrypt လုပ်နေပါတယ်…", "busy");
+  try{
+    var keys, derived;
+    if(encDerivedKey && encBlob.salt === encDerivedSalt){
+      keys = await encDecryptWithDerived(encDerivedKey, encBlob);
+      derived = encDerivedKey;
+    }else{
+      var pass = $("encUnlockInput").value || "";
+      if(!pass) throw new Error("Passphrase အရင် ရိုက်ပါ။");
+      var result = await encDecryptWithRate(pass, encBlob);
+      keys = result.keys; derived = result.derived;
+    }
+    $("encUnlockInput").value = "";
+    var local = getKeys();
+    var same = local.length === keys.length &&
+      local.every(function(k, i){ return k === keys[i]; });
+    if(local.length && !same){
+      var saltB64 = encBlob.salt;
+      encBusy = false; encRender();
+      openModal({
+        title:"Cloud က key နဲ့ အစားထိုးမလား?",
+        body:"ဒီ device မှာ key " + local.length + " ခု ရှိပြီး cloud ထဲမှာ key " +
+          keys.length + " ခု ရှိပါတယ်။ အစားထိုးရင် ဒီ device က key တွေ ပျောက်ပြီး cloud က key တွေ ဝင်လာပါမယ်။",
+        ok:"အစားထိုးမယ်", danger:true,
+        onOk:function(){ encApplyRestoredKeys(keys, derived, saltB64); }
+      });
+      encSetStatus("အစားထိုးဖို့ အတည်ပြုပေးပါ။", "");
+      return;
+    }
+    encApplyRestoredKeys(keys, derived, encBlob.salt);
+  }catch(e){
+    encSetStatus("⚠️ " + (e && e.message ? e.message : "Key ပြန်ယူလို့ မရပါ။"), "err");
+  }finally{ encBusy = false; encRender(); }
+}
+async function encUnlock(){
+  if(encBusy || !encBlob) return;
+  var pass = $("encUnlockInput").value || "";
+  if(!pass){ encSetStatus("Passphrase အရင် ရိုက်ပါ။", "err"); return; }
+  encBusy = true; encRender();
+  encSetStatus("Passphrase စစ်နေပါတယ်…", "busy");
+  try{
+    var result = await encDecryptWithRate(pass, encBlob);
+    encDerivedKey = result.derived; encDerivedSalt = encBlob.salt;
+    $("encUnlockInput").value = "";
+    var local = getKeys();
+    if(encStale && local.length){
+      encBlob = await encEncryptWithDerived(encDerivedKey, encDerivedSalt,
+                                            encBlob.iter, local);
+      encStale = false; encSaveLocal();
+      toast("🔓 Unlock ပြီးပါပြီ — key အသစ်တွေ cloud တင်နေပါတယ်");
+      encPushAfterChange("✅ Unlock ပြီးပြီး key " + local.length + " ခုကို ပြန် encrypt လုပ်ပြီးပါပြီ။");
+    }else{
+      encSaveLocal();
+      encSetStatus("✅ Unlock ပြီးပါပြီ — နောက်ပိုင်း key ပြောင်းတိုင်း အလိုအလျောက် cloud update ဖြစ်ပါမယ်။ Page ပိတ်ရင် ပြန် lock ဖြစ်ပါမယ်။", "ok");
+      toast("🔓 Unlock ပြီးပါပြီ");
+    }
+  }catch(e){
+    encSetStatus("⚠️ " + (e && e.message ? e.message : "Unlock လုပ်လို့ မရပါ။"), "err");
+  }finally{ encBusy = false; encRender(); }
+}
+async function encChange(){
+  if(encBusy || !encBlob) return;
+  var current = $("encCurrentInput").value || "";
+  var next = $("encNewInput").value || "";
+  var err = encValidateNewPassphrase(next, $("encNewConfirm").value || "");
+  if(err){ encSetStatus(err, "err"); return; }
+  if(next === current){
+    encSetStatus("Passphrase အသစ်က လက်ရှိနဲ့ တူနေပါတယ် — တခြားတစ်ခု ရွေးပါ။", "err");
+    return;
+  }
+  encBusy = true; encRender();
+  encSetStatus("Passphrase လက်ရှိကို စစ်ပြီး ပြန် encrypt လုပ်နေပါတယ်…", "busy");
+  try{
+    var verified = await encDecryptWithRate(current, encBlob);
+    var local = getKeys();
+    var keys = local.length ? local : verified.keys;
+    var result = await encEncryptKeys(next, keys);
+    encBlob = result.blob; encDerivedKey = result.derived;
+    encDerivedSalt = result.saltB64; encStale = false; encSaveLocal();
+    $("encCurrentInput").value = ""; $("encNewInput").value = "";
+    $("encNewConfirm").value = ""; $("encKeyChange").hidden = true;
+    encStrengthRender("encNewInput", "encNewStrength");
+    toast("🔐 Passphrase ပြောင်းပြီးပါပြီ");
+    encPushAfterChange("✅ Passphrase အသစ်နဲ့ ပြန် encrypt လုပ်ပြီးပါပြီ — အဟောင်းနဲ့ ဖွင့်လို့ မရတော့ပါ။");
+  }catch(e){
+    encSetStatus("⚠️ " + (e && e.message ? e.message : "Passphrase ပြောင်းလို့ မရပါ။"), "err");
+  }finally{ encBusy = false; encRender(); }
+}
+function encDisable(){
+  if(encBusy || !encBlob) return;
+  openModal({
+    title:"Encrypted key sync ပိတ်မလား?",
+    body:"Cloud ထဲက encrypted API key ကို ဖျက်ပြီး sync ကို ပိတ်ပါမယ်။ ဒီ device ထဲက key တွေကတော့ ဆက်ရှိပါမယ်။ နောက်မှ ပြန်ဖွင့်ချင်ရင် passphrase အသစ်နဲ့ ပြန်ဖွင့်လို့ရပါတယ်။",
+    ok:"ပိတ်ပြီး cloud က ဖျက်မယ်", danger:true,
+    onOk:function(){
+      encBlob = null; encDeletedAt = Date.now(); encStale = false;
+      encDerivedKey = null; encDerivedSalt = ""; encSaveLocal();
+      encRender(); toast("Encrypted key sync ပိတ်ပြီးပါပြီ");
+      encPushAfterChange("🗑 Encrypted key sync ပိတ်ပြီးပါပြီ။");
+    }
+  });
+}
+function encLock(){
+  encDerivedKey = null; encDerivedSalt = "";
+  encRender();
+  encSetStatus("🔒 Lock လုပ်ပြီးပါပြီ — key ပြောင်းရင် passphrase ပြန်ရိုက်ပြီး unlock လုပ်မှ cloud update ဖြစ်ပါမယ်။", "ok");
+}
+/* Called (via the setKeys wrapper) whenever local keys change. An empty
+   key list NEVER overwrites the cloud blob — only explicit disable does. */
+function encOnKeysChanged(clean){
+  encRender();
+  if(encSuppress || !encBlob) return;
+  if(!clean.length){
+    encStale = true; encSaveLocal(); encRender();
+    encSetStatus("⚠️ ဒီ device က key တွေ ဖျက်လိုက်ပေမဲ့ cloud ထဲက encrypted key ကို မဖျက်ထားပါ — ဖျက်ချင်ရင် Profile မှာ “Encrypted key sync ပိတ်…” ကို သုံးပါ။", "err");
+    return;
+  }
+  if(encDerivedKey){
+    var derived = encDerivedKey, saltB64 = encDerivedSalt,
+        iter = encBlob.iter, snapshot = clean.slice();
+    encChain = encChain.then(function(){
+      if(!encBlob || encDerivedKey !== derived) return null;
+      return encEncryptWithDerived(derived, saltB64, iter, snapshot)
+        .then(function(blob){
+          if(!encBlob) return;
+          encBlob = blob; encStale = false; encSaveLocal(); encRender();
+          syncSchedule();
+        });
+    }).catch(function(){
+      encStale = true; encSaveLocal(); encRender();
+      encSetStatus("⚠️ Key အသစ်ကို encrypt လုပ်လို့ မရပါ — Profile မှာ unlock ပြန်လုပ်ပေးပါ။", "err");
+    });
+  }else{
+    encStale = true; encSaveLocal(); encRender();
+    if(syncSession)
+      toast("🔐 Key ပြောင်းသွားလို့ cloud update အတွက် Profile မှာ passphrase unlock လုပ်ပေးပါ");
+  }
+}
+function encMaybePromptRestore(reason){
+  if(encPrompted || !syncSession || !encBlob || getKeys().length) return;
+  if(reason !== "login" && reason !== "start" && reason !== "manual") return;
+  encPrompted = true;
+  showProfileView();
+  toast("🔐 Cloud မှာ encrypted API key ရှိပါတယ် — passphrase ရိုက်ပြီး ပြန်ယူပါ");
+  encSetStatus("🔐 ဒီ device မှာ key မရှိသေးပါ — passphrase ရိုက်ပြီး “Cloud က key ပြန်ယူရန်” နှိပ်ပါ။ Passphrase မေ့သွားရင် key အသစ် ဆက်တင်မှာ ပြန်ထည့်ပါ။", "");
+  setTimeout(function(){
+    var input = $("encUnlockInput"), box = $("encKeyBox");
+    if(box && box.scrollIntoView) box.scrollIntoView({ block:"center" });
+    if(input && !input.hidden) input.focus();
+  }, 400);
+}
+/* Test hook (same pattern as __syncMergePayloads): pure crypto/merge
+   helpers so roundtrip + wrong-passphrase can be verified headlessly. */
+window.__encKeyTest = {
+  encrypt:function(pass, keys){
+    return encEncryptKeys(pass, keys).then(function(r){ return r.blob; });
+  },
+  decrypt:function(pass, blob){
+    return encDecryptBlob(pass, blob).then(function(r){ return r.keys; });
+  },
+  sanitize:sanitizeEncBlob, merge:mergeEncKeys, strength:encStrength
+};
 
 (function initAccountSync(){
   syncLoadLocal();
@@ -8457,6 +9067,35 @@ function syncHandleHash(){
   $("accountPasswordInput").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); syncSignIn(); }
   });
+  $("encEnableBtn").addEventListener("click", encEnable);
+  $("encRestoreBtn").addEventListener("click", encRestore);
+  $("encUnlockBtn").addEventListener("click", encUnlock);
+  $("encChangeBtn").addEventListener("click", encChange);
+  $("encDisableBtn").addEventListener("click", encDisable);
+  $("encLockBtn").addEventListener("click", encLock);
+  $("encChangeToggleBtn").addEventListener("click", function(){
+    var box = $("encKeyChange");
+    box.hidden = !box.hidden;
+    if(!box.hidden) $("encCurrentInput").focus();
+  });
+  $("encPassInput").addEventListener("input", function(){
+    encStrengthRender("encPassInput", "encPassStrength");
+  });
+  $("encNewInput").addEventListener("input", function(){
+    encStrengthRender("encNewInput", "encNewStrength");
+  });
+  $("encPassConfirm").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); encEnable(); }
+  });
+  $("encUnlockInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+      e.preventDefault();
+      if(getKeys().length && encStale) encUnlock(); else encRestore();
+    }
+  });
+  $("encNewConfirm").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); encChange(); }
+  });
 
   /* Profile identity edits stamp their time so the newer side wins. */
   ["profileNameSave","profileAvatarPick","profileColorPick"].forEach(function(id){
@@ -8472,6 +9111,13 @@ function syncHandleHash(){
   saveState = function(){ var r = origSaveState(); syncSchedule(); return r; };
   saveGameScores = function(){ origSaveGames(); syncSchedule(); };
   saveProfile = function(){ origSaveProfile(); syncSchedule(); };
+  /* Any local key change re-encrypts (when unlocked) for cloud sync. */
+  var origSetKeys = setKeys;
+  setKeys = function(keys){
+    var clean = origSetKeys(keys);
+    encOnKeysChanged(clean);
+    return clean;
+  };
 
   window.addEventListener("online", function(){
     if(syncSession) syncSchedule();
@@ -8485,6 +9131,7 @@ function syncHandleHash(){
 
   /* Settings "wipe everything" also drops the local session. */
   window.__syncSignOutLocal = function(){
+    encClearLocalMirror();
     syncSession = null; syncLastHash = "";
     syncMeta = { lastSyncedAt:0, profileUpdatedAt:0, paused:false };
     syncSaveSession(); syncSaveMeta(); syncRenderAccount();
