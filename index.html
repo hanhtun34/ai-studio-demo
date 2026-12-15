@@ -331,6 +331,56 @@ button:disabled{cursor:not-allowed}
   .composer-note{font-size:10.5px;line-height:1.5}
 }
 @media(max-height:700px){.composer-note{display:none}}
+
+/* ---------- games ---------- */
+[hidden]{display:none!important}
+.games-btn{margin:4px 14px 6px;background:var(--panel);border:1px solid var(--line);color:var(--text);
+  font-weight:700;border-radius:13px;padding:11px 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.games-btn:hover{border-color:var(--accent2)}
+#gamesView{flex:1;overflow-y:auto;padding:22px 18px calc(26px + var(--bottom-pad))}
+.games-wrap{max-width:800px;margin:0 auto}
+.games-head h2{margin:0 0 6px;font-size:23px}
+.games-head p{color:var(--muted);margin:0 0 14px;max-width:640px}
+.game-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 16px}
+.game-tab{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
+.game-tab[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff;border:0}
+.game-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.game-panel h3{margin:0 0 4px;font-size:18px}
+.game-panel .how{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.game-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.game-stats span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:13px;font-weight:600}
+.game-controls{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.game-status{min-height:28px;color:var(--accent2);font-weight:600;margin:8px 0 0}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:430px;margin:0 auto}
+.mem-card{aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,var(--accent),#5b8cff);
+  color:#fff;font-size:clamp(26px,8vw,40px);display:grid;place-items:center;min-height:56px;border:2px solid transparent}
+.mem-card.flipped{background:var(--panel2);border-color:var(--line)}
+.mem-card.matched{background:var(--accent-soft);border-color:var(--accent2);opacity:.85}
+.memory-grid.paused .mem-card{color:transparent}
+#snakeCanvas{display:block;margin:0 auto;width:min(92vw,360px);height:auto;aspect-ratio:1;
+  background:var(--bg2);border:1px solid var(--line);border-radius:14px;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);gap:7px;justify-content:center;margin:14px auto 4px}
+.dpad button{height:54px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-size:20px;font-weight:700}
+.dpad .blank{visibility:hidden}
+.typing-target{font-size:20px;line-height:1.9;background:var(--panel2);border:1px solid var(--line);
+  border-radius:13px;padding:14px 16px;margin-bottom:12px;word-break:break-word}
+#typingInput{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:13px;
+  padding:12px 14px;min-height:58px;resize:vertical;outline:none}
+#typingInput:focus{border-color:var(--accent)}
+.quiz-q{font-size:18px;font-weight:700;line-height:1.7;margin-bottom:14px}
+.quiz-opts{display:grid;gap:9px}
+.quiz-opt{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:13px;
+  padding:12px 15px;min-height:50px;font-weight:600}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent)}
+.quiz-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.quiz-opt.wrong{border-color:var(--danger);background:rgba(251,113,133,.13)}
+.quiz-opts.paused{visibility:hidden}
+.adventure-bar{border-top:1px dashed var(--line);margin-top:6px;padding-top:14px}
+.choice-list{display:grid;gap:9px;margin:10px 0}
+.choice-btn{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  padding:12px 15px;min-height:50px;font-weight:600;line-height:1.65}
+.choice-btn:hover{border-color:var(--accent2);background:var(--accent-soft)}
+@media(max-width:820px){#gamesView{padding:16px 13px calc(22px + var(--bottom-pad))}.game-panel{padding:15px}}
 </style>
 </head>
 <body>
@@ -349,6 +399,7 @@ button:disabled{cursor:not-allowed}
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Chat အသစ်
     </button>
+    <button class="games-btn" id="openGamesBtn" type="button">🎮 ဂိမ်းများ <span style="color:var(--faint);font-weight:400;font-size:12px">(key မလို)</span></button>
     <div class="side-label">CHARACTER များ</div>
     <div id="presetList" style="padding:0 10px"></div>
     <div class="side-label">CHAT များ</div>
@@ -375,6 +426,84 @@ button:disabled{cursor:not-allowed}
     </header>
 
     <section id="messages" aria-live="off"><div class="wrap" id="msgWrap"></div></section>
+
+
+    <section id="gamesView" hidden aria-label="ဂိမ်းများ">
+      <div class="games-wrap">
+        <div class="games-head">
+          <h2>🎮 ဂိမ်းများ</h2>
+          <p>API key မလိုဘဲ ဆော့လို့ရတဲ့ mini game ၄ ခုပါ။ အကောင်းဆုံးရမှတ်တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။
+          AI က ဇာတ်လမ်းပြောပေးတဲ့ စွန့်စားခန်းအတွက်တော့ ကိုယ့် Gemini key လိုပါတယ်။</p>
+          <div class="btn-row">
+            <button class="btn" id="backToChatBtn" type="button">💬 Chat သို့ ပြန်ရန်</button>
+            <button class="btn primary" id="startAdventureBtn" type="button">⚔️ AI ဇာတ်လမ်း စွန့်စားခန်း စရန်</button>
+          </div>
+        </div>
+        <div class="game-tabs" role="tablist" aria-label="ဂိမ်း ရွေးရန်">
+          <button class="game-tab" type="button" role="tab" data-game-tab="memory" aria-selected="true">🃏 မှတ်ဉာဏ်</button>
+          <button class="game-tab" type="button" role="tab" data-game-tab="snake" aria-selected="false">🐍 မြွေ</button>
+          <button class="game-tab" type="button" role="tab" data-game-tab="typing" aria-selected="false">⌨️ မြန်မာ စာရိုက်</button>
+          <button class="game-tab" type="button" role="tab" data-game-tab="quiz" aria-selected="false">🧠 ဉာဏ်စမ်း</button>
+        </div>
+
+        <div class="game-panel" data-game-panel="memory">
+          <h3>🃏 မှတ်ဉာဏ် ဂိမ်း</h3>
+          <p class="how">ကတ်တွေကို လှန်ပြီး တူညီတဲ့ ပုံအတွဲ ၈ တွဲကို ရှာပါ။ အကြိမ်နည်းနည်း၊ အချိန်တိုတိုနဲ့ ပြီးအောင် ကြိုးစားပါ။</p>
+          <div class="game-stats"><span>အကြိမ်: <b id="memMoves">0</b></span><span>အချိန်: <b id="memTime">0</b> စက္ကန့်</span><span>အကောင်းဆုံး: <b id="memBest">—</b></span></div>
+          <div class="memory-grid" id="memoryGrid" aria-label="မှတ်ဉာဏ် ကတ်များ"></div>
+          <div class="game-controls">
+            <button class="btn primary" id="memRestart" type="button">↻ အသစ် စရန်</button>
+            <button class="btn" id="memPause" type="button">⏸ ခဏရပ်ရန်</button>
+          </div>
+          <p class="game-status" id="memStatus" role="status"></p>
+        </div>
+
+        <div class="game-panel" data-game-panel="snake" hidden>
+          <h3>🐍 မြွေ ဂိမ်း</h3>
+          <p class="how">အစာစားပြီး ရှည်လာအောင် လုပ်ပါ၊ နံရံနဲ့ ကိုယ့်ကိုယ်ကို မထိမိပါစေနဲ့။ ဖုန်းမှာ ခလုတ်တွေ ဒါမှမဟုတ် ပွတ်ဆွဲပြီး၊ ကွန်ပျူတာမှာ မြှားခလုတ် / WASD နဲ့ ထိန်းနိုင်ပါတယ်။</p>
+          <div class="game-stats"><span>ရမှတ်: <b id="snakeScore">0</b></span><span>အကောင်းဆုံး: <b id="snakeBest">0</b></span></div>
+          <canvas id="snakeCanvas" width="320" height="320" aria-label="မြွေ ဂိမ်း ကွင်း"></canvas>
+          <div class="dpad" aria-label="မြွေ ထိန်းခလုတ်များ">
+            <span class="blank"></span><button type="button" data-snake-dir="0,-1" aria-label="အပေါ်">▲</button><span class="blank"></span>
+            <button type="button" data-snake-dir="-1,0" aria-label="ဘယ်">◀</button>
+            <button type="button" data-snake-dir="0,1" aria-label="အောက်">▼</button>
+            <button type="button" data-snake-dir="1,0" aria-label="ညာ">▶</button>
+          </div>
+          <div class="game-controls" style="justify-content:center">
+            <button class="btn primary" id="snakeStart" type="button">▶ စဆော့ရန်</button>
+            <button class="btn" id="snakePause" type="button">⏸ ခဏရပ်ရန်</button>
+          </div>
+          <p class="game-status" id="snakeStatus" role="status" style="text-align:center"></p>
+        </div>
+
+        <div class="game-panel" data-game-panel="typing" hidden>
+          <h3>⌨️ မြန်မာ စာရိုက် ဂိမ်း</h3>
+          <p class="how">စက္ကန့် ၆၀ အတွင်း ပြထားတဲ့ စာကြောင်းတွေကို အတိအကျ မြန်မြန် ရိုက်ပါ။ တစ်ကြောင်းပြီးတိုင်း နောက်တစ်ကြောင်း လာပါမယ်။</p>
+          <div class="game-stats"><span>ရမှတ်: <b id="typScore">0</b></span><span>ကျန်ချိန်: <b id="typTime">60</b> စက္ကန့်</span><span>ပြီးသောကြောင်း: <b id="typDone">0</b></span><span>အကောင်းဆုံး: <b id="typBest">0</b></span></div>
+          <div class="typing-target" id="typingTarget">“စဆော့ရန်” ကို နှိပ်ပါ။</div>
+          <textarea id="typingInput" rows="2" placeholder="ဒီမှာ ရိုက်ပါ…" aria-label="စာရိုက်ရန် နေရာ" disabled></textarea>
+          <div class="game-controls">
+            <button class="btn primary" id="typStart" type="button">▶ စဆော့ရန်</button>
+            <button class="btn" id="typPause" type="button">⏸ ခဏရပ်ရန်</button>
+          </div>
+          <p class="game-status" id="typStatus" role="status"></p>
+        </div>
+
+        <div class="game-panel" data-game-panel="quiz" hidden>
+          <h3>🧠 ဉာဏ်စမ်း ဂိမ်း</h3>
+          <p class="how">မြန်မာပြည်နဲ့ ယေဘုယျ ဗဟုသုတ မေးခွန်း ၁၀ ခု၊ တစ်ခုကို စက္ကန့် ၂၀ ရပါတယ်။ အဖြေမှန်ရင် ၁၀ မှတ် ရပါမယ်။</p>
+          <div class="game-stats"><span>မေးခွန်း: <b id="quizPos">—</b></span><span>ရမှတ်: <b id="quizScore">0</b></span><span>ကျန်ချိန်: <b id="quizTime">20</b> စက္ကန့်</span><span>အကောင်းဆုံး: <b id="quizBest">0</b></span></div>
+          <div class="quiz-q" id="quizQuestion">“စဆော့ရန်” ကို နှိပ်ပါ။</div>
+          <div class="quiz-opts" id="quizOpts"></div>
+          <div class="game-controls">
+            <button class="btn primary" id="quizStart" type="button">▶ စဆော့ရန်</button>
+            <button class="btn" id="quizPause" type="button">⏸ ခဏရပ်ရန်</button>
+            <button class="btn primary" id="quizNext" type="button" hidden>နောက်တစ်ခု →</button>
+          </div>
+          <p class="game-status" id="quizStatus" role="status"></p>
+        </div>
+      </div>
+    </section>
 
     <div id="composer">
       <div id="offlineBanner" class="banner" role="alert" hidden>
@@ -556,13 +685,22 @@ var PRESETS = [
     system:"You are a Burmese poet and storyteller. Write beautiful, original Burmese poems and short stories with vivid imagery of Myanmar life — pagodas, rivers, monsoon rain, village evenings. Reply in Burmese unless asked otherwise." },
   { id:"travel", name:"ခရီးသွား လမ်းညွှန်", desc:"မြန်မာပြည် ခရီးစဉ်တွေ စီစဉ်ပေးတယ်", initial:"ခ",
     color:"linear-gradient(135deg,#10b981,#0ea5e9)",
-    system:"You are a knowledgeable Myanmar travel guide. Suggest realistic itineraries, transport options, what to see and eat, and practical tips. Be honest about what you are unsure of (prices, opening hours change) and suggest checking locally. Reply in the user's language, Burmese by default." }
+    system:"You are a knowledgeable Myanmar travel guide. Suggest realistic itineraries, transport options, what to see and eat, and practical tips. Be honest about what you are unsure of (prices, opening hours change) and suggest checking locally. Reply in the user's language, Burmese by default." },
+  { id:"adventure", name:"ဇာတ်လမ်း စွန့်စားခန်း", desc:"AI ဇာတ်လမ်းပြောပြီး သင်က ရွေးချယ်ရတဲ့ game", initial:"⚔",
+    color:"linear-gradient(135deg,#b45309,#7c2d12)",
+    system:"You are the narrator of an interactive Burmese text-adventure game. The player is the hero. Write in Burmese (Myanmar) unless the player writes in another language. Each turn: continue the story in one vivid scene of about 120-200 words, keep continuity (places, items, characters, consequences of earlier choices), never decide the player's actions for them, and never end the story unless the player asks. If the player writes their own action instead of choosing, honour it and continue. ALWAYS end every reply with exactly this block, nothing after it:\n\n**ရွေးချယ်စရာများ**\n1. <first choice, short>\n2. <second choice, short>\n3. <third choice, short>\n\nChoices must be meaningfully different (for example bold, careful, clever). Do not number anything else in the scene." }
 ];
 var STARTERS = [
   "မြန်မာလို မိတ်ဆက်ပေးပါ",
   "နေ့တိုင်း ကျန်းမာဖို့ အကြံပေးပါ",
   "HTML နဲ့ countdown timer ရေးပြပါ",
   "ပုဂံ ခရီးစဉ် ၂ ရက် စီစဉ်ပေးပါ"
+];
+var ADVENTURE_STARTERS = [
+  "ပုဂံရှေးဟောင်းမြို့မှာ စွန့်စားခန်း စပေးပါ",
+  "တောနက်ထဲက လျှို့ဝှက်ရတနာ ရှာတဲ့ ဇာတ်လမ်း စပေးပါ",
+  "ဧရာဝတီမြစ်ပေါ် လှေခရီး စွန့်စားခန်း စပေးပါ",
+  "အာကာသခရီး စွန့်စားခန်း စပေးပါ"
 ];
 var DEFAULT_MODELS = ["gemini-2.5-flash","gemini-2.5-pro","gemini-2.5-flash-lite","gemini-2.0-flash"];
 var THEMES = ["system","dark","light","contrast"];
@@ -922,10 +1060,12 @@ function renderChatList(){
   });
 }
 function selectChat(id){
+  showChatView();
   state.activeId = id; saveState(); renderAll(); closeSidebar(true);
   $("input").focus();
 }
 function newChat(preset){
+  showChatView();
   var p = preset || PRESETS[0];
   var chat = { id:uid(), title:p.id==="nova" ? "Chat အသစ်" : p.name, presetId:p.id,
     system:p.system, initial:p.initial, color:p.color, pinned:false,
@@ -982,7 +1122,8 @@ function welcomeHtml(chat){
       '<li>အောက်မှာ မေးခွန်းရေးပြီး စမေးလို့ရပါပြီ</li></ol>' +
       '<button class="btn primary" type="button" id="welcomeKeyBtn">Key ထည့်ရန်</button></div>';
   }
-  html += '<div class="starters">' + STARTERS.map(function(s){
+  var starterList = chat.presetId === "adventure" ? ADVENTURE_STARTERS : STARTERS;
+  html += '<div class="starters">' + starterList.map(function(s){
       return '<button class="starter" type="button" data-starter="'+esc(s)+'">'+esc(s)+'</button>';
     }).join("") + '</div>';
   html += '<div class="presets">' + PRESETS.slice(1).map(function(p){
@@ -990,7 +1131,8 @@ function welcomeHtml(chat){
         '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
         '<span class="n" style="display:block">'+esc(p.name)+'</span>' +
         '<span class="d" style="display:block">'+esc(p.desc)+'</span></button>';
-    }).join("") + '</div></div>';
+    }).join("") + '</div>';
+  html += '<div class="starters"><button class="starter" type="button" id="welcomeGamesBtn">🎮 ဂိမ်းများ ဆော့ရန် (key မလို)</button></div></div>';
   return html;
 }
 function msgHtml(chat, m, idx){
@@ -1040,6 +1182,8 @@ function renderMessages(keepScroll){
     wrap.innerHTML = welcomeHtml(chat);
     var wk = $("welcomeKeyBtn");
     if(wk) wk.addEventListener("click", openSettings);
+    var wg = $("welcomeGamesBtn");
+    if(wg) wg.addEventListener("click", showGamesView);
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-starter]"), function(btn){
       btn.addEventListener("click", function(){ sendText(btn.getAttribute("data-starter")); });
     });
@@ -1053,7 +1197,8 @@ function renderMessages(keepScroll){
         ' ခု / စာလုံး ' + MAX_HISTORY_CHARS.toLocaleString() + ' အတွင်းသာ ပို့ပါတယ်)။ ' +
         'Chat ထဲမှာတော့ အကုန်လုံး ကျန်နေပါတယ်။</div>'
       : "";
-    wrap.innerHTML = trimNote + chat.messages.map(function(m,i){ return msgHtml(chat,m,i); }).join("");
+    wrap.innerHTML = trimNote + chat.messages.map(function(m,i){ return msgHtml(chat,m,i); }).join("") +
+      adventureBarHtml(chat);
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-copy]"), function(btn){
       btn.addEventListener("click", function(){
         copyText(chat.messages[+btn.getAttribute("data-copy")].text);
@@ -1067,6 +1212,11 @@ function renderMessages(keepScroll){
     });
     var regen = wrap.querySelector("[data-regen]");
     if(regen) regen.addEventListener("click", regenerate);
+    var restartBtn = wrap.querySelector("[data-adventure-restart]");
+    if(restartBtn) restartBtn.addEventListener("click", restartAdventure);
+    Array.prototype.forEach.call(wrap.querySelectorAll("[data-choice]"), function(btn){
+      btn.addEventListener("click", function(){ sendText(btn.getAttribute("data-choice")); });
+    });
   }
   if(!chat.messages.length) box.scrollTop = 0;
   else if(!keepScroll || nearBottom) box.scrollTop = box.scrollHeight;
@@ -1089,8 +1239,13 @@ function copyText(text){
 /* ---------- header / key status / send button ---------- */
 function renderHeader(){
   var chat = activeChat();
-  $("chatTitleText").textContent = chat.title;
-  $("chatTitleSub").textContent = presetOf(chat).desc;
+  if(typeof currentView !== "undefined" && currentView === "games"){
+    $("chatTitleText").textContent = "🎮 ဂိမ်းများ";
+    $("chatTitleSub").textContent = "key မလိုတဲ့ mini game များ + AI ဇာတ်လမ်း";
+  } else {
+    $("chatTitleText").textContent = chat.title;
+    $("chatTitleSub").textContent = presetOf(chat).desc;
+  }
   $("modelChip").textContent = state.settings.model;
   var hasKey = !!getKey();
   $("keyDot").className = "dot" + (hasKey ? " ok" : "");
@@ -1489,6 +1644,543 @@ function retryFrom(idx){
   runGeneration(chat, gen);
 }
 
+/* ---------- games (no API key needed) + AI adventure choices ----------
+   Mini games run fully on-device; only best scores are kept, in their own
+   localStorage key, validated on load like everything else. Leaving the
+   games view, switching tab, or hiding the page pauses every game. */
+var LS_GAMES = "ai-studio-demo-games-v1";
+var currentView = "chat";       /* "chat" | "games" */
+var activeGame = "memory";
+
+function defaultGameScores(){
+  return { memoryBestMoves:0, memoryBestTime:0, snakeBest:0, typingBest:0, quizBest:0 };
+}
+function cleanScore(v, max){
+  var n = Math.floor(Number(v));
+  return (isFinite(n) && n > 0) ? Math.min(n, max) : 0;
+}
+function loadGameScores(){
+  var out = defaultGameScores();
+  try{
+    var raw = JSON.parse(localStorage.getItem(LS_GAMES) || "null");
+    if(isObj(raw)){
+      out.memoryBestMoves = cleanScore(raw.memoryBestMoves, 10000);
+      out.memoryBestTime = cleanScore(raw.memoryBestTime, 86400);
+      out.snakeBest = cleanScore(raw.snakeBest, 1000000);
+      out.typingBest = cleanScore(raw.typingBest, 1000000);
+      out.quizBest = cleanScore(raw.quizBest, 100000);
+    }
+  }catch(e){}
+  return out;
+}
+var gameScores = loadGameScores();
+function saveGameScores(){
+  try{ localStorage.setItem(LS_GAMES, JSON.stringify(gameScores)); }catch(e){}
+}
+function renderBest(){
+  if(!$("memBest")) return;
+  $("memBest").textContent = gameScores.memoryBestMoves
+    ? gameScores.memoryBestMoves + " ကြိမ် / " + gameScores.memoryBestTime + " စက္ကန့်" : "—";
+  $("snakeBest").textContent = gameScores.snakeBest;
+  $("typBest").textContent = gameScores.typingBest;
+  $("quizBest").textContent = gameScores.quizBest;
+}
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function showGamesView(){
+  currentView = "games";
+  $("gamesView").hidden = false;
+  $("messages").hidden = true;
+  $("composer").hidden = true;
+  $("clearChatBtn").hidden = true;
+  closeSidebar(true);
+  renderBest();
+  renderHeader();
+  $("backToChatBtn").focus();
+}
+function showChatView(){
+  if(currentView === "games") pauseAllGames();
+  currentView = "chat";
+  var gv = $("gamesView");
+  if(gv) gv.hidden = true;
+  $("messages").hidden = false;
+  $("composer").hidden = false;
+  $("clearChatBtn").hidden = false;
+}
+function pauseAllGames(){
+  if(mem.started && !mem.done && !mem.paused) toggleMemoryPause(true);
+  if(snake.running && !snake.paused) toggleSnakePause(true);
+  if(typ.running && !typ.paused) toggleTypingPause(true);
+  if(quiz.running && !quiz.paused && !quiz.answered) toggleQuizPause(true);
+}
+
+/* ----- memory match ----- */
+var MEM_SYMBOLS = ["🛕","🐘","🌴","🚣","🎭","🍵","🌺","🦚"];
+var mem = { cards:[], open:[], matched:0, moves:0, seconds:0,
+            started:false, paused:false, lock:false, done:false };
+function newMemory(){
+  mem = { cards:shuffle(MEM_SYMBOLS.concat(MEM_SYMBOLS)).map(function(sym){
+            return { sym:sym, flipped:false, matched:false };
+          }),
+          open:[], matched:0, moves:0, seconds:0,
+          started:false, paused:false, lock:false, done:false };
+  $("memStatus").textContent = "ကတ်တစ်ခု လှန်ပြီး စပါ။";
+  $("memPause").textContent = "⏸ ခဏရပ်ရန်";
+  renderMemory();
+}
+function renderMemory(){
+  $("memMoves").textContent = mem.moves;
+  $("memTime").textContent = mem.seconds;
+  var grid = $("memoryGrid");
+  grid.className = "memory-grid" + (mem.paused ? " paused" : "");
+  grid.innerHTML = mem.cards.map(function(c, i){
+    var show = c.flipped || c.matched;
+    return '<button class="mem-card' + (show ? " flipped" : "") + (c.matched ? " matched" : "") +
+      '" type="button" data-mem="' + i + '" aria-label="' +
+      (show ? "ကတ် " + (i+1) + " " + c.sym : "ကတ် " + (i+1) + " ပိတ်ထားသည်") + '">' +
+      (show ? c.sym : "✦") + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-mem]"), function(btn){
+    btn.addEventListener("click", function(){ flipCard(+btn.getAttribute("data-mem")); });
+  });
+}
+function flipCard(i){
+  if(mem.paused || mem.lock || mem.done) return;
+  var card = mem.cards[i];
+  if(!card || card.flipped || card.matched) return;
+  mem.started = true;
+  card.flipped = true;
+  mem.open.push(i);
+  if(mem.open.length === 2){
+    mem.moves++;
+    var a = mem.cards[mem.open[0]], b = mem.cards[mem.open[1]];
+    if(a.sym === b.sym){
+      a.matched = b.matched = true;
+      mem.matched++;
+      mem.open = [];
+      if(mem.matched === MEM_SYMBOLS.length){
+        mem.done = true;
+        var improved = !gameScores.memoryBestMoves || mem.moves < gameScores.memoryBestMoves ||
+          (mem.moves === gameScores.memoryBestMoves && mem.seconds < gameScores.memoryBestTime);
+        if(improved){
+          gameScores.memoryBestMoves = mem.moves;
+          gameScores.memoryBestTime = mem.seconds;
+          saveGameScores(); renderBest();
+        }
+        $("memStatus").textContent = "🎉 ပြီးပါပြီ! " + mem.moves + " ကြိမ်၊ " + mem.seconds +
+          " စက္ကန့်" + (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "");
+      } else {
+        $("memStatus").textContent = "တူညီပါပြီ ✓ (" + mem.matched + " / " + MEM_SYMBOLS.length + " တွဲ)";
+      }
+    } else {
+      mem.lock = true;
+      var first = mem.open[0], second = mem.open[1];
+      mem.open = [];
+      setTimeout(function(){
+        mem.cards[first].flipped = false;
+        mem.cards[second].flipped = false;
+        mem.lock = false;
+        renderMemory();
+      }, 750);
+    }
+  }
+  renderMemory();
+}
+function toggleMemoryPause(forcePause){
+  if(!mem.started || mem.done) return;
+  mem.paused = forcePause === true ? true : !mem.paused;
+  $("memPause").textContent = mem.paused ? "▶ ပြန်ဆက်ရန်" : "⏸ ခဏရပ်ရန်";
+  $("memStatus").textContent = mem.paused ? "ခဏရပ်ထားပါတယ် — ကတ်တွေ ဖျောက်ထားပါတယ်။" : "ဆက်ဆော့ပါ။";
+  renderMemory();
+}
+
+/* ----- snake ----- */
+var SNAKE_GRID = 16;
+var snake = { body:[], dir:{x:1,y:0}, nextDir:{x:1,y:0}, food:{x:12,y:8},
+              score:0, timer:null, speed:170, running:false, paused:false, over:true };
+function snakeDraw(){
+  var cv = $("snakeCanvas");
+  if(!cv) return;
+  var ctx = cv.getContext("2d"), cell = cv.width / SNAKE_GRID;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "rgba(124,108,255,.10)";
+  for(var x = 0; x < SNAKE_GRID; x++)
+    for(var y = 0; y < SNAKE_GRID; y++)
+      if((x + y) % 2 === 0) ctx.fillRect(x*cell, y*cell, cell, cell);
+  ctx.font = (cell - 2) + "px serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("🍎", snake.food.x*cell + cell/2, snake.food.y*cell + cell/2 + 1);
+  snake.body.forEach(function(seg, i){
+    ctx.fillStyle = i === 0 ? "#2dd4bf" : "#7c6cff";
+    var pad = i === 0 ? 1 : 2.5;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(seg.x*cell+pad, seg.y*cell+pad, cell-pad*2, cell-pad*2, 6);
+    else ctx.rect(seg.x*cell+pad, seg.y*cell+pad, cell-pad*2, cell-pad*2);
+    ctx.fill();
+  });
+}
+function snakePlaceFood(){
+  while(true){
+    var f = { x:Math.floor(Math.random()*SNAKE_GRID), y:Math.floor(Math.random()*SNAKE_GRID) };
+    if(!snake.body.some(function(s){ return s.x === f.x && s.y === f.y; })){
+      snake.food = f; return;
+    }
+  }
+}
+function snakeSchedule(){
+  clearInterval(snake.timer);
+  snake.timer = setInterval(snakeStep, snake.speed);
+}
+function startSnake(){
+  snake.body = [{x:5,y:8},{x:4,y:8},{x:3,y:8}];
+  snake.dir = {x:1,y:0}; snake.nextDir = {x:1,y:0};
+  snake.score = 0; snake.speed = 170;
+  snake.running = true; snake.paused = false; snake.over = false;
+  snakePlaceFood();
+  $("snakeScore").textContent = "0";
+  $("snakePause").textContent = "⏸ ခဏရပ်ရန်";
+  $("snakeStatus").textContent = "ဆော့နေပါပြီ — အစာကို စားပါ!";
+  snakeDraw();
+  snakeSchedule();
+}
+function snakeGameOver(){
+  snake.running = false; snake.over = true;
+  clearInterval(snake.timer);
+  var improved = snake.score > gameScores.snakeBest;
+  if(improved){ gameScores.snakeBest = snake.score; saveGameScores(); renderBest(); }
+  $("snakeStatus").textContent = "💥 ပြီးသွားပါပြီ — ရမှတ် " + snake.score +
+    (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "") + " “စဆော့ရန်” နဲ့ ပြန်စပါ။";
+}
+function snakeStep(){
+  if(!snake.running || snake.paused) return;
+  snake.dir = snake.nextDir;
+  var head = { x:snake.body[0].x + snake.dir.x, y:snake.body[0].y + snake.dir.y };
+  if(head.x < 0 || head.y < 0 || head.x >= SNAKE_GRID || head.y >= SNAKE_GRID ||
+     snake.body.some(function(s){ return s.x === head.x && s.y === head.y; })){
+    snakeGameOver(); return;
+  }
+  snake.body.unshift(head);
+  if(head.x === snake.food.x && head.y === snake.food.y){
+    snake.score += 10;
+    $("snakeScore").textContent = snake.score;
+    snakePlaceFood();
+    if(snake.speed > 85){ snake.speed -= 6; snakeSchedule(); }
+  } else {
+    snake.body.pop();
+  }
+  snakeDraw();
+}
+function snakeSetDir(x, y){
+  if(!snake.running || snake.paused) return;
+  if(snake.dir.x === -x && snake.dir.y === -y) return; /* no reversing */
+  if(snake.nextDir.x === -x && snake.nextDir.y === -y) return;
+  snake.nextDir = { x:x, y:y };
+}
+function toggleSnakePause(forcePause){
+  if(!snake.running) return;
+  snake.paused = forcePause === true ? true : !snake.paused;
+  $("snakePause").textContent = snake.paused ? "▶ ပြန်ဆက်ရန်" : "⏸ ခဏရပ်ရန်";
+  $("snakeStatus").textContent = snake.paused ? "ခဏရပ်ထားပါတယ်။" : "ဆက်ဆော့ပါ။";
+}
+
+/* ----- Burmese typing ----- */
+var TYPING_SENTENCES = [
+  "မင်္ဂလာပါ ကျန်းမာပါစေ",
+  "ဧရာဝတီမြစ်သည် မြန်မာပြည်၏ အသက်သွေးကြော ဖြစ်သည်",
+  "ပုဂံမြို့တွင် ရှေးဟောင်း စေတီပုထိုးများ ရှိသည်",
+  "မိုးရာသီတွင် လယ်ကွင်းများ စိမ်းလန်းနေသည်",
+  "စာဖတ်ခြင်းသည် ဗဟုသုတ တိုးပွားစေသည်",
+  "နေ့တိုင်း လေ့ကျင့်ခန်း လုပ်ခြင်းက ကျန်းမာရေးအတွက် ကောင်းသည်",
+  "မြန်မာ့လက်ဖက်ရည် ဆိုင်များတွင် လူစည်ကားသည်",
+  "ရွှေတိဂုံစေတီတော်သည် ရန်ကုန်မြို့၏ အထင်ကရ ဖြစ်သည်",
+  "တောတောင်ရေမြေ သဘာဝ အလှတရားများ ပေါများသည်",
+  "ကြိုးစားအားထုတ်မှုသည် အောင်မြင်မှု၏ သော့ချက် ဖြစ်သည်"
+];
+var typ = { order:[], idx:0, score:0, done:0, seconds:60, running:false, paused:false };
+function typingTarget(){ return typ.order[typ.idx % typ.order.length] || ""; }
+function showTypingSentence(){
+  $("typingTarget").textContent = typingTarget();
+  $("typingInput").value = "";
+}
+function startTyping(){
+  typ = { order:shuffle(TYPING_SENTENCES), idx:0, score:0, done:0,
+          seconds:60, running:true, paused:false };
+  $("typScore").textContent = "0";
+  $("typDone").textContent = "0";
+  $("typTime").textContent = "60";
+  $("typPause").textContent = "⏸ ခဏရပ်ရန်";
+  $("typStatus").textContent = "စရိုက်ပါ!";
+  var inp = $("typingInput");
+  inp.disabled = false;
+  showTypingSentence();
+  inp.focus();
+}
+function finishTyping(){
+  typ.running = false;
+  $("typingInput").disabled = true;
+  var improved = typ.score > gameScores.typingBest;
+  if(improved){ gameScores.typingBest = typ.score; saveGameScores(); renderBest(); }
+  $("typStatus").textContent = "⏰ အချိန်ပြည့်ပါပြီ — ရမှတ် " + typ.score + "၊ စာကြောင်း " +
+    typ.done + " ကြောင်း ပြီးပါတယ်" + (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "");
+}
+function toggleTypingPause(forcePause){
+  if(!typ.running) return;
+  typ.paused = forcePause === true ? true : !typ.paused;
+  $("typingInput").disabled = typ.paused;
+  $("typPause").textContent = typ.paused ? "▶ ပြန်ဆက်ရန်" : "⏸ ခဏရပ်ရန်";
+  $("typStatus").textContent = typ.paused ? "ခဏရပ်ထားပါတယ်။" : "ဆက်ရိုက်ပါ!";
+  if(!typ.paused) $("typingInput").focus();
+}
+function onTypingInput(){
+  if(!typ.running || typ.paused) return;
+  var val = $("typingInput").value, target = typingTarget();
+  if(val === target){
+    typ.score += 10 + target.length;
+    typ.done++;
+    typ.idx++;
+    $("typScore").textContent = typ.score;
+    $("typDone").textContent = typ.done;
+    $("typStatus").textContent = "✓ မှန်ပါတယ်! နောက်တစ်ကြောင်း ဆက်ရိုက်ပါ။";
+    showTypingSentence();
+    return;
+  }
+  var correct = 0;
+  while(correct < val.length && correct < target.length && val[correct] === target[correct]) correct++;
+  $("typStatus").textContent = target.indexOf(val) === 0
+    ? "ဆက်ရိုက်ပါ… (" + Math.round(val.length / target.length * 100) + "%)"
+    : "⚠️ " + (correct + 1) + " လုံးမြောက်မှာ လွဲနေပါတယ် — ပြင်ရိုက်ပါ။";
+}
+
+/* ----- quiz ----- */
+var QUIZ_QUESTIONS = [
+  { q:"မြန်မာနိုင်ငံ၏ မြို့တော်က ဘယ်မြို့လဲ?", o:["ရန်ကုန်","နေပြည်တော်","မန္တလေး","မော်လမြိုင်"], a:1, why:"နေပြည်တော်က ၂၀၀၆ ခုနှစ်ကစပြီး မြို့တော် ဖြစ်ပါတယ်။" },
+  { q:"မြန်မာပြည်မှာ အရှည်ဆုံး မြစ်က ဘာလဲ?", o:["သံလွင်မြစ်","ချင်းတွင်းမြစ်","ဧရာဝတီမြစ်","စစ်တောင်းမြစ်"], a:2, why:"ဧရာဝတီမြစ်က ကီလိုမီတာ ၂,၁၇၀ ခန့် ရှည်ပါတယ်။" },
+  { q:"ပုဂံမြို့က ဘယ်တိုင်းဒေသကြီးထဲမှာ ရှိလဲ?", o:["မန္တလေးတိုင်း","စစ်ကိုင်းတိုင်း","မကွေးတိုင်း","ပဲခူးတိုင်း"], a:2, why:"ပုဂံက မကွေးတိုင်းဒေသကြီး ညောင်ဦးမြို့နယ်ထဲမှာ ရှိပါတယ်။" },
+  { q:"ရွှေတိဂုံစေတီတော် တည်ရှိတဲ့ ကုန်းတော်အမည်?", o:["သိင်္ဂုတ္တရကုန်း","မန္တလေးတောင်","ပုပ္ပါးတောင်","ကျိုက်ထီးရိုး"], a:0, why:"ရွှေတိဂုံစေတီက သိင်္ဂုတ္တရကုန်းတော်ပေါ်မှာ တည်ရှိပါတယ်။" },
+  { q:"မြန်မာနိုင်ငံမှာ ပြည်နယ်နဲ့ တိုင်းဒေသကြီး စုစုပေါင်း ဘယ်နှစ်ခု ရှိလဲ?", o:["၁၂ ခု","၁၄ ခု","၁၆ ခု","၁၀ ခု"], a:1, why:"ပြည်နယ် ၇ ခုနဲ့ တိုင်းဒေသကြီး ၇ ခု၊ စုစုပေါင်း ၁၄ ခု ရှိပါတယ်။" },
+  { q:"အင်းလေးကန်က ဘယ်ပြည်နယ်ထဲမှာ ရှိလဲ?", o:["ကယားပြည်နယ်","ချင်းပြည်နယ်","ရှမ်းပြည်နယ်","ကချင်ပြည်နယ်"], a:2, why:"အင်းလေးကန်က ရှမ်းပြည်နယ် တောင်ပိုင်းမှာ ရှိပါတယ်။" },
+  { q:"မြန်မာပြည်ရဲ့ အမြင့်ဆုံး တောင်ထိပ်က ဘာလဲ?", o:["နတ်မတောင်","ခါကာဘိုရာဇီ","ပုပ္ပါးတောင်","ဇွဲကပင်တောင်"], a:1, why:"ခါကာဘိုရာဇီက မီတာ ၅,၈၈၁ ခန့် မြင့်ပါတယ်။" },
+  { q:"တစ်နှစ်မှာ ရက်ဘယ်နှစ်ရက် ရှိလဲ? (ရက်ထပ်နှစ်မဟုတ်)", o:["၃၆၀ ရက်","၃၆၅ ရက်","၃၆၆ ရက်","၃၅၅ ရက်"], a:1, why:"ပုံမှန်နှစ်မှာ ၃၆၅ ရက်၊ ရက်ထပ်နှစ်မှာ ၃၆၆ ရက် ရှိပါတယ်။" },
+  { q:"ရေရဲ့ ဓာတုဖော်မြူလာက ဘာလဲ?", o:["CO2","O2","H2O","NaCl"], a:2, why:"ရေက ဟိုက်ဒရိုဂျင် ၂ လုံးနဲ့ အောက်စီဂျင် ၁ လုံး ပေါင်းထားတာပါ။" },
+  { q:"ကမ္ဘာပေါ်မှာ အကြီးဆုံး သမုဒ္ဒရာက ဘာလဲ?", o:["အတ္တလန္တိတ်","အိန္ဒိယ","အာတိတ်","ပစိဖိတ်"], a:3, why:"ပစိဖိတ်သမုဒ္ဒရာက အကြီးဆုံးနဲ့ အနက်ဆုံး ဖြစ်ပါတယ်။" },
+  { q:"မြန်မာ့ရိုးရာ သင်္ကြန်ပွဲတော်ကို ဘယ်လမှာ ကျင်းပလဲ?", o:["မတ်လ","ဧပြီလ","မေလ","ဇွန်လ"], a:1, why:"သင်္ကြန်က နှစ်တိုင်း ဧပြီလလယ်မှာ ကျင်းပပါတယ်။" },
+  { q:"နေက ဘယ်အရပ်ကနေ ထွက်လဲ?", o:["အနောက်","တောင်","အရှေ့","မြောက်"], a:2, why:"နေက အရှေ့အရပ်က ထွက်ပြီး အနောက်အရပ်ကို ဝင်ပါတယ်။" }
+];
+var quiz = { order:[], idx:0, score:0, seconds:20, running:false, paused:false, answered:false };
+function quizCurrent(){ return quiz.order[quiz.idx]; }
+function startQuiz(){
+  quiz = { order:shuffle(QUIZ_QUESTIONS).slice(0, 10), idx:0, score:0,
+           seconds:20, running:true, paused:false, answered:false };
+  $("quizScore").textContent = "0";
+  $("quizPause").textContent = "⏸ ခဏရပ်ရန်";
+  showQuizQuestion();
+}
+function showQuizQuestion(){
+  var item = quizCurrent();
+  quiz.seconds = 20;
+  quiz.answered = false;
+  $("quizPos").textContent = (quiz.idx + 1) + " / " + quiz.order.length;
+  $("quizTime").textContent = "20";
+  $("quizQuestion").textContent = item.q;
+  $("quizStatus").textContent = "";
+  $("quizNext").hidden = true;
+  var box = $("quizOpts");
+  box.className = "quiz-opts" + (quiz.paused ? " paused" : "");
+  box.innerHTML = item.o.map(function(opt, i){
+    return '<button class="quiz-opt" type="button" data-quiz-opt="' + i + '">' +
+      esc("က၊ခ၊ဂ၊ဃ".split("၊")[i] + "။ " + opt) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-quiz-opt]"), function(btn){
+    btn.addEventListener("click", function(){ answerQuiz(+btn.getAttribute("data-quiz-opt")); });
+  });
+}
+function answerQuiz(choice){
+  if(!quiz.running || quiz.paused || quiz.answered) return;
+  quiz.answered = true;
+  var item = quizCurrent();
+  var correct = choice === item.a;
+  if(correct){
+    quiz.score += 10;
+    $("quizScore").textContent = quiz.score;
+  }
+  Array.prototype.forEach.call($("quizOpts").querySelectorAll("[data-quiz-opt]"), function(btn){
+    var i = +btn.getAttribute("data-quiz-opt");
+    btn.disabled = true;
+    if(i === item.a) btn.classList.add("correct");
+    else if(i === choice) btn.classList.add("wrong");
+  });
+  $("quizStatus").textContent = (choice < 0 ? "⏰ အချိန်ပြည့်ပါပြီ။ " : correct ? "✓ မှန်ပါတယ်! " : "✗ မှားပါတယ်။ ") + item.why;
+  $("quizNext").hidden = false;
+  $("quizNext").textContent = quiz.idx + 1 >= quiz.order.length ? "ရလဒ် ကြည့်ရန်" : "နောက်တစ်ခု →";
+}
+function nextQuiz(){
+  if(quiz.idx + 1 >= quiz.order.length){
+    quiz.running = false;
+    $("quizNext").hidden = true;
+    $("quizQuestion").textContent = "🏁 ပြီးပါပြီ!";
+    $("quizOpts").innerHTML = "";
+    var improved = quiz.score > gameScores.quizBest;
+    if(improved){ gameScores.quizBest = quiz.score; saveGameScores(); renderBest(); }
+    $("quizStatus").textContent = "စုစုပေါင်း ရမှတ် " + quiz.score + " / " + (quiz.order.length * 10) +
+      (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "") + " “စဆော့ရန်” နဲ့ ပြန်ဆော့နိုင်ပါတယ်။";
+    return;
+  }
+  quiz.idx++;
+  showQuizQuestion();
+}
+function toggleQuizPause(forcePause){
+  if(!quiz.running || quiz.answered) return;
+  quiz.paused = forcePause === true ? true : !quiz.paused;
+  $("quizOpts").className = "quiz-opts" + (quiz.paused ? " paused" : "");
+  $("quizQuestion").style.visibility = quiz.paused ? "hidden" : "visible";
+  $("quizPause").textContent = quiz.paused ? "▶ ပြန်ဆက်ရန်" : "⏸ ခဏရပ်ရန်";
+  $("quizStatus").textContent = quiz.paused ? "ခဏရပ်ထားပါတယ် — မေးခွန်း ဖျောက်ထားပါတယ်။" : "";
+}
+
+/* ----- AI adventure: choice buttons parsed from the narrator's reply ----- */
+function parseChoices(text){
+  var lines = String(text || "").split("\n");
+  var start = 0;
+  for(var i = 0; i < lines.length; i++){
+    if(lines[i].indexOf("ရွေးချယ်စရာ") !== -1) start = i + 1;
+  }
+  var choices = [];
+  for(var j = start; j < lines.length; j++){
+    var m = lines[j].match(/^\s*(?:[-*]\s*)?([1-4])[.)]\s+(.+?)\s*$/);
+    if(m){
+      var num = +m[1];
+      var label = m[2].replace(/\*\*/g, "").trim().slice(0, 160);
+      if(num === choices.length + 1) choices.push(label);
+      else if(num === 1) choices = [label];
+    } else if(choices.length && lines[j].trim() && start > 0){
+      break;
+    }
+  }
+  return choices.length >= 2 ? choices.slice(0, 4) : [];
+}
+function adventureBarHtml(chat){
+  if(chat.presetId !== "adventure" || !chat.messages.length) return "";
+  var last = chat.messages[chat.messages.length - 1];
+  var html = '<div class="adventure-bar">';
+  if(last.role === "assistant" && !last.error && !last.streaming && !isGenerating(chat.id)){
+    var choices = parseChoices(last.text);
+    if(choices.length){
+      html += '<div style="font-weight:700">⚔️ ဘာလုပ်မလဲ ရွေးပါ — ဒါမှမဟုတ် အောက်မှာ ကိုယ်ပိုင် လုပ်ဆောင်ချက် ရေးပို့နိုင်ပါတယ်</div>' +
+        '<div class="choice-list">' + choices.map(function(c, i){
+          return '<button class="choice-btn" type="button" data-choice="' + esc(c) + '">' +
+            (i + 1) + "။ " + esc(c) + "</button>";
+        }).join("") + "</div>";
+    }
+  }
+  html += '<button class="btn small" type="button" data-adventure-restart="1">🔄 ဇာတ်လမ်း အသစ် စရန်</button></div>';
+  return html;
+}
+function restartAdventure(){
+  var chat = activeChat();
+  if(isGenerating(chat.id)){ toast("ဇာတ်လမ်း လာနေတုန်းပါ — ရပ်ပြီးမှ အသစ်စပါ။"); return; }
+  if(!guardCanSend()) return;
+  openModal({ title:"ဇာတ်လမ်း အသစ် စမလား?",
+    body:"လက်ရှိ ဇာတ်လမ်းစာတွေကို ရှင်းပြီး စွန့်စားခန်း အသစ် စပါမယ်။ ပြန်ယူလို့ မရပါဘူး။",
+    ok:"အသစ် စမယ်", danger:true,
+    onOk:function(){
+      chat.messages = []; chat.contextTrimmed = 0; chat.updatedAt = Date.now();
+      saveState(); renderAll();
+      sendText("ဇာတ်လမ်းအသစ် စပေးပါ။ မြန်မာပြည် နောက်ခံဇာတ်လမ်းတစ်ခုကို စိတ်ဝင်စားစရာ အဖွင့်နဲ့ စပြီး ရွေးချယ်စရာတွေ ပေးပါ။");
+    }});
+}
+
+/* ----- games wiring ----- */
+function initGames(){
+  renderBest();
+  newMemory();
+  snake.body = [{x:5,y:8},{x:4,y:8},{x:3,y:8}];
+  snakeDraw();
+  $("openGamesBtn").addEventListener("click", showGamesView);
+  $("backToChatBtn").addEventListener("click", function(){ showChatView(); renderAll(); $("input").focus(); });
+  $("startAdventureBtn").addEventListener("click", function(){ startPresetChat("adventure"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-game-tab]"), function(tab){
+    tab.addEventListener("click", function(){
+      pauseAllGames();
+      activeGame = tab.getAttribute("data-game-tab");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-game-tab]"), function(t){
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-game-panel]"), function(panel){
+        panel.hidden = panel.getAttribute("data-game-panel") !== activeGame;
+      });
+      if(activeGame === "snake") snakeDraw();
+    });
+  });
+  $("memRestart").addEventListener("click", newMemory);
+  $("memPause").addEventListener("click", function(){ toggleMemoryPause(false); });
+  $("snakeStart").addEventListener("click", startSnake);
+  $("snakePause").addEventListener("click", function(){ toggleSnakePause(false); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-snake-dir]"), function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.getAttribute("data-snake-dir").split(",");
+      snakeSetDir(+parts[0], +parts[1]);
+    });
+  });
+  var touchStart = null;
+  var cv = $("snakeCanvas");
+  cv.addEventListener("touchstart", function(e){
+    var t = e.changedTouches[0];
+    touchStart = { x:t.clientX, y:t.clientY };
+  }, { passive:true });
+  cv.addEventListener("touchend", function(e){
+    if(!touchStart) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if(Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if(Math.abs(dx) > Math.abs(dy)) snakeSetDir(dx > 0 ? 1 : -1, 0);
+    else snakeSetDir(0, dy > 0 ? 1 : -1);
+  }, { passive:true });
+  document.addEventListener("keydown", function(e){
+    if(currentView !== "games" || activeGame !== "snake") return;
+    var tag = (e.target && e.target.tagName) || "";
+    if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    var k = e.key.toLowerCase();
+    var dir = null;
+    if(k === "arrowup" || k === "w") dir = [0,-1];
+    else if(k === "arrowdown" || k === "s") dir = [0,1];
+    else if(k === "arrowleft" || k === "a") dir = [-1,0];
+    else if(k === "arrowright" || k === "d") dir = [1,0];
+    else if(k === " "){ e.preventDefault(); toggleSnakePause(false); return; }
+    if(dir){ e.preventDefault(); snakeSetDir(dir[0], dir[1]); }
+  });
+  $("typStart").addEventListener("click", startTyping);
+  $("typPause").addEventListener("click", function(){ toggleTypingPause(false); });
+  $("typingInput").addEventListener("input", onTypingInput);
+  $("quizStart").addEventListener("click", startQuiz);
+  $("quizPause").addEventListener("click", function(){ toggleQuizPause(false); });
+  $("quizNext").addEventListener("click", nextQuiz);
+  /* One 1-second ticker for memory / typing / quiz countdowns. */
+  setInterval(function(){
+    if(currentView !== "games") return;
+    if(activeGame === "memory" && mem.started && !mem.paused && !mem.done){
+      mem.seconds++;
+      $("memTime").textContent = mem.seconds;
+    }
+    if(activeGame === "typing" && typ.running && !typ.paused){
+      typ.seconds--;
+      $("typTime").textContent = Math.max(0, typ.seconds);
+      if(typ.seconds <= 0) finishTyping();
+    }
+    if(activeGame === "quiz" && quiz.running && !quiz.paused && !quiz.answered){
+      quiz.seconds--;
+      $("quizTime").textContent = Math.max(0, quiz.seconds);
+      if(quiz.seconds <= 0) answerQuiz(-1);
+    }
+  }, 1000);
+}
+
 /* ---------- settings ---------- */
 function maskedKeyHint(){
   var key = getKey();
@@ -1851,6 +2543,7 @@ function syncViewportOffset(){
 document.addEventListener("DOMContentLoaded", function(){
   applyTheme();
   renderPresets();
+  initGames();
   renderAll();
   syncSidebarAria();
   syncOverlayAria();
@@ -1897,6 +2590,8 @@ document.addEventListener("DOMContentLoaded", function(){
         if(top === "modalOverlay") closeModal(); else closeSettings();
       } else if(sidebarOpenMobile()){
         closeSidebar();
+      } else if(currentView === "games"){
+        showChatView(); renderAll();
       }
     }
   });
@@ -2028,8 +2723,10 @@ document.addEventListener("DOMContentLoaded", function(){
           localStorage.removeItem(LS_STATE);
           localStorage.removeItem(LS_KEY);
           localStorage.removeItem(LS_MODEL_CACHE);
+          localStorage.removeItem(LS_GAMES);
         }catch(e){}
         state = defaultState();
+        gameScores = defaultGameScores(); renderBest();
         currentModelList = DEFAULT_MODELS.slice();
         applyTheme();
         hideStorageBanner();
@@ -2049,6 +2746,7 @@ document.addEventListener("DOMContentLoaded", function(){
   /* Tab hide must NOT abort generation: the stream keeps running and the
      reply is saved when it lands. On return we just re-render fresh state. */
   document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") pauseAllGames();
     if(document.visibilityState === "visible"){
       renderAll();
       updateOfflineUI();
