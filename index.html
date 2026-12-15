@@ -240,6 +240,13 @@ select.text-in{appearance:none}
 .toggle-row input:checked + .switch{background:var(--accent)}
 .toggle-row input:checked + .switch::after{transform:translateX(22px);background:#fff}
 .toggle-row input:focus-visible + .switch{outline:2px solid var(--accent);outline-offset:2px}
+.group-title{font-size:15px;font-weight:700;margin:0 0 4px}
+.group-sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.7}
+.safety-row{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:14px}
+.safety-row label{font-weight:700;font-size:13.5px;line-height:1.6}
+.safety-note{background:var(--warn-bg);border:1px solid rgba(251,191,36,.45);color:var(--warn-text);
+  border-radius:13px;padding:11px 15px;font-size:13px;line-height:1.75;margin-bottom:14px}
+@media(min-width:560px){.safety-row{grid-template-columns:1fr 1.15fr;align-items:center;gap:12px}}
 .btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
 .btn-row .spacer{flex:1}
 .status-line{font-size:13px;margin-top:8px;min-height:22px;line-height:1.65}
@@ -618,12 +625,47 @@ button:disabled{cursor:not-allowed}
       <p class="status-line" id="modelStatus" role="status"></p>
     </div>
 
+    <hr class="sep">
+
+    <h3 class="group-title">အဖြေထုတ်ခြင်း ဆက်တင် (Generation)</h3>
+    <p class="group-sub">AI Studio ထဲကလိုပဲ အဖြေရဲ့ ပုံစံကို ချိန်လို့ရပါတယ်။ ပြောင်းတာနဲ့ ဒီ browser ထဲမှာ သိမ်းပြီး နောက်ပို့မယ့် မေးခွန်းတိုင်းမှာ သုံးပါမယ်။</p>
+
     <div class="field">
-      <label for="tempRange">Temperature — <span style="color:var(--muted);font-weight:400">နိမ့်ရင် တိကျ၊ မြင့်ရင် ဖန်တီးမှုများ</span></label>
+      <label for="tempRange">Temperature — <span style="color:var(--muted);font-weight:400">နိမ့်ရင် တိကျ၊ မြင့်ရင် ဖန်တီးမှုများ (0–2)</span></label>
       <div class="slider-row">
         <input type="range" id="tempRange" min="0" max="2" step="0.05">
         <span class="slider-val" id="tempVal">0.70</span>
       </div>
+    </div>
+
+    <div class="field">
+      <label for="topPRange">Top-P — <span style="color:var(--muted);font-weight:400">စကားလုံး ရွေးချယ်မှု အကျယ်အဝန်း (နိမ့်ရင် ပိုတိကျ၊ မြင့်ရင် ပိုကွဲပြား)</span></label>
+      <div class="slider-row">
+        <input type="range" id="topPRange" min="0" max="1" step="0.01">
+        <span class="slider-val" id="topPVal">0.95</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="topKRange">Top-K — <span style="color:var(--muted);font-weight:400">စဉ်းစားမယ့် စကားလုံး အရေအတွက် အများဆုံး (1–100)</span></label>
+      <div class="slider-row">
+        <input type="range" id="topKRange" min="1" max="100" step="1">
+        <span class="slider-val" id="topKVal">40</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="maxTokensSelect">အဖြေ အရှည်ဆုံး (Max output tokens)</label>
+      <select class="text-in" id="maxTokensSelect">
+        <option value="1024">1,024 — အတို</option>
+        <option value="2048">2,048</option>
+        <option value="4096">4,096</option>
+        <option value="8192">8,192 — မူရင်း</option>
+        <option value="16384">16,384 — အရှည်</option>
+        <option value="32768">32,768</option>
+        <option value="65536">65,536 — အရှည်ဆုံး</option>
+      </select>
+      <p class="hint">Model အဟောင်းတချို့က 8,192 ထက် ပိုမရလို့ အရှည်ရွေးထားပြီး error တက်ရင် ဒီနေရာမှာ လျှော့လိုက်ပါ။ ရှည်လေ quota ပိုကုန်လေပါ။</p>
     </div>
 
     <label class="toggle-row">
@@ -634,6 +676,41 @@ button:disabled{cursor:not-allowed}
       <input type="checkbox" id="groundingToggle">
       <span class="switch" aria-hidden="true"></span>
     </label>
+
+    <hr class="sep">
+
+    <h3 class="group-title">လုံခြုံရေး စစ်ထုတ်မှု (Safety settings)</h3>
+    <p class="group-sub">အမျိုးအစားတစ်ခုချင်းစီအတွက် Google က ဘယ်အဆင့်ကစပြီး အဖြေကို ပိတ်မလဲ ရွေးလို့ရပါတယ်။
+      “အဆင့်” ဆိုတာ အဲဒီအမျိုးအစား ဖြစ်နိုင်ခြေကို Google က ခန့်မှန်းတဲ့အဆင့်ပါ။
+      <b>မူရင်းအတိုင်း</b> ထားရင် အရင်ကအတိုင်း Google ရဲ့ မူရင်း threshold ကိုပဲ သုံးပါမယ် — ကိုယ်တိုင် မပြောင်းမချင်း မလျှော့ပါဘူး။</p>
+
+    <div class="safety-row">
+      <label for="safetyHarassment">နှောင့်ယှက်ခြင်း<br><span style="color:var(--faint);font-weight:400;font-size:12.5px">Harassment</span></label>
+      <select class="text-in" id="safetyHarassment" data-safety-cat="harassment"></select>
+    </div>
+    <div class="safety-row">
+      <label for="safetyHate">အမုန်းစကား<br><span style="color:var(--faint);font-weight:400;font-size:12.5px">Hate speech</span></label>
+      <select class="text-in" id="safetyHate" data-safety-cat="hate"></select>
+    </div>
+    <div class="safety-row">
+      <label for="safetySexual">လိင်ပိုင်းဆိုင်ရာ အတိအလင်း<br><span style="color:var(--faint);font-weight:400;font-size:12.5px">Sexually explicit</span></label>
+      <select class="text-in" id="safetySexual" data-safety-cat="sexual"></select>
+    </div>
+    <div class="safety-row">
+      <label for="safetyDangerous">အန္တရာယ်ရှိသော အကြောင်းအရာ<br><span style="color:var(--faint);font-weight:400;font-size:12.5px">Dangerous content</span></label>
+      <select class="text-in" id="safetyDangerous" data-safety-cat="dangerous"></select>
+    </div>
+
+    <div class="safety-note">
+      ⚠️ <b>BLOCK_NONE</b> (မပိတ်ပါ) ရွေးထားပေမဲ့ model နဲ့ key အမျိုးအစားပေါ် မူတည်ပြီး Google က လက်မခံဘဲ error ပြန်နိုင်ပါတယ် —
+      အဲဒီအခါ BLOCK_ONLY_HIGH ဒါမှမဟုတ် မူရင်းအတိုင်း ပြန်ထားပြီး ထပ်စမ်းပါ။
+      ကလေးလုံခြုံရေးလို Google ရဲ့ အခြေခံ တားမြစ်ချက်တွေကတော့ ဘယ် setting နဲ့မှ ကျော်လို့မရပါ။
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="resetGenBtn" type="button">↺ Generation + Safety ကို မူရင်းအတိုင်း ပြန်ထားရန်</button>
+    </div>
+    <p class="status-line" id="genStatus" role="status"></p>
 
     <hr class="sep">
 
@@ -745,6 +822,32 @@ var ADVENTURE_STARTERS = [
 ];
 var DEFAULT_MODELS = ["gemini-2.5-flash","gemini-2.5-pro","gemini-2.5-flash-lite","gemini-2.0-flash"];
 var THEMES = ["system","dark","light","contrast"];
+/* Safety: "default" = send nothing for that category, so Google's own
+   threshold applies exactly as before this setting existed. Only a value
+   the user explicitly picks is sent as safetySettings. */
+var SAFETY_CATEGORIES = [
+  { key:"harassment", api:"HARM_CATEGORY_HARASSMENT" },
+  { key:"hate",       api:"HARM_CATEGORY_HATE_SPEECH" },
+  { key:"sexual",     api:"HARM_CATEGORY_SEXUALLY_EXPLICIT" },
+  { key:"dangerous",  api:"HARM_CATEGORY_DANGEROUS_CONTENT" }
+];
+var SAFETY_THRESHOLDS = ["default","BLOCK_NONE","BLOCK_ONLY_HIGH",
+                         "BLOCK_MEDIUM_AND_ABOVE","BLOCK_LOW_AND_ABOVE"];
+var SAFETY_THRESHOLD_LABELS = {
+  "default":"Google မူရင်းအတိုင်း (မပြောင်းပါ)",
+  "BLOCK_NONE":"မပိတ်ပါ — BLOCK_NONE (အကုန်ခွင့်ပြု)",
+  "BLOCK_ONLY_HIGH":"အမြင့်ဆုံးအဆင့်ပဲ ပိတ် — BLOCK_ONLY_HIGH",
+  "BLOCK_MEDIUM_AND_ABOVE":"အလယ်အဆင့်ကစ ပိတ် — BLOCK_MEDIUM_AND_ABOVE",
+  "BLOCK_LOW_AND_ABOVE":"အနိမ့်အဆင့်ကစ ပိတ် — BLOCK_LOW_AND_ABOVE (အတင်းကျပ်ဆုံး)"
+};
+var MAX_TOKEN_CHOICES = [1024,2048,4096,8192,16384,32768,65536];
+function defaultSafety(){
+  return { harassment:"default", hate:"default", sexual:"default", dangerous:"default" };
+}
+function defaultSettings(){
+  return { model:"gemini-2.5-flash", temperature:0.7, topP:0.95, topK:40,
+           maxOutputTokens:8192, grounding:false, theme:"system", safety:defaultSafety() };
+}
 
 /* ---------- validation / sanitisation ----------
    Everything from localStorage or an imported backup is untrusted: fields are
@@ -834,13 +937,25 @@ function sanitizeChat(c, seenIds){
   };
 }
 function sanitizeSettings(s){
-  var out = { model:"gemini-2.5-flash", temperature:0.7, grounding:false, theme:"system" };
+  var out = defaultSettings();
   if(!isObj(s)) return out;
   if(validModelName(s.model)) out.model = s.model;
   var t = Number(s.temperature);
   if(isFinite(t)) out.temperature = Math.min(2, Math.max(0, t));
+  var p = Number(s.topP);
+  if(isFinite(p)) out.topP = Math.min(1, Math.max(0, p));
+  var k = Number(s.topK);
+  if(isFinite(k)) out.topK = Math.min(100, Math.max(1, Math.round(k)));
+  var mt = Number(s.maxOutputTokens);
+  if(MAX_TOKEN_CHOICES.indexOf(mt) !== -1) out.maxOutputTokens = mt;
   out.grounding = s.grounding === true;
   if(THEMES.indexOf(s.theme) !== -1) out.theme = s.theme;
+  if(isObj(s.safety)){
+    SAFETY_CATEGORIES.forEach(function(cat){
+      if(SAFETY_THRESHOLDS.indexOf(s.safety[cat.key]) !== -1)
+        out.safety[cat.key] = s.safety[cat.key];
+    });
+  }
   return out;
 }
 function sanitizeState(raw){
@@ -869,8 +984,7 @@ function novaChat(){
            contextTrimmed:0, chapter:0, messages:[] };
 }
 function defaultState(){
-  return { chats:[novaChat()], activeId:"nova",
-           settings:{ model:"gemini-2.5-flash", temperature:0.7, grounding:false, theme:"system" } };
+  return { chats:[novaChat()], activeId:"nova", settings:defaultSettings() };
 }
 var state = loadState();
 function loadState(){
@@ -1362,6 +1476,15 @@ function friendlyError(status, apiMsg){
   var m = String(apiMsg || "");
   if(status === 400 && /API key/i.test(m))
     return "API key မမှန်ပါ။ ဆက်တင်ထဲမှာ key ကို ပြန်စစ်ပြီး အပြည့်အစုံ ကူးထည့်ထားလား ကြည့်ပါ။";
+  if(status === 400 && /safety|BLOCK_|HARM_CATEGORY/i.test(m))
+    return "Safety setting ကို ဒီ model / key က လက်မခံပါ (400)။ BLOCK_NONE ကို model တချို့နဲ့ အလကား key တချို့မှာ Google က ပိတ်ထားပါတယ်။ " +
+      "ဆက်တင် → Safety settings မှာ BLOCK_ONLY_HIGH ဒါမှမဟုတ် “Google မူရင်းအတိုင်း” ပြန်ထားပြီး ထပ်စမ်းပါ။ (" + m + ")";
+  if(status === 400 && /maxOutputTokens|max_output_tokens/i.test(m))
+    return "အဖြေ အရှည်ဆုံး (max output tokens) က ဒီ model ရဲ့ ကန့်သတ်ချက်ထက် ကြီးနေပါတယ် (400)။ " +
+      "ဆက်တင် → Generation မှာ 8,192 ဒါမှမဟုတ် အဲဒီထက် နည်းတာ ရွေးပြီး ထပ်စမ်းပါ။ (" + m + ")";
+  if(status === 400 && /topK|topP|temperature/i.test(m))
+    return "Generation setting (temperature / top-P / top-K) တစ်ခုခုကို ဒီ model က လက်မခံပါ (400)။ " +
+      "ဆက်တင်ထဲမှာ “Generation + Safety ကို မူရင်းအတိုင်း ပြန်ထားရန်” နှိပ်ပြီး ထပ်စမ်းပါ။ (" + m + ")";
   if(status === 400)
     return "တောင်းဆိုချက် မမှန်ပါ (400)။ " + (m || "Model ဒါမှမဟုတ် ဆက်တင် တစ်ခုခု ပြဿနာရှိနိုင်ပါတယ်။ ဆက်တင်ထဲမှာ model ပြောင်းစမ်းပါ။");
   if(status === 401 || status === 403)
@@ -1376,7 +1499,7 @@ function friendlyError(status, apiMsg){
 }
 function safetyMessage(reason){
   var map = {
-    SAFETY:"ဒီအကြောင်းအရာကို Google ရဲ့ safety စနစ်က ပိတ်လိုက်ပါတယ် (SAFETY)။ မေးခွန်းကို တခြားပုံစံနဲ့ ပြန်မေးကြည့်ပါ။",
+    SAFETY:"ဒီအကြောင်းအရာကို Google ရဲ့ safety စနစ်က ပိတ်လိုက်ပါတယ် (SAFETY)။ မေးခွန်းကို တခြားပုံစံနဲ့ ပြန်မေးကြည့်ပါ။ ဆက်တင် → Safety settings မှာ threshold လျှော့ကြည့်နိုင်ပေမဲ့ Google ရဲ့ အခြေခံ တားမြစ်ချက်တွေကိုတော့ ကျော်လို့မရပါ။",
     PROHIBITED_CONTENT:"ဒီအကြောင်းအရာကို Google က တားမြစ်ထားလို့ မဖြေနိုင်ပါ (PROHIBITED_CONTENT)။ တခြားအကြောင်း မေးကြည့်ပါ။",
     RECITATION:"အဖြေက မူပိုင်ခွင့်ရှိတဲ့ စာသားနဲ့ အရမ်းတူနေလို့ Google က ရပ်လိုက်ပါတယ် (RECITATION)။ အနှစ်ချုပ်/ကိုယ့်စကားနဲ့ ပြန်မေးကြည့်ပါ။",
     SPII:"ကိုယ်ရေးအချက်အလက် ပါဝင်နိုင်လို့ Google က ရပ်လိုက်ပါတယ် (SPII)။ ကိုယ်ရေးအချက်အလက် မပါဘဲ ပြန်မေးပါ။",
@@ -1448,6 +1571,23 @@ function buildContents(chat, assistantMsg){
   return { contents:contents, dropped:dropped };
 }
 
+function buildGenerationConfig(){
+  var s = state.settings;
+  return { temperature:s.temperature, topP:s.topP, topK:s.topK,
+           maxOutputTokens:s.maxOutputTokens };
+}
+/* Only categories the user explicitly changed are sent; all-default means
+   no safetySettings field at all (identical to the pre-setting behaviour). */
+function buildSafetySettings(){
+  var out = [];
+  SAFETY_CATEGORIES.forEach(function(cat){
+    var threshold = state.settings.safety[cat.key];
+    if(threshold && threshold !== "default")
+      out.push({ category:cat.api, threshold:threshold });
+  });
+  return out;
+}
+
 async function streamReply(chat, assistantMsg, gen){
   var key = getKey();
   var built = buildContents(chat, assistantMsg);
@@ -1459,8 +1599,10 @@ async function streamReply(chat, assistantMsg, gen){
   var body = {
     contents: built.contents,
     systemInstruction: { parts:[{ text: chat.system }] },
-    generationConfig: { temperature: state.settings.temperature, maxOutputTokens: 8192 }
+    generationConfig: buildGenerationConfig()
   };
+  var safetySettings = buildSafetySettings();
+  if(safetySettings.length) body.safetySettings = safetySettings;
   if(state.settings.grounding) body.tools = [{ google_search:{} }];
 
   var connectTimer = setTimeout(function(){
@@ -2662,6 +2804,25 @@ function maskedKeyHint(){
   return "သိမ်းထားတဲ့ key: •••••••• (အပြည့်မပြပါ၊ စာလုံး " + key.length + " လုံး) — " +
          "ဒီ browser ထဲမှာပဲ ရှိပြီး shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။";
 }
+function fillGenerationSettings(){
+  var s = state.settings;
+  $("tempRange").value = s.temperature;
+  $("tempVal").textContent = Number(s.temperature).toFixed(2);
+  $("topPRange").value = s.topP;
+  $("topPVal").textContent = Number(s.topP).toFixed(2);
+  $("topKRange").value = s.topK;
+  $("topKVal").textContent = s.topK;
+  $("maxTokensSelect").value = String(s.maxOutputTokens);
+  SAFETY_CATEGORIES.forEach(function(cat){
+    var sel = document.querySelector('[data-safety-cat="' + cat.key + '"]');
+    if(!sel) return;
+    sel.innerHTML = SAFETY_THRESHOLDS.map(function(th){
+      return '<option value="' + th + '"' +
+        (s.safety[cat.key] === th ? " selected" : "") + '>' +
+        esc(SAFETY_THRESHOLD_LABELS[th]) + '</option>';
+    }).join("");
+  });
+}
 function openSettings(){
   $("keyInput").value = getKey();
   $("keyInput").type = "password";
@@ -2670,8 +2831,8 @@ function openSettings(){
   $("keyStatus").textContent = ""; $("keyStatus").className = "status-line";
   $("modelStatus").textContent = ""; $("backupStatus").textContent = "";
   fillModelSelect(currentModelList);
-  $("tempRange").value = state.settings.temperature;
-  $("tempVal").textContent = Number(state.settings.temperature).toFixed(2);
+  fillGenerationSettings();
+  $("genStatus").textContent = "";
   $("groundingToggle").checked = !!state.settings.grounding;
   $("themeSelect").value = state.settings.theme;
   openOverlay("settingsOverlay", !getKey() ? $("keyInput") : $("closeSettingsBtn"));
@@ -3166,6 +3327,47 @@ document.addEventListener("DOMContentLoaded", function(){
     state.settings.temperature = isFinite(v) ? Math.min(2, Math.max(0, v)) : 0.7;
     $("tempVal").textContent = state.settings.temperature.toFixed(2);
     saveState();
+  });
+  $("topPRange").addEventListener("input", function(){
+    var v = parseFloat(this.value);
+    state.settings.topP = isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.95;
+    $("topPVal").textContent = state.settings.topP.toFixed(2);
+    saveState();
+  });
+  $("topKRange").addEventListener("input", function(){
+    var v = parseInt(this.value, 10);
+    state.settings.topK = isFinite(v) ? Math.min(100, Math.max(1, v)) : 40;
+    $("topKVal").textContent = state.settings.topK;
+    saveState();
+  });
+  $("maxTokensSelect").addEventListener("change", function(){
+    var v = parseInt(this.value, 10);
+    if(MAX_TOKEN_CHOICES.indexOf(v) === -1) return;
+    state.settings.maxOutputTokens = v;
+    saveState();
+    setStatus("genStatus", "အဖြေ အရှည်ဆုံး: " + v.toLocaleString() + " tokens ✓", true);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-safety-cat]"), function(sel){
+    sel.addEventListener("change", function(){
+      var cat = this.getAttribute("data-safety-cat");
+      if(SAFETY_THRESHOLDS.indexOf(this.value) === -1) return;
+      if(!SAFETY_CATEGORIES.some(function(c){ return c.key === cat; })) return;
+      state.settings.safety[cat] = this.value;
+      saveState();
+      setStatus("genStatus", "Safety setting သိမ်းပြီးပါပြီ ✓ နောက်ပို့မယ့် မေးခွန်းကစပြီး သုံးပါမယ်။", true);
+    });
+  });
+  $("resetGenBtn").addEventListener("click", function(){
+    var d = defaultSettings();
+    state.settings.temperature = d.temperature;
+    state.settings.topP = d.topP;
+    state.settings.topK = d.topK;
+    state.settings.maxOutputTokens = d.maxOutputTokens;
+    state.settings.safety = defaultSafety();
+    saveState();
+    fillGenerationSettings();
+    setStatus("genStatus",
+      "မူရင်းအတိုင်း ပြန်ထားပြီးပါပြီ ✓ Temperature 0.70 · Top-P 0.95 · Top-K 40 · 8,192 tokens · Safety = Google မူရင်း", true);
   });
   $("groundingToggle").addEventListener("change", function(){
     state.settings.grounding = this.checked;
