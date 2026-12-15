@@ -7,9 +7,16 @@
 <meta name="theme-color" id="themeColorMeta" content="#0a0d13" />
 <meta name="referrer" content="no-referrer" />
 <!-- CSP: single-file inline app; only Gemini API, Google Fonts and the
-     Supabase project (optional account sync) may be contacted.
+     Supabase project (optional account sync) may be contacted. The PWA
+     manifest, icons and service worker are same-origin files on GitHub Pages.
      'unsafe-inline' is required for the inline script/style in this one-file demo. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://generativelanguage.googleapis.com https://byhocfzwlbhzmkusnflx.supabase.co; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com https://byhocfzwlbhzmkusnflx.supabase.co; img-src 'self' data: blob:; media-src blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="AI Studio" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="canonical" href="https://hanhtun34.github.io/ai-studio-demo/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AI Studio Demo" />
@@ -23,6 +30,131 @@
 (function(){try{var raw=localStorage.getItem("ai-studio-demo-v1");var t="system";
 if(raw){var j=JSON.parse(raw);if(j&&j.settings&&["system","dark","light","contrast"].indexOf(j.settings.theme)>=0)t=j.settings.theme;}
 document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","system");}})();
+</script>
+<script>
+/* PWA install + service worker (GitHub Pages copy).
+   Registration is deliberately limited to HTTPS on github.io so the Muse
+   Space preview never tries to load sw.js from the wrong origin/path.
+   Every failure is swallowed: PWA support must never break the app. */
+(function(){
+  "use strict";
+  var deferredPrompt = null;
+  var installed = false;
+
+  function isStandalone(){
+    try{
+      return installed ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+    }catch(e){ return installed; }
+  }
+  function isIOS(){
+    var ua = navigator.userAgent || "";
+    return /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function canShowInstall(){
+    if(isStandalone()) return false;
+    if(deferredPrompt || isIOS()) return true;
+    var ua = navigator.userAgent || "";
+    var brands = "";
+    try{
+      if(navigator.userAgentData && navigator.userAgentData.brands){
+        brands = navigator.userAgentData.brands.map(function(b){ return b.brand; }).join(" ");
+      }
+    }catch(e){}
+    return /Chromium|Google Chrome|Microsoft Edge|Opera|Brave/i.test(brands) ||
+      /Chrome\/|CriOS\/|Edg\/|OPR\/|SamsungBrowser\//i.test(ua);
+  }
+  function setStatus(msg){
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".pwa-install-status"),
+      function(el){ el.textContent = msg || ""; });
+  }
+  function refreshInstallUI(){
+    var show = canShowInstall();
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".pwa-install-card"),
+      function(card){ card.hidden = !show; });
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".pwa-install-btn"),
+      function(btn){
+        btn.textContent = deferredPrompt
+          ? "📲 App အဖြစ် Install လုပ်ရန်"
+          : "📲 App Install လုပ်နည်း ကြည့်ရန်";
+      });
+    var fallback = isIOS()
+      ? "iPhone/iPad မှာ Safari ရဲ့ Share ခလုတ် → “Add to Home Screen” ကို ရွေးပါ။"
+      : "Browser prompt မပေါ်ရင် Chrome menu (⋮) → “Install app” သို့မဟုတ် “Add to Home screen” ကို ရွေးပါ။";
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".pwa-install-fallback"),
+      function(el){ el.textContent = fallback; });
+  }
+  function bindInstallUI(){
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".pwa-install-btn"),
+      function(btn){
+        if(btn.getAttribute("data-pwa-bound") === "1") return;
+        btn.setAttribute("data-pwa-bound", "1");
+        btn.addEventListener("click", function(){
+          if(!deferredPrompt){
+            setStatus(isIOS()
+              ? "Safari Share ခလုတ် → “Add to Home Screen” ကို ရွေးပါ။"
+              : "Chrome menu (⋮) → “Install app” / “Add to Home screen” ကို ရွေးပါ။");
+            return;
+          }
+          var promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          refreshInstallUI();
+          try{
+            promptEvent.prompt();
+            Promise.resolve(promptEvent.userChoice).then(function(choice){
+              if(choice && choice.outcome === "accepted"){
+                setStatus("✅ Install လုပ်နေပါပြီ — ပြီးရင် Home Screen မှာ AI Studio icon ပေါ်ပါမယ်။");
+              }else{
+                setStatus("Install မလုပ်သေးပါ — နောက်မှ Chrome menu (⋮) → “Install app” ကနေ လုပ်လို့ရပါတယ်။");
+              }
+              refreshInstallUI();
+            }).catch(function(){ refreshInstallUI(); });
+          }catch(e){
+            setStatus("Chrome menu (⋮) → “Install app” / “Add to Home screen” ကို ရွေးပါ။");
+            refreshInstallUI();
+          }
+        });
+      });
+    refreshInstallUI();
+  }
+
+  window.addEventListener("beforeinstallprompt", function(event){
+    try{ event.preventDefault(); }catch(e){}
+    deferredPrompt = event;
+    refreshInstallUI();
+  });
+  window.addEventListener("appinstalled", function(){
+    installed = true;
+    deferredPrompt = null;
+    setStatus("✅ AI Studio ကို Install လုပ်ပြီးပါပြီ။");
+    window.setTimeout(refreshInstallUI, 1800);
+  });
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", bindInstallUI);
+  }else{
+    bindInstallUI();
+  }
+
+  try{
+    var onGitHubPages = /(^|\.)github\.io$/i.test(window.location.hostname || "");
+    if(window.location.protocol === "https:" && onGitHubPages &&
+       "serviceWorker" in navigator){
+      window.addEventListener("load", function(){
+        try{
+          navigator.serviceWorker.register("sw.js", { scope: "./" })
+            .catch(function(){ /* offline support is optional */ });
+        }catch(e){ /* never break the app for PWA registration */ }
+      });
+    }
+  }catch(e){ /* ignore */ }
+})();
 </script>
 <meta name="description" content="AI Studio Demo — ကိုယ့် Gemini API key ကိုယ်ထည့်သုံးရတဲ့ မြန်မာ AI chat demo" />
 <link rel="icon" href="data:," />
@@ -939,6 +1071,10 @@ input[type=range]{min-height:44px;cursor:pointer}
 .account-card .field{margin-bottom:12px}
 .account-email{font-weight:800;word-break:break-all}
 .account-card .btn.danger{color:var(--danger)}
+.pwa-install-card[hidden]{display:none!important}
+.pwa-install-card .pwa-install-actions{margin-top:4px}
+.pwa-install-fallback{margin-top:10px}
+.pwa-install-status{min-height:1.6em}
 .enc-key-box{margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
 .enc-key-box h4{margin:0 0 6px;font-size:15.5px}
 .enc-key-info{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
@@ -1526,6 +1662,16 @@ input[type=range]{min-height:44px;cursor:pointer}
           <p class="status-line" id="syncStatus" role="status"></p>
         </div>
 
+        <div class="account-card pwa-install-card" hidden aria-label="App အဖြစ် Install လုပ်ရန်">
+          <h3>📲 ဖုန်းမှာ App အဖြစ် သုံးရန်</h3>
+          <p class="how">Home Screen မှာ icon ထည့်ပြီး app လို full-screen ဖွင့်သုံးလို့ရပါတယ်။ Offline မှာလည်း chat အဟောင်းနဲ့ ဂိမ်းတွေ ဖွင့်လို့ရပြီး AI အဖြေအတွက်တော့ အင်တာနက် လိုပါတယ်။</p>
+          <div class="btn-row pwa-install-actions">
+            <button class="btn primary pwa-install-btn" type="button">📲 App Install လုပ်နည်း ကြည့်ရန်</button>
+          </div>
+          <p class="hint pwa-install-fallback">Browser prompt မပေါ်ရင် Chrome menu (⋮) → “Install app” သို့မဟုတ် “Add to Home screen” ကို ရွေးပါ။</p>
+          <p class="status-line pwa-install-status" role="status"></p>
+        </div>
+
         <h3 class="profile-sec-title">🎮 ဂိမ်းအလိုက် တိုးတက်မှု</h3>
         <p class="profile-sec-sub">ဂိမ်းတစ်ခုချင်းစီရဲ့ နောက် badge ရဖို့ ဘယ်လောက် လိုသေးလဲ ကြည့်နိုင်ပါတယ်။</p>
         <div class="game-prog-grid" id="profileGameProg"></div>
@@ -1783,6 +1929,18 @@ input[type=range]{min-height:44px;cursor:pointer}
       </div>
       <p class="hint">Backup ထဲမှာ chat စာသားအပြည့်အစုံနဲ့ ဆက်တင်ပါပြီး <b>API key မပါပါဘူး</b>။ Chat စာတွေက ကိုယ်ရေးကိုယ်တာ ဖြစ်နိုင်လို့ backup ဖိုင်ကို လုံခြုံတဲ့နေရာမှာ သိမ်းပါ၊ သူများကို မပို့ပါနဲ့။</p>
       <p class="status-line" id="backupStatus" role="status"></p>
+    </div>
+
+    <hr class="sep">
+
+    <div class="field pwa-install-card" hidden>
+      <label>📲 PWA — App အဖြစ် Install လုပ်ရန်</label>
+      <div class="btn-row pwa-install-actions">
+        <button class="btn primary pwa-install-btn" type="button">📲 App Install လုပ်နည်း ကြည့်ရန်</button>
+      </div>
+      <p class="hint">Home Screen icon နဲ့ full-screen သုံးလို့ရပြီး offline မှာ chat အဟောင်းနဲ့ ဂိမ်းတွေ ဖွင့်လို့ရပါတယ်။ AI အဖြေအတွက်တော့ အင်တာနက် လိုပါတယ်။</p>
+      <p class="hint pwa-install-fallback">Browser prompt မပေါ်ရင် Chrome menu (⋮) → “Install app” သို့မဟုတ် “Add to Home screen” ကို ရွေးပါ။</p>
+      <p class="status-line pwa-install-status" role="status"></p>
     </div>
 
     <hr class="sep">
