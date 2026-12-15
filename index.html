@@ -6,9 +6,10 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColorMeta" content="#0a0d13" />
 <meta name="referrer" content="no-referrer" />
-<!-- CSP: single-file inline app; only Gemini API + Google Fonts may be contacted.
+<!-- CSP: single-file inline app; only Gemini API, Google Fonts and the
+     Supabase project (optional account sync) may be contacted.
      'unsafe-inline' is required for the inline script/style in this one-file demo. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://generativelanguage.googleapis.com; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://generativelanguage.googleapis.com https://byhocfzwlbhzmkusnflx.supabase.co; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <link rel="canonical" href="https://hanhtun34.github.io/ai-studio-demo/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="AI Studio Demo" />
@@ -478,6 +479,472 @@ button:disabled{cursor:not-allowed}
 }
 #docPrintArea{display:none}
 @media print{#docPrintArea{display:block}}
+
+/* ============================================================
+   UX polish layer (additive): hierarchy, motion, nav, chat,
+   games, onboarding. Uses the theme variables above so dark /
+   light / high-contrast all stay consistent.
+   ============================================================ */
+:root{
+  --faint:#8593b3;                       /* AA on the dark background */
+  --r-s:10px; --r-m:14px; --r-l:18px; --r-xl:22px;
+  --shadow-1:0 2px 10px rgba(0,0,0,.28);
+  --shadow-2:0 14px 40px rgba(0,0,0,.42);
+  --ease:cubic-bezier(.22,.9,.3,1);
+  --nav-h:62px;
+}
+:root[data-theme="light"]{--faint:#52627f;--shadow-1:0 2px 10px rgba(30,45,90,.10);
+  --shadow-2:0 16px 42px rgba(30,45,90,.18)}
+@media(prefers-color-scheme:light){
+  :root[data-theme="system"]{--faint:#52627f;--shadow-1:0 2px 10px rgba(30,45,90,.10);
+    --shadow-2:0 16px 42px rgba(30,45,90,.18)}}
+:root[data-theme="contrast"]{--faint:#e8e8e8;--shadow-1:none;--shadow-2:none}
+
+html{-webkit-tap-highlight-color:transparent}
+body{text-rendering:optimizeLegibility}
+::selection{background:var(--accent);color:#fff}
+button{transition:background .16s var(--ease),border-color .16s var(--ease),
+  color .16s var(--ease),transform .12s var(--ease),opacity .16s var(--ease)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.55}
+.btn{min-height:44px;border-radius:var(--r-m)}
+.btn.small{min-height:44px}
+.btn.primary{box-shadow:0 6px 18px rgba(124,108,255,.32)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.07)}
+.icon-btn{width:44px;height:44px;min-height:44px;border-radius:12px}
+.act-btn{min-height:44px;padding:7px 11px;border-radius:10px;font-size:12.5px}
+.text-in{min-height:48px;border-radius:var(--r-m);transition:border-color .16s,box-shadow .16s}
+.text-in:focus{box-shadow:0 0 0 3px var(--accent-soft)}
+select.text-in{min-height:48px}
+input[type=range]{min-height:44px;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+@media(hover:hover){
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{border:2px solid transparent;background-clip:padding-box;border-radius:10px}
+}
+
+/* ---------- sidebar ---------- */
+#sidebar{box-shadow:var(--shadow-1)}
+.brand{padding-top:max(16px,env(safe-area-inset-top,0px))}
+.orb{box-shadow:0 6px 18px rgba(124,108,255,.4)}
+.new-btn{min-height:50px;border-radius:var(--r-m);font-size:15px}
+.games-btn,.tool-btn{min-height:48px;border-radius:var(--r-m);position:relative}
+.games-btn:hover,.tool-btn:hover{transform:translateY(-1px)}
+.games-btn.nav-active,.tool-btn.nav-active{border-color:var(--accent2);
+  background:var(--accent-soft);color:var(--text)}
+.side-badge{margin-left:auto;background:var(--accent-soft);border:1px solid var(--accent);
+  color:var(--text);font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;line-height:1.7}
+.chat-item{min-height:58px;border-radius:var(--r-m);transition:background .15s}
+.chat-item.active{box-shadow:inset 3px 0 0 var(--accent)}
+.chat-item .meta{position:relative}
+.chat-item .t{padding-right:54px}
+.chat-time{position:absolute;right:0;top:2px;font-size:11px;color:var(--faint);
+  font-weight:600;white-space:nowrap}
+.chat-item:hover .chat-time,.chat-item.active .chat-time{opacity:0}
+.item-actions{max-width:142px}
+.item-actions .icon-btn{width:44px;height:44px;min-height:44px;font-size:15px}
+#chatList{overscroll-behavior:contain;scrollbar-gutter:stable}
+.side-search input{min-height:44px;border-radius:12px}
+.side-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.key-status{width:100%;text-align:left;padding:8px 10px;border-radius:12px;min-height:44px;
+  margin-bottom:6px}
+.key-status:hover{background:var(--panel)}
+.key-status-chev{margin-left:auto;font-size:18px;color:var(--faint)}
+.settings-btn{min-height:48px;border-radius:var(--r-m)}
+.settings-btn.nav-active{border-color:var(--accent);background:var(--accent-soft)}
+.dot{box-shadow:0 0 0 3px var(--accent-soft)}
+.dot.ok{box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+
+/* ---------- topbar ---------- */
+#main{position:relative}
+#topbar{padding-top:max(10px,env(safe-area-inset-top,0px));box-shadow:var(--shadow-1);
+  position:relative;z-index:5}
+#topAvatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:var(--shadow-1)}
+#chatTitle .t{font-size:16.5px}
+.model-chip{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;
+  transition:border-color .15s,background .15s}
+.model-chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+
+/* ---------- messages ---------- */
+#messages{overscroll-behavior:contain;scrollbar-gutter:stable}
+.msg{content-visibility:auto;contain-intrinsic-size:auto 140px;border-radius:var(--r-l)}
+.msg.msg-in{animation:uxMsgIn .32s var(--ease)}
+@keyframes uxMsgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg .avatar{box-shadow:var(--shadow-1)}
+.msg.is-streaming .avatar{animation:uxPulse 1.6s ease-in-out infinite}
+@keyframes uxPulse{0%,100%{box-shadow:0 0 0 0 var(--accent-soft)}
+  50%{box-shadow:0 0 0 7px var(--accent-soft)}}
+.msg.user .bubble{box-shadow:var(--shadow-1);line-height:1.75}
+.msg.show-actions{background:var(--panel);outline:1px solid var(--line)}
+.msg.show-actions .actions{opacity:1}
+.stream-caret{display:inline-block;width:9px;height:1.05em;margin-left:3px;vertical-align:-.16em;
+  border-radius:2px;background:var(--accent);animation:uxCaret .85s steps(1) infinite}
+@keyframes uxCaret{0%,55%{opacity:1}56%,100%{opacity:0}}
+.typing-label{color:var(--muted);font-size:13px;margin-left:10px}
+.typing-label .elapsed{color:var(--faint);font-family:"JetBrains Mono",monospace;font-size:12px}
+.date-sep{display:flex;align-items:center;gap:12px;margin:6px 0 20px;color:var(--faint);
+  font-size:12px;font-weight:700}
+.date-sep::before,.date-sep::after{content:"";flex:1;border-top:1px solid var(--line)}
+.date-sep span{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:2px 14px;line-height:1.8}
+.err-box{box-shadow:var(--shadow-1)}
+.md pre{box-shadow:inset 0 0 0 1px var(--line)}
+.md table{border-radius:var(--r-s)}
+.sources a{padding:6px 2px;min-height:44px}
+
+/* scroll-to-bottom FAB */
+#scrollFab{position:absolute;right:16px;bottom:calc(118px + var(--bottom-pad));z-index:20;
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  box-shadow:var(--shadow-2);animation:uxFabIn .22s var(--ease)}
+#scrollFab svg{width:21px;height:21px}
+#scrollFab:hover{border-color:var(--accent)}
+@keyframes uxFabIn{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+#scrollFabBadge{position:absolute;top:-3px;right:-3px;width:15px;height:15px;border-radius:50%;
+  background:var(--danger);border:2.5px solid var(--bg)}
+
+/* ---------- welcome / onboarding ---------- */
+.welcome .orb{box-shadow:0 14px 36px rgba(124,108,255,.45),0 0 0 10px var(--accent-soft)}
+.welcome h2{font-size:24px;letter-spacing:.1px}
+.setup-card{box-shadow:var(--shadow-1);border-radius:var(--r-l)}
+.setup-card ol{counter-reset:uxstep;list-style:none;padding-left:0}
+.setup-card ol li{counter-increment:uxstep;position:relative;padding-left:40px;margin:11px 0;
+  line-height:1.7}
+.setup-card ol li::before{content:counter(uxstep);position:absolute;left:0;top:1px;
+  width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-weight:700;
+  font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),#5b8cff)}
+.setup-progress{display:inline-block;background:var(--accent-soft);border:1px solid var(--accent);
+  border-radius:999px;padding:2px 13px;font-size:12px;font-weight:700;margin-bottom:10px;line-height:1.8}
+.ux-setup-extra{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ux-setup-extra span{flex:1;min-width:180px;color:var(--muted);font-size:13px;line-height:1.65}
+.starter{min-height:46px;box-shadow:var(--shadow-1);transition:transform .15s var(--ease),
+  border-color .15s,background .15s}
+@media(hover:hover){.starter:hover,.preset:hover{transform:translateY(-2px)}}
+.preset{border-radius:var(--r-l);box-shadow:var(--shadow-1);
+  transition:transform .15s var(--ease),border-color .15s}
+.preset .avatar{box-shadow:var(--shadow-1)}
+.welcome .starter,.welcome .preset{animation:uxMsgIn .4s var(--ease) backwards}
+.welcome .starters .starter:nth-child(2){animation-delay:.05s}
+.welcome .starters .starter:nth-child(3){animation-delay:.1s}
+.welcome .starters .starter:nth-child(4){animation-delay:.15s}
+.welcome .presets .preset:nth-child(2){animation-delay:.06s}
+.welcome .presets .preset:nth-child(3){animation-delay:.12s}
+.welcome .presets .preset:nth-child(4){animation-delay:.18s}
+.welcome .presets .preset:nth-child(5){animation-delay:.24s}
+.welcome .presets .preset:nth-child(6){animation-delay:.3s}
+
+/* ---------- composer ---------- */
+#composer{padding-top:8px}
+.composer-in{border-radius:var(--r-xl);box-shadow:var(--shadow-2);
+  transition:border-color .16s,box-shadow .16s}
+.composer-in:focus-within{box-shadow:0 0 0 3px var(--accent-soft),var(--shadow-2)}
+#input{font-size:16px}              /* stops iOS focus zoom; easier Burmese typing */
+#sendBtn{width:48px;height:48px;flex-basis:48px;border-radius:16px;
+  box-shadow:0 6px 18px rgba(124,108,255,.35);transition:transform .12s var(--ease),
+  opacity .16s,filter .16s,background .16s}
+#sendBtn.is-empty{opacity:.38;box-shadow:none;filter:saturate(.4)}
+#sendBtn.stop{box-shadow:0 6px 18px rgba(251,113,133,.4);animation:uxPulse 1.6s ease-in-out infinite}
+#micBtn{width:48px;height:48px;flex-basis:48px;border-radius:16px}
+#micBtn.listening{animation:uxPulse 1.2s ease-in-out infinite}
+#charCount{color:var(--faint)}
+.banner,#noKeyBanner{border-radius:var(--r-m);box-shadow:var(--shadow-1)}
+.quote-bar{border-radius:var(--r-m);box-shadow:var(--shadow-1)}
+
+/* ---------- sheets / settings ---------- */
+.overlay.open .sheet{animation:uxSheetIn .3s var(--ease)}
+@keyframes uxSheetIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.sheet{box-shadow:var(--shadow-2);overscroll-behavior:contain}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:99px;
+  background:var(--line);margin:-6px auto 14px}
+@media(min-width:700px){.sheet::before{display:none}}
+.group-title{font-size:16px;margin-top:4px}
+.ux-group{margin:22px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ux-group:first-of-type{margin-top:6px}
+.settings-search{margin:0 0 16px}
+#settingsSearch{width:100%;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r-m);padding:11px 14px;outline:none;min-height:48px}
+#settingsSearch:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.settings-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.settings-chips button{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;font-size:13px;font-weight:600;min-height:44px}
+.settings-chips button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.settings-noresult{color:var(--muted);background:var(--panel);border:1px dashed var(--line);
+  border-radius:var(--r-m);padding:13px 16px;line-height:1.75}
+.set-hidden{display:none!important}
+.key-pulse{animation:uxKeyPulse 1.4s ease-in-out 3;border-color:var(--warn)!important}
+@keyframes uxKeyPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}
+  50%{box-shadow:0 0 0 5px rgba(251,191,36,.28)}}
+.toggle-row{min-height:60px;border-radius:var(--r-m)}
+.member-check{min-height:58px;border-radius:var(--r-m);transition:border-color .15s,background .15s}
+.member-check:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.status-line.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;
+  vertical-align:-2px;border-radius:50%;border:2.5px solid var(--accent-soft);
+  border-top-color:var(--accent);animation:uxSpin .8s linear infinite}
+@keyframes uxSpin{to{transform:rotate(360deg)}}
+#toast{border-radius:var(--r-m);box-shadow:var(--shadow-2);line-height:1.65;
+  transform:translate(-50%,16px) scale(.96)}
+#toast.show{transform:translate(-50%,0) scale(1)}
+
+/* ---------- empty states ---------- */
+.empty-note{border:1.5px dashed var(--line);border-radius:var(--r-l);background:var(--panel);
+  padding:26px 16px;margin:8px 2px}
+.empty-note .empty-action{margin-top:12px}
+
+/* ---------- games / tools ---------- */
+.view-in{animation:uxViewIn .3s var(--ease)}
+@keyframes uxViewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.games-head h2,.tools-head h2{font-size:24px}
+.game-tab{min-height:48px;transition:transform .12s var(--ease),background .16s,border-color .16s}
+.game-tab[aria-selected="true"]{box-shadow:0 6px 18px rgba(124,108,255,.32)}
+.game-panel,.tool-panel{border-radius:var(--r-l);box-shadow:var(--shadow-1)}
+.game-panel.panel-in,.tool-panel.panel-in{animation:uxViewIn .28s var(--ease)}
+.games-progress{border-radius:var(--r-l);box-shadow:var(--shadow-1);display:flex;gap:16px;align-items:center}
+.games-progress .gp-main{flex:1;min-width:0}
+.progress-ring{flex:0 0 auto;position:relative;width:62px;height:62px}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring .ring-bg{stroke:var(--panel2)}
+.progress-ring .ring-fg{stroke:url(#uxRingGrad);stroke-linecap:round;
+  transition:stroke-dashoffset .6s var(--ease)}
+.progress-ring .ring-label{position:absolute;inset:0;display:grid;place-items:center;
+  font-weight:800;font-size:14px}
+.progress-fill{position:relative;overflow:hidden}
+.progress-fill::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  animation:uxShimmer 2.4s ease-in-out infinite}
+@keyframes uxShimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.level-btn{min-height:52px;border-radius:var(--r-m);position:relative;
+  transition:transform .12s var(--ease),border-color .15s,background .15s}
+.level-btn.completed{background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(45,212,191,.12))}
+.level-btn.current{box-shadow:0 0 0 3px var(--accent-soft),0 6px 16px rgba(124,108,255,.35)}
+.level-btn.just-done{animation:uxLevelPop .55s var(--ease)}
+@keyframes uxLevelPop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.level-goal{border-radius:var(--r-m)}
+.game-stats span{line-height:1.8}
+.game-status{border-radius:var(--r-m);padding:0 4px;line-height:1.75}
+.game-status.win{background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.5);
+  color:var(--text);padding:11px 15px;animation:uxMsgIn .35s var(--ease)}
+.game-status.lose{background:var(--err-bg);border:1px solid rgba(251,113,133,.45);
+  color:var(--err-text);padding:11px 15px;animation:uxShake .4s var(--ease)}
+@keyframes uxShake{0%,100%{transform:none}25%{transform:translateX(-5px)}
+  55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+.mem-card{transition:transform .18s var(--ease),background .18s,border-color .18s;
+  box-shadow:var(--shadow-1)}
+.mem-card:active:not(:disabled){transform:scale(.94)}
+.mem-card.matched{animation:uxLevelPop .45s var(--ease)}
+.memory-grid.dense .mem-card{min-height:46px}
+.dpad button{height:60px;border-radius:var(--r-m);box-shadow:var(--shadow-1)}
+.dpad button:active{background:var(--accent-soft);border-color:var(--accent)}
+.quiz-opt{min-height:56px;border-radius:var(--r-m);
+  transition:transform .12s var(--ease),border-color .15s,background .15s}
+.quiz-opt.correct{animation:uxLevelPop .4s var(--ease)}
+.quiz-opt.wrong{animation:uxShake .4s var(--ease)}
+.choice-btn{min-height:54px;border-radius:var(--r-m);box-shadow:var(--shadow-1)}
+.list-card{border-radius:var(--r-m);box-shadow:var(--shadow-1)}
+.gallery-item{border-radius:var(--r-m);box-shadow:var(--shadow-1)}
+.ux-skeleton .sk-img{aspect-ratio:1;border-radius:0;
+  background:linear-gradient(100deg,var(--panel2) 40%,var(--accent-soft) 50%,var(--panel2) 60%);
+  background-size:220% 100%;animation:uxSkeleton 1.3s ease-in-out infinite}
+@keyframes uxSkeleton{from{background-position:130% 0}to{background-position:-90% 0}}
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:95}
+
+/* ---------- message action sheet ---------- */
+#msgSheetScrim{position:fixed;inset:0;background:rgba(4,6,10,.55);z-index:54;
+  animation:uxFadeIn .2s var(--ease)}
+@keyframes uxFadeIn{from{opacity:0}to{opacity:1}}
+#msgSheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:55;width:100%;
+  max-width:520px;background:var(--bg2);border:1px solid var(--line);border-bottom:0;
+  border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--shadow-2);
+  padding:10px 18px calc(16px + var(--bottom-pad));animation:uxSheetIn .28s var(--ease)}
+.msg-sheet-handle{width:44px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 12px}
+.msg-sheet-title{font-weight:700;font-size:14px;color:var(--muted);margin-bottom:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-sheet-actions{display:grid;gap:9px;margin-bottom:10px}
+.msg-sheet-actions button{display:flex;align-items:center;gap:10px;text-align:left;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);
+  padding:13px 16px;font-weight:600;min-height:54px;font-size:15px}
+.msg-sheet-actions button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.msg-sheet-actions button svg{width:17px;height:17px}
+.msg-sheet-cancel{width:100%}
+
+/* ---------- bottom navigation (mobile) ---------- */
+#bottomNav{display:none}
+@media(max-width:820px){
+  #bottomNav{display:flex;position:relative;z-index:30;background:var(--topbar-bg);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + var(--bottom-pad));gap:2px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+  #bottomNav button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;min-height:54px;border-radius:14px;color:var(--muted);
+    padding:5px 2px}
+  #bottomNav .nav-ic{font-size:20px;line-height:1.25;transition:transform .16s var(--ease)}
+  #bottomNav .nav-lb{font-size:11px;font-weight:700;line-height:1.5}
+  #bottomNav button.active{color:var(--text);background:var(--accent-soft)}
+  #bottomNav button.active .nav-ic{transform:translateY(-1px) scale(1.12)}
+  #bottomNav button.active::after{content:"";position:absolute;bottom:3px;width:18px;height:3px;
+    border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .nav-badge{position:absolute;top:3px;right:calc(50% - 26px);background:var(--accent);
+    color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:0 6px;line-height:1.7;
+    min-width:20px;text-align:center}
+  .nav-dot{position:absolute;top:6px;right:calc(50% - 20px);width:10px;height:10px;
+    border-radius:50%;background:var(--warn);border:2px solid var(--bg2)}
+  body.kb-open #bottomNav{display:none}
+  #composer{padding:8px 12px 10px}
+  body.kb-open #composer{padding-bottom:calc(10px + var(--bottom-pad))}
+  #scrollFab{bottom:calc(150px + var(--bottom-pad))}
+  body.kb-open #scrollFab{bottom:calc(96px + var(--bottom-pad))}
+  #gamesView,#toolsView{padding-bottom:22px}
+  .games-progress{flex-wrap:wrap}
+  #topAvatar{width:36px;height:36px;flex-basis:36px}
+  .msg .actions{opacity:.8}
+  .welcome h2{font-size:22px}
+}
+@media(min-width:821px){
+  #scrollFab{right:26px;bottom:132px}
+}
+
+/* reduced motion: keep state changes instant and readable */
+
+
+/* ---------- endless levels: picker, milestones ---------- */
+.level-select{max-width:560px}
+.level-pager{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:2px}
+.level-range{font-weight:800;font-size:14px;min-width:104px;text-align:center}
+.level-pager .btn{min-width:44px}
+.level-jump{display:flex;gap:6px;margin-left:auto}
+.level-jump input{width:92px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:11px;padding:8px 11px;min-height:44px;outline:none;color:var(--text)}
+.level-jump input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.level-btn.milestone{border-color:rgba(251,191,36,.65)}
+.level-btn .level-medal{display:block;font-size:13px;line-height:1.25}
+@media(max-width:820px){
+  .level-jump{margin-left:0}
+  .level-range{min-width:92px}
+}
+
+/* ---------- audit fixes: overflow, sidebar scroll, 44px targets ---------- */
+.btn.small{min-height:44px}
+.act-btn{min-height:44px}
+.settings-chips button{min-height:44px}
+.model-chip{min-height:44px}
+.sources a{min-height:44px;display:flex;align-items:center}
+.archive-toggle{min-height:44px}
+#sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+#chatList{flex:none;overflow:visible}
+.side-foot{position:sticky;bottom:0;background:var(--bg2);z-index:3}
+#uxHintBanner{background:var(--accent-soft);border:1px solid var(--accent);color:var(--text)}
+#uxHintBanner button{flex:0 0 auto}
+@media(max-width:820px){
+  .model-chip{display:none}
+  #topbar{gap:6px;padding-left:10px;padding-right:10px}
+  #bottomNav button{min-width:0}
+  #bottomNav .nav-lb{font-size:10.5px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;max-width:100%}
+  .nav-badge{right:calc(50% - 25px)}
+  .nav-dot{right:calc(50% - 19px)}
+  #toast{bottom:calc(158px + var(--bottom-pad) + var(--vv-offset))}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .stream-caret{animation:none;opacity:1}
+  .msg.is-streaming .avatar,#sendBtn.stop,#micBtn.listening{animation:none}
+  .progress-fill::after,.ux-skeleton .sk-img{animation:none}
+  button:active:not(:disabled){transform:none}
+}
+
+
+/* ---------- profile & level badges ---------- */
+#profileView{flex:1;overflow-y:auto;padding:22px 18px calc(26px + var(--bottom-pad))}
+.profile-wrap{max-width:800px;margin:0 auto}
+.profile-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);
+  box-shadow:var(--shadow-1);padding:20px 18px;margin-bottom:16px}
+.profile-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profile-avatar-wrap{position:relative;flex:0 0 auto}
+.profile-avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+  font-size:42px;color:#fff;border:3px solid var(--line);box-shadow:var(--shadow-1)}
+.profile-lvl-chip{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff;font-weight:800;
+  font-size:12.5px;border-radius:999px;padding:2px 12px;line-height:1.7;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(124,108,255,.45)}
+.profile-id{flex:1;min-width:190px;text-align:left}
+.profile-name{font-size:22px;font-weight:800;line-height:1.55;word-break:break-word}
+.profile-title{color:var(--accent2);font-weight:700;font-size:13.5px;line-height:1.7}
+.profile-xp{margin-top:10px}
+.profile-xp .xp-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:13px;font-weight:700;color:var(--muted)}
+.profile-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.profile-stats span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+  padding:5px 14px;font-size:13px;font-weight:700;line-height:1.8}
+.profile-edit{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.profile-edit .field{margin-bottom:12px}
+.avatar-pick{display:flex;flex-wrap:wrap;gap:8px}
+.avatar-pick button{width:48px;height:48px;min-height:48px;border-radius:50%;font-size:23px;
+  background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center}
+.avatar-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.color-pick{display:flex;flex-wrap:wrap;gap:8px}
+.color-pick button{width:44px;height:44px;min-height:44px;border-radius:50%;
+  border:3px solid var(--line)}
+.color-pick button[aria-pressed="true"]{border-color:var(--text)}
+.account-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);
+  box-shadow:var(--shadow-1);padding:20px 18px;margin-bottom:16px}
+.account-card h3{margin:0 0 6px;font-size:17px}
+.account-card .how{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.75}
+.account-card .field{margin-bottom:12px}
+.account-email{font-weight:800;word-break:break-all}
+.account-card .btn.danger{color:var(--danger)}
+.profile-sec-title{font-size:18px;margin:22px 0 4px}
+.profile-sec-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.75}
+.game-prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.game-prog{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);
+  box-shadow:var(--shadow-1);padding:15px 16px}
+.game-prog .gp-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-prog .gp-name{font-weight:800;font-size:15.5px}
+.game-prog .gp-lvl{background:var(--accent-soft);border:1px solid var(--accent);
+  border-radius:999px;padding:1px 11px;font-size:12.5px;font-weight:800;line-height:1.8;
+  white-space:nowrap}
+.game-prog .gp-next{color:var(--muted);font-size:13px;line-height:1.75;margin:2px 0 0}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.badge-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);
+  box-shadow:var(--shadow-1);padding:16px 12px 13px;text-align:center}
+.badge-medal{width:66px;height:66px;margin:0 auto 9px;border-radius:50%;display:grid;
+  place-items:center;font-size:31px;color:#fff;position:relative;
+  box-shadow:inset 0 -6px 14px rgba(0,0,0,.28),inset 0 5px 10px rgba(255,255,255,.35),var(--shadow-1)}
+.badge-medal .badge-lv{position:absolute;right:-2px;bottom:-4px;background:var(--panel2);
+  border:1.5px solid var(--line);color:var(--text);font-size:11px;font-weight:800;
+  border-radius:999px;padding:0 8px;line-height:1.8}
+.badge-card.locked{opacity:.72}
+.badge-card.locked .badge-medal{filter:grayscale(1);opacity:.55}
+.badge-name{font-weight:800;font-size:14px;line-height:1.65}
+.badge-tier{font-size:12px;font-weight:700;line-height:1.7}
+.badge-req{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:2px}
+.badge-date{color:var(--ok);font-size:12px;font-weight:700;line-height:1.75;margin-top:3px}
+.badge-card.locked .badge-date{color:var(--faint)}
+.profile-btn{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:9px 12px;font-weight:700;display:flex;align-items:center;gap:10px;text-align:left;
+  margin-bottom:8px;min-height:52px}
+.profile-btn:hover{background:var(--panel2)}
+.profile-btn.nav-active{border-color:var(--accent);background:var(--accent-soft)}
+.profile-btn .pb-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;
+  place-items:center;font-size:19px;color:#fff}
+.profile-btn .pb-meta{flex:1;min-width:0;line-height:1.55}
+.profile-btn .pb-name{display:block;font-size:14px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.profile-btn .pb-sub{display:block;font-size:11.5px;color:var(--faint);font-weight:600}
+.profile-btn .pb-lvl{background:linear-gradient(135deg,var(--accent),#5b8cff);color:#fff;
+  font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 10px;line-height:1.7;
+  white-space:nowrap}
+@media(max-width:820px){
+  #profileView{padding:16px 13px calc(22px + var(--bottom-pad))}
+  .badge-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+  .profile-avatar{width:74px;height:74px;font-size:37px}
+  #bottomNav .nav-lb{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-lvl-chip{box-shadow:none}
+}
+
 </style>
 </head>
 <body>
@@ -512,7 +979,12 @@ button:disabled{cursor:not-allowed}
     <button class="archive-toggle" id="archiveToggle" type="button" hidden></button>
     <nav id="chatList" aria-label="သိမ်းထားသော chat များ"></nav>
     <div class="side-foot">
-      <div class="key-status"><span class="dot" id="keyDot"></span><span id="keyStatusText">API key မထည့်ရသေးပါ</span></div>
+      <button class="profile-btn" id="openProfileBtn" type="button" aria-label="Profile နှင့် level badge များ ဖွင့်ရန်">
+        <span class="pb-avatar" id="pbAvatar" aria-hidden="true">🦁</span>
+        <span class="pb-meta"><span class="pb-name" id="pbName">ကစားသမား</span><span class="pb-sub" id="pbSub">Profile နှင့် badge များ</span></span>
+        <span class="pb-lvl" id="pbLvl">Lv 1</span>
+      </button>
+      <button class="key-status" id="keyStatusBtn" type="button" aria-label="API key ဆက်တင် ဖွင့်ရန်"><span class="dot" id="keyDot"></span><span id="keyStatusText">API key မထည့်ရသေးပါ</span><span class="key-status-chev" aria-hidden="true">›</span></button>
       <button class="settings-btn" id="openSettingsBtn" type="button">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
         ဆက်တင်များ
@@ -525,6 +997,7 @@ button:disabled{cursor:not-allowed}
       <button class="icon-btn" id="menuBtn" type="button" aria-label="Chat စာရင်း ဖွင့်ရန်" aria-expanded="false" aria-controls="sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
+      <span id="topAvatar" aria-hidden="true">✦</span>
       <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
       <span class="model-chip" id="modelChip"></span>
       <button class="icon-btn" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)">🌐</button>
@@ -541,21 +1014,23 @@ button:disabled{cursor:not-allowed}
       <div class="games-wrap">
         <div class="games-head">
           <h2>🎮 ဂိမ်းများ</h2>
-          <p>API key မလိုဘဲ ဆော့လို့ရတဲ့ mini game ၄ ခုပါ။ ဂိမ်းတစ်ခုစီမှာ <b>Level ၁၀ ဆင့်</b> ရှိပြီး
-          တစ်ဆင့်ပြီးမှ နောက်တစ်ဆင့် ပွင့်ပါတယ်။ ရောက်တဲ့ level နဲ့ အကောင်းဆုံးရမှတ်တွေကို ဒီ browser ထဲမှာ
+          <p>API key မလိုဘဲ ဆော့လို့ရတဲ့ mini game ၄ ခုပါ။ ဂိမ်းတစ်ခုစီမှာ <b>အဆုံးမရှိ Level (∞)</b> ရှိပြီး
+          တစ်ဆင့်ပြီးမှ နောက်တစ်ဆင့် ပွင့်ပါတယ် — Level တက်လေ ခက်လေ ဖြစ်ပြီး Level ၁၀ ခုတိုင်းမှာ 🏅 milestone ရပါမယ်။
+          ရောက်တဲ့ level နဲ့ အကောင်းဆုံးရမှတ်တွေကို ဒီ browser ထဲမှာ
           သိမ်းထားလို့ ပြန်ဝင်လာရင် ရောက်တဲ့နေရာက ဆက်ဆော့လို့ရပါတယ်။
           AI က ဇာတ်လမ်းပြောပေးတဲ့ စွန့်စားခန်းအတွက်တော့ ကိုယ့် Gemini key လိုပါတယ်။</p>
           <div class="btn-row">
             <button class="btn" id="backToChatBtn" type="button">💬 Chat သို့ ပြန်ရန်</button>
             <button class="btn primary" id="startAdventureBtn" type="button">⚔️ AI ဇာတ်လမ်း စွန့်စားခန်း စရန်</button>
+            <button class="btn" id="openProfileBtn2" type="button">👤 Profile &amp; Badge များ</button>
           </div>
         </div>
         <div class="games-progress" aria-label="ဂိမ်း အဆင့် တိုးတက်မှု">
           <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <b>🏆 အဆင့် တိုးတက်မှု</b><span id="gamesProgressText">0 / 40 အဆင့် ပြီးပါပြီ</span>
+            <b>🏆 အဆင့် တိုးတက်မှု</b><span id="gamesProgressText">စုစုပေါင်း အဆင့် 0 ခု ပြီးပါပြီ (အဆုံးမရှိ ∞)</span>
           </div>
           <div class="progress-track" role="progressbar" id="gamesProgressBar" aria-label="ပြီးစီးသော အဆင့်များ"
-               aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><div class="progress-fill" id="gamesProgressFill"></div></div>
+               aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress-fill" id="gamesProgressFill"></div></div>
           <div class="game-stats" style="margin:0" id="gamesProgressChips"></div>
         </div>
         <div class="game-tabs" role="tablist" aria-label="ဂိမ်း ရွေးရန်">
@@ -642,7 +1117,7 @@ button:disabled{cursor:not-allowed}
         <div class="tools-head">
           <h2>🧰 Studio ကိရိယာများ</h2>
           <p>AI Studio app ထဲက လုပ်ဆောင်ချက်တွေကို ဒီ demo ထဲမှာ ကိုယ့် Gemini key နဲ့ သုံးလို့ရအောင် ထည့်ထားပါတယ် — ပုံထုတ်ခြင်း၊ စာရွက်စာတမ်း၊ prompt library၊ မှတ်ဉာဏ်နဲ့ character စီမံခြင်းပါ။</p>
-          <div class="limit-note">ℹ️ <b>Static demo ကန့်သတ်ချက်</b> — server မရှိလို့ account sync မရပါ၊ page ပိတ်ထားချိန် အလိုအလျောက် run တဲ့ automation/schedule မရပါ။ Data အားလုံး ဒီ browser ရဲ့ localStorage ထဲမှာပဲ ရှိပြီး storage ပြည့်ရင် အဟောင်းတွေ ရှင်းရပါမယ်။ Backup ပုံမှန် ထုတ်ထားပါ။</div>
+          <div class="limit-note">ℹ️ <b>Static demo ကန့်သတ်ချက်</b> — page ပိတ်ထားချိန် အလိုအလျောက် run တဲ့ automation/schedule မရပါ။ History မပျောက်အောင် Profile မှာ account ဝင်ပြီး cloud sync ဖွင့်ထားပါ (API key နဲ့ ပုံတွေ မပါပါ) — မဝင်ထားရင် data က ဒီ browser ထဲမှာပဲ ရှိလို့ Backup ပုံမှန် ထုတ်ထားပါ။</div>
           <div class="btn-row"><button class="btn" id="toolsBackBtn" type="button">💬 Chat သို့ ပြန်ရန်</button></div>
         </div>
         <div class="tool-tabs" role="tablist" aria-label="ကိရိယာ ရွေးရန်">
@@ -709,7 +1184,7 @@ button:disabled{cursor:not-allowed}
 
         <div class="tool-panel" data-tool-panel="prompts" hidden>
           <h3>📚 Prompt library</h3>
-          <p class="how">အသုံးများတဲ့ prompt တွေကို သိမ်းထားပြီး chat ထဲ တစ်ချက်နှိပ်နဲ့ ထည့်လို့ရပါတယ်။ ဒီ browser ထဲမှာပဲ သိမ်းပြီး backup ထဲမှာလည်း ပါပါမယ်။</p>
+          <p class="how">အသုံးများတဲ့ prompt တွေကို သိမ်းထားပြီး chat ထဲ တစ်ချက်နှိပ်နဲ့ ထည့်လို့ရပါတယ်။ ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud sync နဲ့ backup ထဲမှာလည်း ပါပါမယ်။</p>
           <div class="field">
             <label for="promptTitle">ခေါင်းစဉ်</label>
             <input class="text-in" id="promptTitle" type="text" placeholder="ဥပမာ — စာကို အနှစ်ချုပ်ခိုင်းရန်">
@@ -762,6 +1237,121 @@ button:disabled{cursor:not-allowed}
         </div>
       </div>
     </section>
+    <section id="profileView" hidden aria-label="Profile နှင့် level badge များ">
+      <div class="profile-wrap">
+        <div class="games-head">
+          <h2>👤 Profile</h2>
+          <p>ဂိမ်း level တွေ ပြီးတိုင်း XP ရပြီး Player Level တက်ပါမယ်။ Level ၁၀ ခုတိုင်းမှာ
+          badge အသစ် ရပါမယ် — ကြေး၊ ငွေ၊ ရွှေ၊ စိန် အဆင့်ဆင့် အဆုံးမရှိ တက်သွားပါမယ်။</p>
+          <div class="btn-row">
+            <button class="btn" id="profileBackBtn" type="button">💬 Chat သို့ ပြန်ရန်</button>
+            <button class="btn" id="profileGamesBtn" type="button">🎮 ဂိမ်းများ ဆော့ရန်</button>
+          </div>
+        </div>
+
+        <div class="profile-card" aria-label="ကိုယ်ပိုင် profile ကတ်">
+          <div class="profile-top">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" id="profileAvatar" aria-hidden="true">🦁</div>
+              <span class="profile-lvl-chip" id="profileLvlChip">Lv 1</span>
+            </div>
+            <div class="profile-id">
+              <div class="profile-name" id="profileNameText">ကစားသမား</div>
+              <div class="profile-title" id="profileTitleText"></div>
+              <div class="profile-xp">
+                <div class="xp-row"><span id="profileXpText">XP 0</span><span id="profileXpNext"></span></div>
+                <div class="progress-track" role="progressbar" id="profileXpBar" aria-label="နောက် Player Level သို့ XP တိုးတက်မှု"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="profileXpFill"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="profile-stats" id="profileStats"></div>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="btn primary" id="profileShareBtn" type="button">📤 Profile card မျှဝေရန်</button>
+            <button class="btn" id="profileCardBtn" type="button">⬇ Card ပုံ ထုတ်ရန်</button>
+            <button class="btn" id="profileCopyBtn" type="button">📋 စာသား ကူးရန်</button>
+          </div>
+          <p class="status-line" id="profileStatus" role="status"></p>
+
+          <div class="profile-edit">
+            <div class="field">
+              <label for="profileNameInput">နာမည် (profile မှာ ပြမည့်နာမည်)</label>
+              <div class="key-row">
+                <input class="text-in" id="profileNameInput" type="text" maxlength="40"
+                       placeholder="ဥပမာ — မောင်မောင်" autocomplete="off">
+                <button class="btn primary" id="profileNameSave" type="button">သိမ်းရန်</button>
+              </div>
+              <p class="hint">နာမည်နဲ့ avatar ကို ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud ကိုလည်း sync လုပ်ပေးပါတယ်။ Backup ထုတ်ရင်လည်း profile၊ badge နဲ့ ဂိမ်း level တွေ ပါသွားပါမယ်။</p>
+            </div>
+            <div class="field">
+              <label>Avatar ရွေးရန်</label>
+              <div class="avatar-pick" id="profileAvatarPick" role="group" aria-label="Avatar ပုံ ရွေးရန်"></div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Avatar အရောင် ရွေးရန်</label>
+              <div class="color-pick" id="profileColorPick" role="group" aria-label="Avatar အရောင် ရွေးရန်"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="account-card" aria-label="Account နှင့် cloud sync">
+          <h3>☁️ Account နှင့် History Sync</h3>
+          <p class="how">Account ဝင်ထားရင် chat history၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊
+          profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေကို cloud မှာ အလိုအလျောက် သိမ်းပေးပါတယ် —
+          ဖုန်းပြောင်း/ဖျက်မိလည်း ပြန်ဝင်ရင် အကုန်ပြန်ရပါမယ်။ Gemini API key နဲ့ ပုံတွေကိုတော့
+          လုံခြုံရေးအတွက် cloud မတင်ပါ။ Account မဝင်ဘဲ ဒီ device ထဲမှာပဲ ဆက်သုံးလို့လည်း ရပါတယ်။</p>
+
+          <div id="accountLoggedOut">
+            <div class="field">
+              <label for="accountEmailInput">Email</label>
+              <input class="text-in" id="accountEmailInput" type="email" autocomplete="email"
+                     inputmode="email" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="accountPasswordInput">Password (အနည်းဆုံး စာလုံး ၆ လုံး)</label>
+              <input class="text-in" id="accountPasswordInput" type="password"
+                     autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <div class="btn-row">
+              <button class="btn primary" id="accountSignInBtn" type="button">🔑 ဝင်ရန်</button>
+              <button class="btn" id="accountSignUpBtn" type="button">✨ Account အသစ် ဖွင့်ရန်</button>
+              <button class="btn" id="accountForgotBtn" type="button">Password မေ့သွားလား</button>
+            </div>
+            <p class="hint">Account အသစ်ဖွင့်ရင် email အတည်ပြုစာ ပို့ပါမယ် — inbox ထဲက လင့်ခ်နှိပ်ပြီးမှ ဝင်လို့ရပါမယ်။</p>
+          </div>
+
+          <div id="accountLoggedIn" hidden>
+            <p style="margin:0 0 4px">✅ ဝင်ထားသူ: <span class="account-email" id="accountEmail"></span></p>
+            <p class="how" id="accountSyncInfo" style="margin-bottom:10px"></p>
+            <div class="btn-row">
+              <button class="btn primary" id="accountSyncBtn" type="button">☁️ အခု sync လုပ်ရန်</button>
+              <button class="btn" id="accountExportBtn" type="button">⬇ Data ထုတ်ရန် (JSON)</button>
+              <button class="btn danger" id="accountDeleteCloudBtn" type="button">🗑 Cloud data ဖျက်ရန်</button>
+              <button class="btn" id="accountSignOutBtn" type="button">ထွက်ရန်</button>
+            </div>
+          </div>
+
+          <div id="accountResetBox" hidden>
+            <div class="field" style="margin-top:14px">
+              <label for="accountNewPasswordInput">Password အသစ် (အနည်းဆုံး စာလုံး ၆ လုံး)</label>
+              <div class="key-row">
+                <input class="text-in" id="accountNewPasswordInput" type="password"
+                       autocomplete="new-password" placeholder="••••••••">
+                <button class="btn primary" id="accountResetBtn" type="button">သတ်မှတ်ရန်</button>
+              </div>
+            </div>
+          </div>
+          <p class="status-line" id="syncStatus" role="status"></p>
+        </div>
+
+        <h3 class="profile-sec-title">🎮 ဂိမ်းအလိုက် တိုးတက်မှု</h3>
+        <p class="profile-sec-sub">ဂိမ်းတစ်ခုချင်းစီရဲ့ နောက် badge ရဖို့ ဘယ်လောက် လိုသေးလဲ ကြည့်နိုင်ပါတယ်။</p>
+        <div class="game-prog-grid" id="profileGameProg"></div>
+
+        <div id="profileBadgeSections"></div>
+      </div>
+    </section>
+
 <div id="docPrintArea" aria-hidden="true"></div>
 
     <div id="composer">
@@ -787,21 +1377,58 @@ button:disabled{cursor:not-allowed}
           <svg id="sendIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
         </button>
       </div>
-      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · ပို့တိုင်း ဒီ chat ရဲ့ နောက်ဆုံး message ၄၀ ခု (စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini ဆီ ပို့ပါတယ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ<br><span class="ctx-info" id="ctxInfo"></span></p>
+      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · ပို့တိုင်း ဒီ chat ရဲ့ နောက်ဆုံး message ၄၀ ခု (စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini ဆီ ပို့ပါတယ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ<br><span class="ctx-info" id="ctxInfo"></span><span id="charCount" aria-hidden="true"></span></p>
     </div>
+
+    <button id="scrollFab" type="button" aria-label="အောက်ဆုံးသို့ သွားရန်" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+      <span id="scrollFabBadge" hidden></span>
+    </button>
+
+    <nav id="bottomNav" aria-label="အဓိက မီနူး">
+      <button type="button" data-nav="chat" aria-label="Chat"><span class="nav-ic" aria-hidden="true">💬</span><span class="nav-lb">Chat</span></button>
+      <button type="button" data-nav="chars" aria-label="Character များ"><span class="nav-ic" aria-hidden="true">🎭</span><span class="nav-lb">Char</span></button>
+      <button type="button" data-nav="rooms" aria-label="Room အသစ် (group chat)"><span class="nav-ic" aria-hidden="true">👥</span><span class="nav-lb">Room</span></button>
+      <button type="button" data-nav="games" aria-label="ဂိမ်းများ"><span class="nav-ic" aria-hidden="true">🎮</span><span class="nav-lb">ဂိမ်း</span><span class="nav-badge" id="navGamesBadge" hidden></span></button>
+      <button type="button" data-nav="profile" aria-label="Profile နှင့် level badge များ"><span class="nav-ic" aria-hidden="true">👤</span><span class="nav-lb">Profile</span><span class="nav-badge" id="navProfileBadge">Lv 1</span></button>
+      <button type="button" data-nav="tools" aria-label="Studio ကိရိယာများ"><span class="nav-ic" aria-hidden="true">🧰</span><span class="nav-lb">ကိရိယာ</span></button>
+      <button type="button" data-nav="settings" aria-label="ဆက်တင်များ"><span class="nav-ic" aria-hidden="true">⚙️</span><span class="nav-lb">ဆက်တင်</span><span class="nav-dot" id="navKeyDot" hidden></span></button>
+    </nav>
   </main>
+</div>
+
+<!-- Message action sheet (long-press / tap) -->
+<div id="msgSheetScrim" hidden></div>
+<div id="msgSheet" role="dialog" aria-modal="true" aria-labelledby="msgSheetTitle" hidden>
+  <div class="msg-sheet-handle" aria-hidden="true"></div>
+  <div class="msg-sheet-title" id="msgSheetTitle"></div>
+  <div class="msg-sheet-actions" id="msgSheetActions"></div>
+  <button class="btn msg-sheet-cancel" id="msgSheetCancel" type="button">မလုပ်တော့ဘူး</button>
 </div>
 
 <!-- Settings -->
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
   <div class="sheet">
     <h2 id="settingsTitle">ဆက်တင်များ</h2>
-    <p class="sub">Key နဲ့ chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။</p>
+    <p class="sub">Key က ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ Chat တွေကလည်း ဒီ browser ထဲမှာ သိမ်းပြီး Profile မှာ account ဝင်ထားရင် cloud ကိုပါ sync လုပ်ပါတယ်။</p>
+    <div class="settings-search" data-ux-keep="1">
+      <input id="settingsSearch" type="search" placeholder="🔎 ဆက်တင် ရှာရန် (ဥပမာ — temperature, safety, theme)" aria-label="ဆက်တင် ရှာရန်">
+      <div class="settings-chips" role="group" aria-label="ဆက်တင် အမျိုးအစားသို့ သွားရန်">
+        <button type="button" data-set-jump="key">🔑 Key</button>
+        <button type="button" data-set-jump="model">🤖 Model</button>
+        <button type="button" data-set-jump="generation">🎚 Generation</button>
+        <button type="button" data-set-jump="safety">🛡 Safety</button>
+        <button type="button" data-set-jump="theme">🎨 Theme</button>
+        <button type="button" data-set-jump="backup">💾 Backup</button>
+        <button type="button" data-set-jump="profile">👤 Profile</button>
+      </div>
+      <p class="settings-noresult" id="settingsNoResult" hidden>ရှာတွေ့တဲ့ ဆက်တင် မရှိပါ — စာလုံးပေါင်း စစ်ပြီး ထပ်ရှာပါ၊ ဒါမှမဟုတ် အပေါ်က အမျိုးအစားခလုတ်တွေကို သုံးပါ။</p>
+    </div>
 
     <div class="privacy">
       🔒 <b>Privacy နဲ့ key လုံခြုံရေး</b>
       <ul>
-        <li>API key နဲ့ chat တွေကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာပဲ သိမ်းပါတယ်။ တခြား server ဆီ မပို့ပါဘူး၊ ဒီ demo ဆောက်သူကလည်း မမြင်ရပါဘူး။</li>
+        <li>API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာပဲ သိမ်းပါတယ် — cloud ကို လုံးဝ မတင်ပါဘူး။ Chat/history ကိုလည်း ပုံမှန်အားဖြင့် ဒီ device ထဲမှာပဲ သိမ်းပြီး Profile မှာ ကိုယ်တိုင် account ဝင်ထားမှသာ ကိုယ့် account ရဲ့ cloud (Supabase) ဆီ sync လုပ်ပါတယ်။</li>
         <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
         <li><b>Shared / public computer မှာ key မထည့်ပါနဲ့။</b> ထည့်မိရင် သုံးပြီးတာနဲ့ အောက်က “Key ဖျက်ရန်” နဲ့ ဖျက်သွားပါ။</li>
         <li>ပိုစိတ်ချရအောင် Google Cloud Console → APIs &amp; Services → Credentials မှာ key ကို ကန့်သတ်ထားပါ — Application restriction: <b>HTTP referrers</b> မှာ <code>https://hanhtun34.github.io/*</code> ၊ API restriction: <b>Gemini API (Generative Language API) တစ်ခုတည်း</b>။ တခြား domain ကနေ ဖွင့်သုံးရင် အဲဒီ domain ကိုပါ referrer ထဲ ထည့်ရပါမယ်။</li>
@@ -1008,7 +1635,7 @@ button:disabled{cursor:not-allowed}
 <div class="overlay" id="charOverlay" role="dialog" aria-modal="true" aria-labelledby="charTitle" aria-hidden="true">
   <div class="sheet">
     <h2 id="charTitle">Character အသစ်</h2>
-    <p class="sub">နာမည်၊ emoji၊ အရောင်၊ system prompt နဲ့ နှုတ်ဆက်စကား သတ်မှတ်ပါ။ ဒီ browser ထဲမှာပဲ သိမ်းပါတယ်။</p>
+    <p class="sub">နာမည်၊ emoji၊ အရောင်၊ system prompt နဲ့ နှုတ်ဆက်စကား သတ်မှတ်ပါ။ ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud sync ပါပါမယ်။</p>
     <div class="field">
       <label for="charName">နာမည်</label>
       <input class="text-in" id="charName" type="text" maxlength="60" placeholder="ဥပမာ — သမိုင်းဆရာ">
@@ -1649,7 +2276,7 @@ function welcomeHtml(chat){
   var html = '<div class="welcome"><div class="orb" aria-hidden="true">✦</div>' +
     '<h2>' + (chat.id==="nova" ? "မင်္ဂလာပါ၊ Nova ပါ" : esc(chat.title) + " နဲ့ စကားပြောမယ်") + '</h2>' +
     '<p>ဒါက AI Studio ရဲ့ public demo ပါ။ ကိုယ့်ရဲ့ Gemini API key ကိုယ်ထည့်သုံးရပြီး ' +
-    'chat တွေက ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ မေးတိုင်း chat သမိုင်းကို Gemini ဆီ ပို့ပါတယ်။</p>';
+    'chat တွေက ဒီ browser ထဲမှာ သိမ်းထားပြီး Profile မှာ account ဝင်ထားရင် cloud ကိုပါ sync လုပ်လို့ history မပျောက်ပါဘူး။ မေးတိုင်း chat သမိုင်းကို Gemini ဆီ ပို့ပါတယ်။</p>';
   if(!hasKey){
     html += '<div class="setup-card"><h3>စသုံးဖို့ အဆင့် ၃ ဆင့်</h3><ol>' +
       '<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> မှာ Google account နဲ့ key အလကား ယူပါ</li>' +
@@ -1784,6 +2411,9 @@ function renderHeader(){
   if(typeof currentView !== "undefined" && currentView === "games"){
     $("chatTitleText").textContent = "🎮 ဂိမ်းများ";
     $("chatTitleSub").textContent = "key မလိုတဲ့ mini game များ + AI ဇာတ်လမ်း";
+  } else if(typeof currentView !== "undefined" && currentView === "profile"){
+    $("chatTitleText").textContent = "👤 Profile";
+    $("chatTitleSub").textContent = "Player Level · XP · badge များ";
   } else if(typeof currentView !== "undefined" && currentView === "tools"){
     $("chatTitleText").textContent = "🧰 Studio ကိရိယာများ";
     $("chatTitleSub").textContent = "ပုံ · စာရွက် · prompt · မှတ်ဉာဏ် · character";
@@ -2299,7 +2929,9 @@ var activeGame = "memory";
 
 var GAME_IDS = ["memory","snake","typing","quiz"];
 var GAME_NAMES = { memory:"🃏 မှတ်ဉာဏ်", snake:"🐍 မြွေ", typing:"⌨️ စာရိုက်", quiz:"🧠 ဉာဏ်စမ်း" };
-var MAX_LEVEL = 10;
+/* Endless levels: no cap. Difficulty scales by formula (with sane caps on
+   impossible parameters); the level number itself never ends. */
+var LEVEL_SANITY_CAP = 1000000;
 function defaultLevels(){
   var out = {};
   GAME_IDS.forEach(function(g){ out[g] = { unlocked:1, completed:0, current:1 }; });
@@ -2307,18 +2939,22 @@ function defaultLevels(){
 }
 function defaultGameScores(){
   return { memoryBestMoves:0, memoryBestTime:0, snakeBest:0, typingBest:0, quizBest:0,
-           levels:defaultLevels() };
+           quizSeen:[], levels:defaultLevels() };
 }
 function cleanLevelProgress(raw){
   var out = defaultLevels();
   if(!isObj(raw)) return out;
   GAME_IDS.forEach(function(g){
     var r = isObj(raw[g]) ? raw[g] : {};
-    var completed = Math.min(MAX_LEVEL, cleanScore(r.completed, MAX_LEVEL));
-    var unlocked = Math.min(MAX_LEVEL, Math.max(1, cleanScore(r.unlocked, MAX_LEVEL) || 1));
-    if(completed >= MAX_LEVEL) unlocked = MAX_LEVEL;
-    else unlocked = Math.max(unlocked, completed + 1);
-    var current = cleanScore(r.current, MAX_LEVEL) || unlocked;
+    var completed = cleanScore(r.completed, LEVEL_SANITY_CAP);
+    var unlocked = Math.max(1, cleanScore(r.unlocked, LEVEL_SANITY_CAP) || 1);
+    /* Lossless migration from the old 10-level cap: a player who had
+       cleared level 10 (completed 10, unlocked 10, current 10) now has
+       level 11 unlocked and resumes there. Partial progress is kept
+       exactly as it was. */
+    unlocked = Math.max(unlocked, completed + 1);
+    var current = cleanScore(r.current, LEVEL_SANITY_CAP) || unlocked;
+    if(completed >= 10 && current === 10 && unlocked > 10) current = unlocked;
     current = Math.min(unlocked, Math.max(1, current));
     out[g] = { unlocked:unlocked, completed:completed, current:current };
   });
@@ -2327,31 +2963,46 @@ function cleanLevelProgress(raw){
 /* Difficulty per level. Clearing a level = meeting its target; that unlocks
    the next one. Targets stay generous early and tighten as levels rise. */
 function levelConfig(game, level){
-  var i = Math.min(MAX_LEVEL, Math.max(1, level)) - 1;
+  level = Math.max(1, Math.floor(level) || 1);
+  var i = Math.min(10, level) - 1;   /* legacy table index for levels 1-10 */
+  var over = Math.max(0, level - 10); /* endless scaling beyond level 10 */
   if(game === "memory"){
-    var pairs = [4,5,6,8,9,10,12,14,16,18][i];
-    return { pairs:pairs, maxMoves:pairs*3 + 2, maxTime:pairs*15 + 30,
-             cols:[4,5,4,4,6,5,6,7,8,6][i] };
+    var pairs = over ? Math.min(24, 18 + Math.floor(over / 2))
+                     : [4,5,6,8,9,10,12,14,16,18][i];
+    return { pairs:pairs,
+             maxMoves:Math.max(Math.ceil(pairs * 2.2),
+               pairs * 3 + 2 - Math.min(12, Math.floor(over / 2))),
+             maxTime:Math.max(pairs * 10, pairs * 15 + 30 - Math.min(90, over * 3)),
+             cols:over ? (pairs <= 18 ? 6 : pairs <= 21 ? 7 : 8)
+                       : [4,5,4,4,6,5,6,7,8,6][i] };
   }
   if(game === "snake"){
-    return { food:[5,6,7,8,10,11,12,14,16,18][i],
-             speed:[190,182,174,166,158,150,142,134,126,118][i] };
+    return { food:over ? Math.min(40, 18 + over) : [5,6,7,8,10,11,12,14,16,18][i],
+             speed:over ? Math.max(62, 118 - over * 3)
+                        : [190,182,174,166,158,150,142,134,126,118][i],
+             walls:over ? Math.min(14, 2 + Math.floor(over * 1.2)) : 0 };
   }
   if(game === "typing"){
     return { pool:level <= 3 ? 0 : level <= 6 ? 1 : 2,
-             target:[2,2,3,3,3,4,4,4,5,5][i], acc:68 + level*2 };
+             target:over ? Math.min(9, 5 + Math.floor((over + 1) / 2))
+                         : [2,2,3,3,3,4,4,4,5,5][i],
+             acc:Math.min(96, 68 + level * 2) };
   }
-  return { questions:5, pass:40, seconds:[20,20,19,18,18,17,16,15,14,12][i] };
+  return { questions:5, pass:40,
+           seconds:over ? Math.max(7, 12 - Math.floor(over / 2))
+                        : [20,20,19,18,18,17,16,15,14,12][i] };
 }
 function levelGoalText(game, level){
   var cfg = levelConfig(game, level);
-  var next = level < MAX_LEVEL ? " ပြီးရင် Level " + (level + 1) + " ပွင့်ပါမယ်။" : " ဒါက နောက်ဆုံး level ပါ။";
+  var next = " ပြီးရင် Level " + (level + 1) + " ပွင့်ပါမယ်။" +
+    ((level + 1) % 10 === 0 ? " 🏅 နောက် level က milestone ပါ!" : "");
   if(game === "memory")
     return "🎯 Level " + level + " ပန်းတိုင်: အတွဲ " + cfg.pairs + " တွဲကို အကြိမ် " +
       cfg.maxMoves + " အတွင်း၊ စက္ကန့် " + cfg.maxTime + " အတွင်း ပြီးအောင်လုပ်ပါ။" + next;
   if(game === "snake")
     return "🎯 Level " + level + " ပန်းတိုင်: မသေခင် အစာ " + cfg.food +
-      " လုံး စားပါ (မြန်နှုန်း Level " + level + ")။" + next;
+      " လုံး စားပါ (မြန်နှုန်း Level " + level +
+      (cfg.walls ? "၊ အတားအဆီး နံရံ " + cfg.walls + " ခု ရှိပါတယ်" : "") + ")။" + next;
   if(game === "typing")
     return "🎯 Level " + level + " ပန်းတိုင်: စက္ကန့် ၆၀ အတွင်း " +
       ["လွယ်တဲ့","အလတ်စား","ရှည်ပြီး ခက်တဲ့"][cfg.pool] + " စာကြောင်း " + cfg.target +
@@ -2373,6 +3024,11 @@ function loadGameScores(){
       out.snakeBest = cleanScore(raw.snakeBest, 1000000);
       out.typingBest = cleanScore(raw.typingBest, 1000000);
       out.quizBest = cleanScore(raw.quizBest, 100000);
+      if(Array.isArray(raw.quizSeen)){
+        out.quizSeen = raw.quizSeen.filter(function(x){
+          return typeof x === "string" && x.length <= 120;
+        }).slice(-80);
+      }
       out.levels = cleanLevelProgress(raw.levels);
     }
   }catch(e){}
@@ -2402,25 +3058,54 @@ function playingLevel(game){
                               (typeof quiz !== "undefined" && quiz.level);
   return v || gameScores.levels[game].current;
 }
+var LEVEL_PAGE_SIZE = 20;
+var levelPage = { memory:null, snake:null, typing:null, quiz:null };
 function renderLevelUI(){
   if(!document.querySelector("[data-levels]")) return;
-  var totalDone = 0;
+  var totalDone = 0, highest = 0;
   GAME_IDS.forEach(function(game){
     var prog = gameScores.levels[game];
     totalDone += prog.completed;
+    highest = Math.max(highest, prog.current, prog.completed);
     var playing = playingLevel(game);
     var box = document.querySelector('[data-levels="' + game + '"]');
     if(box){
-      var html = "";
-      for(var lv = 1; lv <= MAX_LEVEL; lv++){
+      /* Paged picker: 20 levels at a time, however high the player climbs.
+         The page follows the level on screen unless the player paged away. */
+      var maxPage = Math.floor(prog.unlocked / LEVEL_PAGE_SIZE);
+      var page = levelPage[game];
+      if(page === null || page === undefined)
+        page = Math.floor((playing - 1) / LEVEL_PAGE_SIZE);
+      page = Math.min(maxPage, Math.max(0, page));
+      levelPage[game] = page;
+      var start = page * LEVEL_PAGE_SIZE + 1;
+      var end = start + LEVEL_PAGE_SIZE - 1;
+      var html = '<div class="level-pager">' +
+        '<button class="btn small" type="button" data-level-page="' + game +
+          '" data-dir="-1"' + (page <= 0 ? " disabled" : "") +
+          ' aria-label="Level အရင်စာမျက်နှာ">◀</button>' +
+        '<span class="level-range">Level ' + start + "–" + end + " ∞</span>" +
+        '<button class="btn small" type="button" data-level-page="' + game +
+          '" data-dir="1"' + (page >= maxPage ? " disabled" : "") +
+          ' aria-label="Level နောက်စာမျက်နှာ">▶</button>' +
+        '<span class="level-jump"><input type="number" min="1" max="' + prog.unlocked +
+          '" inputmode="numeric" placeholder="Level…" data-level-jump-input="' + game +
+          '" aria-label="' + GAME_NAMES[game] + ' level နံပါတ်ဖြင့် သွားရန်">' +
+        '<button class="btn small" type="button" data-level-jump="' + game + '">သွားရန်</button></span>' +
+        "</div>";
+      for(var lv = start; lv <= end; lv++){
         var locked = lv > prog.unlocked, done = lv <= prog.completed;
         html += '<button class="level-btn' + (done ? " completed" : "") +
-          (lv === playing ? " current" : "") + '" type="button" data-level-game="' + game +
+          (lv === playing ? " current" : "") + (lv % 10 === 0 ? " milestone" : "") +
+          '" type="button" data-level-game="' + game +
           '" data-level="' + lv + '"' + (locked ? " disabled" : "") +
           (lv === playing ? ' aria-current="true"' : "") +
-          ' aria-label="Level ' + lv + (locked ? " ပိတ်ထားသည် — အရင် level ပြီးမှ ပွင့်ပါမယ်" :
+          ' aria-label="Level ' + lv + (lv % 10 === 0 ? " milestone" : "") +
+          (locked ? " ပိတ်ထားသည် — အရင် level ပြီးမှ ပွင့်ပါမယ်" :
             done ? " ပြီးပြီးသား" : lv === playing ? " ဆော့နေသော level" : " ပွင့်ပြီး") + '">' +
-          (locked ? "🔒 " + lv : done ? "✓ " + lv : lv) + "</button>";
+          (locked ? "🔒 " + lv : done ? "✓ " + lv : lv) +
+          (lv % 10 === 0 ? '<span class="level-medal" aria-hidden="true">🏅</span>' : "") +
+          "</button>";
       }
       box.innerHTML = html;
       Array.prototype.forEach.call(box.querySelectorAll("[data-level]"), function(btn){
@@ -2428,22 +3113,58 @@ function renderLevelUI(){
           selectLevel(btn.getAttribute("data-level-game"), +btn.getAttribute("data-level"), false);
         });
       });
+      Array.prototype.forEach.call(box.querySelectorAll("[data-level-page]"), function(btn){
+        btn.addEventListener("click", function(){
+          levelPage[game] = page + (+btn.getAttribute("data-dir"));
+          renderLevelUI();
+        });
+      });
+      var jumpBtn = box.querySelector("[data-level-jump]");
+      var jumpInput = box.querySelector("[data-level-jump-input]");
+      function doJump(){
+        var v = Math.floor(Number(jumpInput.value));
+        if(!isFinite(v) || v < 1){
+          toast("Level နံပါတ် ထည့်ပါ (၁ ကနေ " + prog.unlocked + " အထိ ပွင့်ထားပါတယ်)။");
+          return;
+        }
+        if(v > prog.unlocked){
+          toast("Level " + v + " မပွင့်သေးပါ — Level " + prog.unlocked +
+            " အထိပဲ ပွင့်ထားပါတယ်။ အရင် level တွေ ပြီးအောင် ဆော့ပါ။");
+          return;
+        }
+        levelPage[game] = Math.floor((v - 1) / LEVEL_PAGE_SIZE);
+        selectLevel(game, v, false);
+      }
+      if(jumpBtn) jumpBtn.addEventListener("click", doJump);
+      if(jumpInput) jumpInput.addEventListener("keydown", function(e){
+        if(e.key === "Enter"){ e.preventDefault(); doJump(); }
+      });
     }
     var goalId = { memory:"memGoal", snake:"snakeGoal", typing:"typGoal", quiz:"quizGoal" }[game];
     if($(goalId)) $(goalId).textContent = levelGoalText(game, playing);
     var chipId = { memory:"memLevel", snake:"snakeLevel", typing:"typLevel", quiz:"quizLevel" }[game];
-    if($(chipId)) $(chipId).textContent = playing + " / " + MAX_LEVEL;
+    if($(chipId)) $(chipId).textContent = playing + " ∞";
   });
-  var total = MAX_LEVEL * GAME_IDS.length;
+  var nextMilestone = Math.max(10, Math.ceil((totalDone + 1) / 10) * 10);
   if($("gamesProgressText"))
-    $("gamesProgressText").textContent = totalDone + " / " + total + " အဆင့် ပြီးပါပြီ";
-  if($("gamesProgressFill")) $("gamesProgressFill").style.width = (totalDone / total * 100) + "%";
-  if($("gamesProgressBar")) $("gamesProgressBar").setAttribute("aria-valuenow", totalDone);
+    $("gamesProgressText").textContent = "စုစုပေါင်း အဆင့် " + totalDone +
+      " ခု ပြီးပါပြီ · အမြင့်ဆုံး Level " + highest + " ရောက်နေပါတယ် (အဆုံးမရှိ ∞)";
+  if($("gamesProgressFill"))
+    $("gamesProgressFill").style.width =
+      ((totalDone % 10) / 10 * 100 || (totalDone ? 100 : 0)) + "%";
+  if($("gamesProgressBar")){
+    $("gamesProgressBar").setAttribute("aria-valuemax", nextMilestone);
+    $("gamesProgressBar").setAttribute("aria-valuenow", totalDone);
+    $("gamesProgressBar").setAttribute("aria-label",
+      "ပြီးစီးသော အဆင့်များ — နောက် milestone " + nextMilestone);
+  }
   if($("gamesProgressChips")){
     var chips = GAME_IDS.map(function(game){
       var prog = gameScores.levels[game];
-      return "<span>" + GAME_NAMES[game] + ": " + prog.completed + "/" + MAX_LEVEL +
-        " ပြီးပြီး · Level " + prog.current + " ရောက်နေပါတယ်</span>";
+      return "<span>" + GAME_NAMES[game] + ": Level " + prog.current +
+        " ရောက်နေပါတယ် · " + prog.completed + " ခု ပြီးပြီး" +
+        (prog.completed >= 10
+          ? " · 🏅×" + Math.floor(prog.completed / 10) : "") + "</span>";
     });
     chips.push("<span>⚔️ ဇာတ်လမ်း: အခန်း " + adventureMaxChapter() + " ရောက်နေပါတယ်</span>");
     $("gamesProgressChips").innerHTML = chips.join("");
@@ -2454,18 +3175,21 @@ function completeLevel(game, level){
   var prog = gameScores.levels[game];
   var firstClear = level > prog.completed;
   if(firstClear) prog.completed = level;
-  prog.unlocked = prog.completed >= MAX_LEVEL ? MAX_LEVEL
-    : Math.max(prog.unlocked, prog.completed + 1);
-  if(level >= prog.current && level < MAX_LEVEL) prog.current = level + 1;
-  if(level >= MAX_LEVEL) prog.current = MAX_LEVEL;
+  prog.unlocked = Math.max(prog.unlocked, prog.completed + 1);
+  if(level >= prog.current) prog.current = level + 1;
   saveGameScores();
   renderBest();
+  if(firstClear && level % 10 === 0){
+    toast("🏅 Milestone! " + GAME_NAMES[game] + " Level " + level +
+      " ပြီးပါပြီ — Level " + (level + 1) + " ကနေ ဆက်ဆော့လို့ရပါတယ် (အဆုံးမရှိ ∞)");
+  }
   return firstClear;
 }
 function selectLevel(game, level, startNow){
   var prog = gameScores.levels[game];
   level = Math.min(prog.unlocked, Math.max(1, Math.floor(level) || 1));
   prog.current = level;
+  levelPage[game] = Math.floor((level - 1) / LEVEL_PAGE_SIZE);
   saveGameScores();
   if(game === "memory") newMemory(level);
   else if(game === "snake"){ resetSnakePreview(level); if(startNow) startSnake(); }
@@ -2496,6 +3220,8 @@ function showGamesView(){
   $("gamesView").hidden = false;
   var tv = $("toolsView");
   if(tv) tv.hidden = true;
+  var pv = $("profileView");
+  if(pv) pv.hidden = true;
   $("messages").hidden = true;
   $("composer").hidden = true;
   $("clearChatBtn").hidden = true;
@@ -2511,6 +3237,8 @@ function showChatView(){
   if(gv) gv.hidden = true;
   var tv = $("toolsView");
   if(tv) tv.hidden = true;
+  var pv = $("profileView");
+  if(pv) pv.hidden = true;
   $("messages").hidden = false;
   $("composer").hidden = false;
   $("clearChatBtn").hidden = false;
@@ -2524,11 +3252,12 @@ function pauseAllGames(){
 
 /* ----- memory match ----- */
 var MEM_SYMBOLS = ["🛕","🐘","🌴","🚣","🎭","🍵","🌺","🦚","🦁","🐯",
-                   "🦋","🌸","🍌","🥭","🏯","⛵","🎸","📚"];
+                   "🦋","🌸","🍌","🥭","🏯","⛵","🎸","📚",
+                   "🍉","🍍","🥥","🌻","🐝","🦉"];
 var mem = { cards:[], open:[], matched:0, moves:0, seconds:0, level:1, pairs:4,
             started:false, paused:false, lock:false, done:false };
 function newMemory(level){
-  level = Math.min(MAX_LEVEL, Math.max(1, level || gameScores.levels.memory.current));
+  level = Math.max(1, Math.floor(level) || gameScores.levels.memory.current);
   var cfg = levelConfig("memory", level);
   var symbols = MEM_SYMBOLS.slice(0, cfg.pairs);
   mem = { cards:shuffle(symbols.concat(symbols)).map(function(sym){
@@ -2588,11 +3317,11 @@ function flipCard(i){
         }
         if(mem.moves <= cfg.maxMoves && mem.seconds <= cfg.maxTime){
           completeLevel("memory", mem.level);
-          $("memNext").hidden = mem.level >= MAX_LEVEL;
+          $("memNext").hidden = false;
           $("memNext").textContent = "▶ Level " + (mem.level + 1) + " ဆော့ရန်";
-          $("memStatus").textContent = (mem.level >= MAX_LEVEL
-            ? "🏆 Level " + MAX_LEVEL + " အထိ အကုန်ပြီးပါပြီ! "
-            : "🎉 Level " + mem.level + " ပြီးပါပြီ! Level " + (mem.level + 1) + " ပွင့်သွားပါပြီ။ ") +
+          $("memStatus").textContent = "🎉 Level " + mem.level + " ပြီးပါပြီ! Level " +
+            (mem.level + 1) + " ပွင့်သွားပါပြီ။ " +
+            (mem.level % 10 === 0 ? "🏅 Milestone level ပြီးပါပြီ! " : "") +
             mem.moves + " ကြိမ်၊ " + mem.seconds + " စက္ကန့်" +
             (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "");
         } else {
@@ -2630,8 +3359,23 @@ function toggleMemoryPause(forcePause){
 /* ----- snake ----- */
 var SNAKE_GRID = 16;
 var snake = { body:[], dir:{x:1,y:0}, nextDir:{x:1,y:0}, food:{x:12,y:8},
-              score:0, foodEaten:0, level:1, timer:null, speed:190,
+              walls:[], score:0, foodEaten:0, level:1, timer:null, speed:190,
               running:false, paused:false, over:true };
+function snakeBuildWalls(level){
+  var count = levelConfig("snake", level).walls || 0;
+  var walls = [], guard = 0;
+  while(walls.length < count && guard++ < 500){
+    var w = { x:Math.floor(Math.random() * SNAKE_GRID),
+              y:Math.floor(Math.random() * SNAKE_GRID) };
+    if(w.y === 8 && w.x <= 10) continue;              /* keep the spawn lane clear */
+    if(walls.some(function(o){ return o.x === w.x && o.y === w.y; })) continue;
+    walls.push(w);
+  }
+  return walls;
+}
+function snakeOnWall(x, y){
+  return (snake.walls || []).some(function(w){ return w.x === x && w.y === y; });
+}
 function snakeStats(){
   var cfg = levelConfig("snake", snake.level);
   $("snakeScore").textContent = snake.score;
@@ -2639,12 +3383,13 @@ function snakeStats(){
 }
 function resetSnakePreview(level){
   clearInterval(snake.timer);
-  level = Math.min(MAX_LEVEL, Math.max(1, level || gameScores.levels.snake.current));
+  level = Math.max(1, Math.floor(level) || gameScores.levels.snake.current);
   snake.level = level;
   snake.body = [{x:5,y:8},{x:4,y:8},{x:3,y:8}];
   snake.dir = {x:1,y:0}; snake.nextDir = {x:1,y:0};
   snake.score = 0; snake.foodEaten = 0;
   snake.speed = levelConfig("snake", level).speed;
+  snake.walls = snakeBuildWalls(level);
   snake.running = false; snake.paused = false; snake.over = true;
   snakePlaceFood();
   snakeStats();
@@ -2665,6 +3410,15 @@ function snakeDraw(){
   ctx.font = (cell - 2) + "px serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("🍎", snake.food.x*cell + cell/2, snake.food.y*cell + cell/2 + 1);
+  (snake.walls || []).forEach(function(w){
+    ctx.fillStyle = "#475569";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(w.x*cell+1.5, w.y*cell+1.5, cell-3, cell-3, 4);
+    else ctx.rect(w.x*cell+1.5, w.y*cell+1.5, cell-3, cell-3);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.25)";
+    ctx.fillRect(w.x*cell+3, w.y*cell+3, cell-6, 3);
+  });
   snake.body.forEach(function(seg, i){
     ctx.fillStyle = i === 0 ? "#2dd4bf" : "#7c6cff";
     var pad = i === 0 ? 1 : 2.5;
@@ -2677,7 +3431,8 @@ function snakeDraw(){
 function snakePlaceFood(){
   while(true){
     var f = { x:Math.floor(Math.random()*SNAKE_GRID), y:Math.floor(Math.random()*SNAKE_GRID) };
-    if(!snake.body.some(function(s){ return s.x === f.x && s.y === f.y; })){
+    if(!snake.body.some(function(s){ return s.x === f.x && s.y === f.y; }) &&
+       !snakeOnWall(f.x, f.y)){
       snake.food = f; return;
     }
   }
@@ -2691,12 +3446,14 @@ function startSnake(){
   snake.body = [{x:5,y:8},{x:4,y:8},{x:3,y:8}];
   snake.dir = {x:1,y:0}; snake.nextDir = {x:1,y:0};
   snake.score = 0; snake.foodEaten = 0; snake.speed = cfg.speed;
+  snake.walls = snakeBuildWalls(snake.level);
   snake.running = true; snake.paused = false; snake.over = false;
   snakePlaceFood();
   snakeStats();
   $("snakePause").textContent = "⏸ ခဏရပ်ရန်";
   $("snakeNext").hidden = true;
-  $("snakeStatus").textContent = "Level " + snake.level + " ဆော့နေပါပြီ — အစာ " + cfg.food + " လုံး စားပါ!";
+  $("snakeStatus").textContent = "Level " + snake.level + " ဆော့နေပါပြီ — အစာ " + cfg.food +
+    " လုံး စားပါ!" + (cfg.walls ? " 🧱 နံရံ " + cfg.walls + " ခုကို ရှောင်ပါ!" : "");
   snakeDraw();
   snakeSchedule();
 }
@@ -2706,11 +3463,11 @@ function snakeLevelClear(){
   var improved = snake.score > gameScores.snakeBest;
   if(improved) gameScores.snakeBest = snake.score;
   completeLevel("snake", snake.level);
-  $("snakeNext").hidden = snake.level >= MAX_LEVEL;
+  $("snakeNext").hidden = false;
   $("snakeNext").textContent = "▶ Level " + (snake.level + 1) + " ဆော့ရန်";
-  $("snakeStatus").textContent = (snake.level >= MAX_LEVEL
-    ? "🏆 Level " + MAX_LEVEL + " အထိ အကုန်ပြီးပါပြီ! "
-    : "🎉 Level " + snake.level + " ပြီးပါပြီ! Level " + (snake.level + 1) + " ပွင့်သွားပါပြီ။ ") +
+  $("snakeStatus").textContent = "🎉 Level " + snake.level + " ပြီးပါပြီ! Level " +
+    (snake.level + 1) + " ပွင့်သွားပါပြီ။ " +
+    (snake.level % 10 === 0 ? "🏅 Milestone level ပြီးပါပြီ! " : "") +
     "ရမှတ် " + snake.score + (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "");
   snakeDraw();
 }
@@ -2729,6 +3486,7 @@ function snakeStep(){
   snake.dir = snake.nextDir;
   var head = { x:snake.body[0].x + snake.dir.x, y:snake.body[0].y + snake.dir.y };
   if(head.x < 0 || head.y < 0 || head.x >= SNAKE_GRID || head.y >= SNAKE_GRID ||
+     snakeOnWall(head.x, head.y) ||
      snake.body.some(function(s){ return s.x === head.x && s.y === head.y; })){
     snakeGameOver(); return;
   }
@@ -2740,7 +3498,7 @@ function snakeStep(){
     var cfg = levelConfig("snake", snake.level);
     if(snake.foodEaten >= cfg.food){ snakeLevelClear(); return; }
     snakePlaceFood();
-    var floor = Math.max(75, cfg.speed - 45);
+    var floor = Math.max(52, cfg.speed - 45);
     if(snake.speed > floor){ snake.speed = Math.max(floor, snake.speed - 5); snakeSchedule(); }
   } else {
     snake.body.pop();
@@ -2824,7 +3582,7 @@ function showTypingSentence(){
   typ.prevVal = "";
 }
 function resetTypingPreview(level){
-  level = Math.min(MAX_LEVEL, Math.max(1, level || gameScores.levels.typing.current));
+  level = Math.max(1, Math.floor(level) || gameScores.levels.typing.current);
   typ = { order:[], idx:0, score:0, done:0, seconds:60, level:level,
           correctChars:0, wrongChars:0, prevVal:"", running:false, paused:false };
   typingStats();
@@ -2860,11 +3618,11 @@ function finishTyping(){
   if(improved) gameScores.typingBest = typ.score;
   if(typ.done >= cfg.target && acc >= cfg.acc){
     completeLevel("typing", typ.level);
-    $("typNext").hidden = typ.level >= MAX_LEVEL;
+    $("typNext").hidden = false;
     $("typNext").textContent = "▶ Level " + (typ.level + 1) + " ဆော့ရန်";
-    $("typStatus").textContent = (typ.level >= MAX_LEVEL
-      ? "🏆 Level " + MAX_LEVEL + " အထိ အကုန်ပြီးပါပြီ! "
-      : "🎉 Level " + typ.level + " ပြီးပါပြီ! Level " + (typ.level + 1) + " ပွင့်သွားပါပြီ။ ") +
+    $("typStatus").textContent = "🎉 Level " + typ.level + " ပြီးပါပြီ! Level " +
+      (typ.level + 1) + " ပွင့်သွားပါပြီ။ " +
+      (typ.level % 10 === 0 ? "🏅 Milestone level ပြီးပါပြီ! " : "") +
       "ရမှတ် " + typ.score + "၊ စာကြောင်း " + typ.done + " ကြောင်း၊ တိကျမှု " + acc + "%" +
       (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "");
   } else {
@@ -2977,13 +3735,54 @@ var QUIZ_QUESTIONS = [
   { q:"ဦးသန့်က ဘယ်အဖွဲ့အစည်းရဲ့ အထွေထွေအတွင်းရေးမှူးချုပ် ဖြစ်ခဲ့လဲ?", o:["UNESCO","ကုလသမဂ္ဂ (UN)","WHO","ASEAN"], a:1, why:"ဦးသန့်က ကုလသမဂ္ဂရဲ့ တတိယမြောက် အထွေထွေအတွင်းရေးမှူးချုပ် ဖြစ်ခဲ့ပါတယ်။" },
   { q:"ရွှေတိဂုံစေတီတော်ရဲ့ အမြင့်က ခန့်မှန်း ဘယ်လောက်လဲ?", o:["၄၉ မီတာ","၉၉ မီတာ","၁၄၉ မီတာ","၁၉၉ မီတာ"], a:1, why:"ရွှေတိဂုံစေတီက ၉၉ မီတာခန့် မြင့်ပါတယ်။" },
   { q:"ပုဂံ အာနန္ဒာဘုရားကို တည်ခဲ့တဲ့ ဘုရင်က?", o:["အနော်ရထာ","ကျန်စစ်သား","အလောင်းစည်သူ","နရသီဟပတေ့"], a:1, why:"အာနန္ဒာဘုရားကို ကျန်စစ်သားမင်း တည်ခဲ့ပါတယ်။" },
-  { q:"ပုဂံမှာ ကျန်ရှိနေသေးတဲ့ စေတီပုထိုး အရေအတွက်က ခန့်မှန်း?", o:["၅၀၀ ခန့်","၁,၀၀၀ ခန့်","၂,၀၀၀ ကျော်","၅,၀၀၀ ကျော်"], a:2, why:"ပုဂံလွင်ပြင်မှာ စေတီပုထိုး ၂,၀၀၀ ကျော် ကျန်ရှိနေသေးပါတယ်။" }
+  { q:"ပုဂံမှာ ကျန်ရှိနေသေးတဲ့ စေတီပုထိုး အရေအတွက်က ခန့်မှန်း?", o:["၅၀၀ ခန့်","၁,၀၀၀ ခန့်","၂,၀၀၀ ကျော်","၅,၀၀၀ ကျော်"], a:2, why:"ပုဂံလွင်ပြင်မှာ စေတီပုထိုး ၂,၀၀၀ ကျော် ကျန်ရှိနေသေးပါတယ်။" },
+  /* Endless pool (level 11+ mix) */
+  { q:"မြန်မာနိုင်ငံရဲ့ အကြီးဆုံး ကန်က ဘာလဲ?", o:["အင်းလေးကန်","အင်းတော်ကြီးကန်","မိုးကုတ်ကန်","ကန်တော်ကြီး"], a:1, why:"အင်းတော်ကြီးကန်က ကချင်ပြည်နယ်မှာ ရှိပြီး အကြီးဆုံး သဘာဝကန် ဖြစ်ပါတယ်။" },
+  { q:"ရန်ကုန်မြို့မှာ ရှိတဲ့ ကန်တော်ကြီးရဲ့ အခြားအမည်က?", o:["အင်းလျားကန်","တော်ဝင်ကန်","ကန်တော်မင်္ဂလာ","ဗဟန်းကန်"], a:1, why:"ကန်တော်ကြီးကို တော်ဝင်ကန်လို့လည်း ခေါ်ကြပါတယ်။" },
+  { q:"မြန်မာ့ရိုးရာ လက်ဝှေ့အားကစားကို ဘာခေါ်လဲ?", o:["လက်ဝှေ့","နပန်း","သိုင်း","ချင်း"], a:0, why:"လက်ဝှေ့က မြန်မာ့ရိုးရာ လက်သီးထိုး အားကစား ဖြစ်ပါတယ်။" },
+  { q:"မြန်မာနိုင်ငံရဲ့ အမျိုးသားအားကစားက ဘာလဲ?", o:["ဘောလုံး","ခြင်းလုံး","လက်ဝှေ့","လှေပြိုင်ပွဲ"], a:1, why:"ခြင်းလုံးက မြန်မာ့ရိုးရာ အမျိုးသားအားကစား ဖြစ်ပါတယ်။" },
+  { q:"မုန့်ဟင်းခါးရဲ့ အဓိက ဟင်းရည်အခြေခံက ဘာလဲ?", o:["ကြက်သား","ငါး","ဝက်သား","ပဲဟင်း"], a:1, why:"မုန့်ဟင်းခါးဟင်းရည်ကို ငါးနဲ့ အဓိက ချက်ကြပါတယ်။" },
+  { q:"လက်ဖက်သုပ်မှာ အဓိက ပါဝင်တာက?", o:["လက်ဖက်ခြောက်","လက်ဖက်စို အချဉ်နှပ်","လှော်ထားတဲ့ ပဲ","ကြက်သွန်နီ"], a:1, why:"အချဉ်နှပ်ထားတဲ့ လက်ဖက်စိုနဲ့ သုပ်စားကြပါတယ်။" },
+  { q:"မြန်မာပြည်မှာ စိုက်ပျိုးတဲ့ အဓိက သီးနှံက ဘာလဲ?", o:["ဂျုံ","ပြောင်း","ဆန် (စပါး)","ပဲအမျိုးမျိုး"], a:2, why:"စပါးက မြန်မာပြည်ရဲ့ အဓိက သီးနှံ ဖြစ်ပါတယ်။" },
+  { q:"ကျောက်စိမ်းအများဆုံး ထွက်တဲ့ ဒေသက?", o:["မိုးကုတ်","ဖားကန့်","တောင်ကြီး","လာရှိုး"], a:1, why:"ဖားကန့်က ကမ္ဘာကျော် ကျောက်စိမ်း ထွက်ရာဒေသ ဖြစ်ပါတယ်။" },
+  { q:"ပတ္တမြား ထွက်တဲ့ မြို့က ဘယ်မြို့လဲ?", o:["ဖားကန့်","မိုးကုတ်","မော်လမြိုင်","ပခုက္ကူ"], a:1, why:"မိုးကုတ်က ပတ္တမြားနဲ့ နာမည်ကြီးပါတယ်။" },
+  { q:"မြန်မာနိုင်ငံမှာ ပြောဆိုတဲ့ တရားဝင် ဘာသာစကားက?", o:["ရှမ်းဘာသာ","မြန်မာဘာသာ","ကရင်ဘာသာ","မွန်ဘာသာ"], a:1, why:"မြန်မာဘာသာက တရားဝင် ဘာသာစကား ဖြစ်ပါတယ်။" },
+  { q:"မြန်မာအက္ခရာမှာ ဗျည်းအက္ခရာ ဘယ်နှစ်လုံး ရှိလဲ?", o:["၃၀ လုံး","၃၂ လုံး","၃၃ လုံး","၃၆ လုံး"], a:2, why:"က ကနေ အ အထိ ဗျည်း ၃၃ လုံး ရှိပါတယ်။" },
+  { q:"သက္ကရာဇ် မြန်မာနှစ်သစ်ကူးနေ့ကို ဘာခေါ်လဲ?", o:["သင်္ကြန်","နှစ်ဆန်းတစ်ရက်နေ့","တပေါင်းပွဲ","ကထိန်ပွဲ"], a:1, why:"သင်္ကြန်အပြီး နှစ်ဆန်းတစ်ရက်နေ့မှာ နှစ်သစ်ကူးပါတယ်။" },
+  { q:"တန်ဆောင်တိုင်ပွဲကို ဘယ်လမှာ ကျင်းပလဲ?", o:["သီတင်းကျွတ်","တန်ဆောင်မုန်း","နတ်တော်","ပြာသို"], a:1, why:"တန်ဆောင်မုန်းလပြည့်နေ့မှာ တန်ဆောင်တိုင်ပွဲ ကျင်းပပါတယ်။" },
+  { q:"သီတင်းကျွတ်ပွဲကို ဘာပွဲလို့ ခေါ်သေးလဲ?", o:["မီးထွန်းပွဲ","ရေပက်ပွဲ","ကထိန်ပွဲ","ထမနဲပွဲ"], a:0, why:"သီတင်းကျွတ်ကို မီးထွန်းပွဲတော်လို့လည်း ခေါ်ကြပါတယ်။" },
+  { q:"ကထိန်ပွဲကို ဘယ်အချိန်မှာ ကျင်းပလဲ?", o:["ဝါတွင်း","သီတင်းကျွတ်အပြီး တစ်လအတွင်း","သင်္ကြန်အပြီး","နွေရာသီ"], a:1, why:"ကထိန်ကို သီတင်းကျွတ်လပြည့်ကနေ တန်ဆောင်မုန်းလပြည့်အတွင်း ခင်းကြပါတယ်။" },
+  { q:"မြန်မာပြည်ရဲ့ အနောက်ဘက် ပင်လယ်ကမ်းရိုးတန်းမှာ ရှိတဲ့ ပြည်နယ်က?", o:["မွန်ပြည်နယ်","ရခိုင်ပြည်နယ်","ကရင်ပြည်နယ်","ချင်းပြည်နယ်"], a:1, why:"ရခိုင်ပြည်နယ်က အနောက်ဘက် ကမ်းရိုးတန်းမှာ ရှိပါတယ်။" },
+  { q:"ငပလီကမ်းခြေက ဘယ်ပြည်နယ်ထဲမှာ ရှိလဲ?", o:["မွန်ပြည်နယ်","တနင်္သာရီတိုင်း","ရခိုင်ပြည်နယ်","ဧရာဝတီတိုင်း"], a:2, why:"ငပလီက ရခိုင်ပြည်နယ် သံတွဲမြို့နယ်ထဲမှာ ရှိပါတယ်။" },
+  { q:"မြန်မာပြည် တောင်ဘက်အစွန်းဆုံး ဒေသက ဘာလဲ?", o:["ကော့သောင်း","ထားဝယ်","မြိတ်","ဘုတ်ပြင်း"], a:0, why:"ကော့သောင်းက တောင်ဘက်အစွန်းဆုံး မြို့ ဖြစ်ပါတယ်။" },
+  { q:"ကမ္ဘာပေါ်မှာ လူဦးရေ အများဆုံး နိုင်ငံက (၂၀၂၃ နောက်ပိုင်း)?", o:["တရုတ်","အိန္ဒိယ","အမေရိကန်","အင်ဒိုနီးရှား"], a:1, why:"၂၀၂၃ ခုနှစ်မှာ အိန္ဒိယက လူဦးရေ အများဆုံး နိုင်ငံ ဖြစ်လာပါတယ်။" },
+  { q:"ဂျပန်နိုင်ငံရဲ့ မြို့တော်က ဘယ်မြို့လဲ?", o:["အိုဆာကာ","ကျိုတို","တိုကျို","နာဂိုယာ"], a:2, why:"တိုကျိုက ဂျပန်မြို့တော် ဖြစ်ပါတယ်။" },
+  { q:"ထိုင်းနိုင်ငံရဲ့ မြို့တော်က ဘယ်မြို့လဲ?", o:["ချင်းမိုင်","ဘန်ကောက်","ဖူးခက်","ပတ္တရား"], a:1, why:"ဘန်ကောက်က ထိုင်းမြို့တော် ဖြစ်ပါတယ်။" },
+  { q:"တရုတ်နိုင်ငံရဲ့ မြို့တော်က ဘယ်မြို့လဲ?", o:["ရှန်ဟိုင်း","ဟောင်ကောင်","ပေကျင်း","ကွမ်ကျိုး"], a:2, why:"ပေကျင်းက တရုတ်မြို့တော် ဖြစ်ပါတယ်။" },
+  { q:"အိန္ဒိယနိုင်ငံရဲ့ မြို့တော်က ဘယ်မြို့လဲ?", o:["မွန်ဘိုင်း","နယူးဒေလီ","ကာလကတ္တား","ချန်နိုင်း"], a:1, why:"နယူးဒေလီက အိန္ဒိယမြို့တော် ဖြစ်ပါတယ်။" },
+  { q:"ကမ္ဘာ့အရှည်ဆုံး မြစ်က ဘာလဲ?", o:["အမေဇုန်","နိုင်းလ်","ယန်စီ","မစ္စစ္စပီ"], a:1, why:"နိုင်းလ်မြစ်က ကီလိုမီတာ ၆,၆၅၀ ခန့် ရှည်ပြီး အရှည်ဆုံး ဖြစ်ပါတယ်။" },
+  { q:"ကမ္ဘာ့အမြင့်ဆုံး တောင်ထိပ်က ဘာလဲ?", o:["K2","ဧဝရက်","ကင်ချင်ဂျန်ဂါ","မကာလူ"], a:1, why:"ဧဝရက်တောင်က မီတာ ၈,၈၄၉ ခန့် မြင့်ပါတယ်။" },
+  { q:"လပေါ်ကို ပထမဆုံး ရောက်ခဲ့တဲ့ လူသားက?", o:["ယူရီ ဂါဂါရင်","နီးလ် အာမ်စထရောင်း","ဘတ်ဇ် အယ်လ်ဒရင်","မိုက်ကယ် ကောလင်း"], a:1, why:"၁၉၆၉ ခုနှစ်မှာ နီးလ် အာမ်စထရောင်း လပေါ် ပထမဆုံး ခြေချခဲ့ပါတယ်။" },
+  { q:"အာကာသထဲ ပထမဆုံး ရောက်ခဲ့တဲ့ လူသားက?", o:["နီးလ် အာမ်စထရောင်း","ယူရီ ဂါဂါရင်","အလန် ရှပ်ပတ်","ဗယ်လန်တီနာ"], a:1, why:"၁၉၆၁ ခုနှစ်မှာ ယူရီ ဂါဂါရင် အာကာသထဲ ပထမဆုံး ရောက်ခဲ့ပါတယ်။" },
+  { q:"ကွန်ပျူတာရဲ့ ဦးနှောက်လို့ ခေါ်တဲ့ အပိုင်းက?", o:["RAM","CPU","Hard disk","Monitor"], a:1, why:"CPU က ကွန်ပျူတာရဲ့ အဓိက တွက်ချက်မှု အပိုင်း ဖြစ်ပါတယ်။" },
+  { q:"အင်တာနက်မှာ ဝက်ဘ်ဆိုက် လိပ်စာကို ဘာခေါ်လဲ?", o:["IP address","URL","HTML","Wi-Fi"], a:1, why:"URL က ဝက်ဘ်ဆိုက် လိပ်စာ ဖြစ်ပါတယ်။" },
+  { q:"တစ်ကီလိုမီတာမှာ မီတာ ဘယ်နှစ်မီတာ ရှိလဲ?", o:["၁၀၀ မီတာ","၅၀၀ မီတာ","၁,၀၀၀ မီတာ","၁၀,၀၀၀ မီတာ"], a:2, why:"၁ ကီလိုမီတာ = ၁,၀၀၀ မီတာ ဖြစ်ပါတယ်။" },
+  { q:"တစ်နာရီမှာ စက္ကန့် ဘယ်နှစ်စက္ကန့် ရှိလဲ?", o:["၆၀၀","၁,၈၀၀","၃,၆၀၀","၇,၂၀၀"], a:2, why:"၆၀ မိနစ် × ၆၀ စက္ကန့် = ၃,၆၀၀ စက္ကန့် ဖြစ်ပါတယ်။" },
+  { q:"တြိဂံတစ်ခုရဲ့ အတွင်းထောင့် စုစုပေါင်းက?", o:["၉၀°","၁၈၀°","၂၇၀°","၃၆၀°"], a:1, why:"တြိဂံရဲ့ အတွင်းထောင့် သုံးခု ပေါင်းရင် ၁၈၀ ဒီဂရီ ရပါတယ်။" },
+  { q:"စက်ဝိုင်းတစ်ခုရဲ့ အချင်းဝက်က ၇ စင်တီမီတာဆိုရင် အချင်းက?", o:["၇ စင်တီမီတာ","၁၀.၅ စင်တီမီတာ","၁၄ စင်တီမီတာ","၂၁ စင်တီမီတာ"], a:2, why:"အချင်းက အချင်းဝက်ရဲ့ နှစ်ဆ ဖြစ်ပါတယ်။" },
+  { q:"အောက်စီဂျင်ရဲ့ ဓာတုသင်္ကေတက ဘာလဲ?", o:["Ox","O","Og","Om"], a:1, why:"အောက်စီဂျင်ရဲ့ သင်္ကေတက O ဖြစ်ပါတယ်။" },
+  { q:"သံရဲ့ ဓာတုသင်္ကေတက ဘာလဲ?", o:["Ir","Fe","In","Sn"], a:1, why:"သံရဲ့ သင်္ကေတက Fe ဖြစ်ပါတယ်။" },
+  { q:"လူ့ခန္ဓာကိုယ်မှာ အရိုး ဘယ်နှစ်ချောင်း ခန့် ရှိလဲ? (အရွယ်ရောက်သူ)", o:["၁၂၆ ချောင်း","၂၀၆ ချောင်း","၃၀၆ ချောင်း","၄၀၆ ချောင်း"], a:1, why:"အရွယ်ရောက်သူ ခန္ဓာကိုယ်မှာ အရိုး ၂၀၆ ချောင်း ရှိပါတယ်။" },
+  { q:"နှလုံးက သွေးကို ဘယ်အင်္ဂါဆီ အဓိက ပို့ပေးလဲ?", o:["အသည်း","ခန္ဓာကိုယ်တစ်ခုလုံး","ကျောက်ကပ်","အစာအိမ်"], a:1, why:"နှလုံးက သွေးကို ခန္ဓာကိုယ်တစ်ခုလုံးဆီ ပို့ပေးပါတယ်။" },
+  { q:"အပင်တွေ အစာချက်တဲ့ လုပ်ငန်းစဉ်ကို ဘာခေါ်လဲ?", o:["အသက်ရှူခြင်း","အလင်းဖြင့် အစာချက်ခြင်း","ရေစုပ်ခြင်း","ပန်းပွင့်ခြင်း"], a:1, why:"Photosynthesis လို့ ခေါ်တဲ့ အလင်းဖြင့် အစာချက်ခြင်း ဖြစ်ပါတယ်။" },
+  { q:"ကမ္ဘာက နေကို တစ်ပတ် ပတ်ဖို့ ဘယ်လောက် ကြာလဲ?", o:["၂၄ နာရီ","၃၀ ရက်","၃၆၅ ရက်","၁၀ နှစ်"], a:2, why:"ကမ္ဘာက နေကို တစ်ပတ်ပတ်ဖို့ ၃၆၅ ရက်ခန့် ကြာပါတယ်။" },
+  { q:"လက ကမ္ဘာကို တစ်ပတ် ပတ်ဖို့ ဘယ်လောက် ကြာလဲ?", o:["၇ ရက်","၁၄ ရက်","၂၇ ရက်ခန့်","၆၀ ရက်"], a:2, why:"လက ကမ္ဘာကို ၂၇ ရက်ခန့်မှာ တစ်ပတ် ပတ်ပါတယ်။" }
 ];
 var quiz = { order:[], idx:0, score:0, seconds:20, level:1,
              running:false, paused:false, answered:false };
 function quizCurrent(){ return quiz.order[quiz.idx]; }
 function resetQuizPreview(level){
-  level = Math.min(MAX_LEVEL, Math.max(1, level || gameScores.levels.quiz.current));
+  level = Math.max(1, Math.floor(level) || gameScores.levels.quiz.current);
   quiz = { order:[], idx:0, score:0, seconds:levelConfig("quiz", level).seconds,
            level:level, running:false, paused:false, answered:false };
   $("quizScore").textContent = "0";
@@ -2997,10 +3796,93 @@ function resetQuizPreview(level){
   $("quizPause").textContent = "⏸ ခဏရပ်ရန်";
   $("quizStatus").textContent = "Level " + level + " — မေးခွန်း ၅ ခုမှာ ၄ ခု မှန်အောင် ဖြေပါ။";
 }
+
+/* Endless quiz: levels 1-10 keep their original question sets. From
+   level 11 the mix shifts toward generated math/logic questions (operand
+   ranges grow with the level) plus bank questions the player has not seen
+   recently, so repeats stay rare however far they climb. */
+function quizRandInt(min, max){
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+function quizMakeOptions(answer, spread){
+  var opts = [answer], guard = 0;
+  while(opts.length < 4 && guard++ < 60){
+    var d = answer + quizRandInt(-spread, spread);
+    if(d !== answer && d >= 0 && opts.indexOf(d) === -1) opts.push(d);
+  }
+  while(opts.length < 4) opts.push(answer + opts.length * (spread + 1));
+  return opts.map(String);
+}
+function quizGenerated(level){
+  var scale = Math.min(12, 1 + Math.floor((level - 11) / 4)); /* 1..12 */
+  var kind = quizRandInt(0, 7);
+  var a, b, ans, q, why;
+  if(kind === 0){
+    a = quizRandInt(12, 40 + scale * 35); b = quizRandInt(11, 30 + scale * 30);
+    ans = a + b; q = a + " + " + b + " = ?"; why = a + " + " + b + " = " + ans + " ဖြစ်ပါတယ်။";
+  } else if(kind === 1){
+    a = quizRandInt(30, 60 + scale * 40); b = quizRandInt(9, a - 5);
+    ans = a - b; q = a + " − " + b + " = ?"; why = a + " − " + b + " = " + ans + " ဖြစ်ပါတယ်။";
+  } else if(kind === 2){
+    a = quizRandInt(3, 9 + scale * 3); b = quizRandInt(3, 9 + scale * 2);
+    ans = a * b; q = a + " × " + b + " = ?"; why = a + " × " + b + " = " + ans + " ဖြစ်ပါတယ်။";
+  } else if(kind === 3){
+    b = quizRandInt(3, 9 + scale * 2); ans = quizRandInt(3, 12 + scale * 3);
+    a = b * ans; q = a + " ÷ " + b + " = ?"; why = a + " ÷ " + b + " = " + ans + " ဖြစ်ပါတယ်။";
+  } else if(kind === 4){
+    var pct = [10, 20, 25, 50, 75][quizRandInt(0, 4)];
+    a = quizRandInt(2, 6 + scale * 2) * 20;
+    ans = a * pct / 100;
+    q = a + " ရဲ့ " + pct + "% က ဘယ်လောက်လဲ?";
+    why = a + " × " + pct + "/100 = " + ans + " ဖြစ်ပါတယ်။";
+  } else if(kind === 5){
+    a = quizRandInt(4, 12 + scale * 2);
+    ans = a * a; q = a + "² ( " + a + " × " + a + " ) = ?";
+    why = a + " × " + a + " = " + ans + " ဖြစ်ပါတယ်။";
+  } else if(kind === 6){
+    var start = quizRandInt(2, 20 + scale * 5), step = quizRandInt(2, 4 + scale);
+    ans = start + step * 4;
+    q = "နောက်ဂဏန်း ဘာလဲ? " + [0,1,2,3].map(function(n){
+      return start + step * n; }).join(", ") + ", ?";
+    why = "ဂဏန်းတစ်ခုချင်း " + step + " စီ တိုးနေလို့ နောက်ဂဏန်းက " + ans + " ဖြစ်ပါတယ်။";
+  } else {
+    a = quizRandInt(6, 15 + scale * 3); b = quizRandInt(3, 9 + scale);
+    var c = quizRandInt(2, 8 + scale);
+    ans = a + b * c;
+    q = a + " + " + b + " × " + c + " = ?";
+    why = "အမြှောက်ကို အရင် တွက်ရပါတယ် — " + b + " × " + c + " = " + (b * c) +
+      "၊ ပြီးမှ " + a + " + " + (b * c) + " = " + ans + " ဖြစ်ပါတယ်။";
+  }
+  var opts = quizMakeOptions(ans, Math.max(3, Math.round(ans * 0.18)));
+  return { q:q, o:opts, a:0, why:why, generated:true };
+}
+function quizPickQuestions(level, count){
+  if(level <= 10){
+    return QUIZ_QUESTIONS.slice((level - 1) * count, level * count);
+  }
+  var genCount = Math.min(4, 2 + Math.floor((level - 11) / 5));
+  var bankCount = count - genCount;
+  var seen = {};
+  (gameScores.quizSeen || []).forEach(function(t){ seen[t] = true; });
+  var fresh = QUIZ_QUESTIONS.filter(function(item){ return !seen[item.q]; });
+  var pool = shuffle(fresh.length >= bankCount ? fresh : QUIZ_QUESTIONS);
+  var picked = pool.slice(0, bankCount);
+  picked.forEach(function(item){
+    gameScores.quizSeen.push(item.q);
+  });
+  gameScores.quizSeen = gameScores.quizSeen.slice(-80);
+  saveGameScores();
+  var out = picked.slice();
+  var guard = 0;
+  while(out.length < count && guard++ < 40){
+    var g = quizGenerated(level);
+    if(!out.some(function(x){ return x.q === g.q; })) out.push(g);
+  }
+  return shuffle(out);
+}
 function startQuiz(){
   var cfg = levelConfig("quiz", quiz.level);
-  var slice = QUIZ_QUESTIONS.slice((quiz.level - 1) * cfg.questions,
-                                   quiz.level * cfg.questions);
+  var slice = quizPickQuestions(quiz.level, cfg.questions);
   /* Shuffle question order and option order (remapping the answer). */
   var order = shuffle(slice).map(function(item){
     var opts = shuffle(item.o.map(function(text, i){ return { text:text, right:i === item.a }; }));
@@ -3064,11 +3946,11 @@ function nextQuiz(){
     if(improved) gameScores.quizBest = quiz.score;
     if(quiz.score >= cfg.pass){
       completeLevel("quiz", quiz.level);
-      $("quizLevelNext").hidden = quiz.level >= MAX_LEVEL;
+      $("quizLevelNext").hidden = false;
       $("quizLevelNext").textContent = "▶ Level " + (quiz.level + 1) + " ဆော့ရန်";
-      $("quizStatus").textContent = (quiz.level >= MAX_LEVEL
-        ? "🏆 Level " + MAX_LEVEL + " အထိ အကုန်ပြီးပါပြီ! "
-        : "🎉 Level " + quiz.level + " အောင်ပါပြီ! Level " + (quiz.level + 1) + " ပွင့်သွားပါပြီ။ ") +
+      $("quizStatus").textContent = "🎉 Level " + quiz.level + " အောင်ပါပြီ! Level " +
+        (quiz.level + 1) + " ပွင့်သွားပါပြီ။ " +
+        (quiz.level % 10 === 0 ? "🏅 Milestone level ပြီးပါပြီ! " : "") +
         "ရမှတ် " + quiz.score + " / " + (quiz.order.length * 10) +
         (improved ? " — အကောင်းဆုံး မှတ်တမ်းသစ်!" : "");
     } else {
@@ -3565,7 +4447,8 @@ function doExportBackup(){
   });
   var payload = { app:"ai-studio-demo", version:2, exportedAt:new Date().toISOString(),
                   chats:chats, activeId:state.activeId, settings:state.settings,
-                  characters:state.characters, prompts:state.prompts };
+                  characters:state.characters, prompts:state.prompts,
+                  games:gameScores, profile:profileData };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
@@ -3573,7 +4456,7 @@ function doExportBackup(){
   a.download = "ai-studio-demo-backup-" + new Date().toISOString().slice(0,10) + ".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  setStatus("backupStatus", "Backup ထုတ်ပြီးပါပြီ ✓ (API key မပါပါ — chat စာတွေတော့ အပြည့်ပါပါတယ်)", true);
+  setStatus("backupStatus", "Backup ထုတ်ပြီးပါပြီ ✓ (API key မပါပါ — chat၊ profile/badge နဲ့ ဂိမ်း level တွေ အပြည့်ပါပါတယ်)", true);
   toast("Backup ထုတ်ပြီးပါပြီ ✓ လုံခြုံတဲ့နေရာမှာ သိမ်းပါ");
 }
 function exportBackup(){
@@ -3581,7 +4464,7 @@ function exportBackup(){
   openModal({ title:"Backup ထုတ်မလား?",
     body:"Backup ဖိုင်ထဲမှာ chat " + state.chats.length + " ခု၊ message " + msgCount +
       " ခု၊ character " + state.characters.length + " ခုနဲ့ prompt " + state.prompts.length +
-      " ခု ပါပါမယ် (API key နဲ့ ပုံတွေ မပါပါ)။ ကိုယ်ရေးစာတွေ ပါနိုင်လို့ " +
+      " ခု၊ Profile/badge နဲ့ ဂိမ်း level တိုးတက်မှု ပါပါမယ် (API key နဲ့ ပုံတွေ မပါပါ)။ ကိုယ်ရေးစာတွေ ပါနိုင်လို့ " +
       "ဖိုင်ကို လုံခြုံတဲ့နေရာမှာ သိမ်းပြီး သူများကို မပို့ပါနဲ့။",
     ok:"ထုတ်မယ်",
     onOk:function(){ doExportBackup(); }});
@@ -3615,6 +4498,16 @@ function importBackup(file){
       onOk:function(){
         stopAllGenerations("discard");
         state = clean.state;
+        if(isObj(data.games)){
+          gameScores = cleanGameScores(data.games);
+          saveGameScores(); refreshGamePreviews();
+        }
+        if(isObj(data.profile)){
+          profileData = sanitizeProfile(data.profile);
+          saveProfile(); syncBadges(false, true);
+        }
+        if(currentView === "profile") renderProfile();
+        updateProfileChips();
         applyTheme();
         saveState(); renderPresets(); renderAll(); closeSettings();
         toast("Backup ပြန်ထည့်ပြီးပါပြီ ✓");
@@ -3813,6 +4706,8 @@ function showToolsView(tab){
   currentView = "tools";
   $("toolsView").hidden = false;
   $("gamesView").hidden = true;
+  var pv = $("profileView");
+  if(pv) pv.hidden = true;
   $("messages").hidden = true;
   $("composer").hidden = true;
   $("clearChatBtn").hidden = true;
@@ -5190,7 +6085,7 @@ document.addEventListener("DOMContentLoaded", function(){
         else closeOverlay(top);
       } else if(sidebarOpenMobile()){
         closeSidebar();
-      } else if(currentView === "games" || currentView === "tools"){
+      } else if(currentView === "games" || currentView === "tools" || currentView === "profile"){
         showChatView(); renderAll();
       }
     }
@@ -5356,7 +6251,7 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   $("wipeBtn").addEventListener("click", function(){
     openModal({ title:"Data အကုန် ဖျက်မလား?",
-      body:"API key အားလုံး၊ chat အားလုံး၊ character၊ prompt၊ ထုတ်ထားတဲ့ပုံ၊ ဆက်တင်တွေနဲ့ ဂိမ်း level တိုးတက်မှုကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။ လိုရင် အရင် Backup ထုတ်ထားပါ။",
+      body:"API key အားလုံး၊ chat အားလုံး၊ character၊ prompt၊ ထုတ်ထားတဲ့ပုံ၊ ဆက်တင်တွေ၊ Profile/badge၊ ဂိမ်း level တိုးတက်မှုနဲ့ account ဝင်ထားမှုကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ် (cloud ထဲက data ကို ဖျက်ချင်ရင် Profile → Cloud data ဖျက်ရန် ကို အရင် သုံးပါ)။ ပြန်ယူလို့ မရပါဘူး။ လိုရင် အရင် Backup ထုတ်ထားပါ။",
       ok:"အကုန် ဖျက်မယ်", danger:true,
       onOk:function(){
         stopAllGenerations("discard");
@@ -5368,9 +6263,17 @@ document.addEventListener("DOMContentLoaded", function(){
           localStorage.removeItem(LS_GALLERY);
           localStorage.removeItem(LS_MODEL_CACHE);
           localStorage.removeItem(LS_GAMES);
+          localStorage.removeItem(LS_UX);
+          localStorage.removeItem(LS_PROFILE);
+          localStorage.removeItem("ai-studio-demo-auth-v1");
+          localStorage.removeItem("ai-studio-demo-sync-v1");
         }catch(e){}
+        if(window.__syncSignOutLocal) window.__syncSignOutLocal();
         state = defaultState();
         gameScores = defaultGameScores(); resetAllGameLevels();
+        profileData = defaultProfile();
+        if(currentView === "profile") renderProfile();
+        updateProfileChips();
         currentModelList = DEFAULT_MODELS.slice();
         applyTheme();
         hideStorageBanner();
@@ -5400,6 +6303,2113 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   window.addEventListener("pagehide", function(){ saveState(); });
 });
+
+/* ============================================================
+   UX polish module (additive): bottom navigation, scroll FAB,
+   date separators, streaming caret, long-press action sheet,
+   settings search, game feedback, back-button behavior.
+   Wraps existing render/view functions; no data format changes.
+   ============================================================ */
+var LS_UX = "ai-studio-demo-ux-v1";
+var uxToolTab = "image";
+var uxReducedMotion = !!(window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function uxVibrate(pattern){
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+function uxGamesDone(){
+  var n = 0;
+  GAME_IDS.forEach(function(g){ n += gameScores.levels[g].completed; });
+  return n;
+}
+
+/* ---------- navigation state (bottom nav + sidebar) ---------- */
+function uxSyncNav(){
+  var view = (typeof currentView !== "undefined") ? currentView : "chat";
+  var active = view === "profile" ? "profile"
+    : view === "games" ? "games"
+    : view === "tools" ? (uxToolTab === "chars" ? "chars" : "tools")
+    : (activeChat().kind === "room" ? "rooms" : "chat");
+  Array.prototype.forEach.call(document.querySelectorAll("#bottomNav [data-nav]"), function(btn){
+    var on = btn.getAttribute("data-nav") === active;
+    btn.classList.toggle("active", on);
+    if(on) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  });
+  var badge = $("navGamesBadge");
+  if(badge){
+    var done = uxGamesDone();
+    badge.hidden = done === 0;
+    badge.textContent = "🏆" + done;
+  }
+  var keyDot = $("navKeyDot");
+  if(keyDot) keyDot.hidden = !!getKey();
+  var gamesBtn = $("openGamesBtn");
+  if(gamesBtn) gamesBtn.classList.toggle("nav-active", view === "games");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open-tool]"), function(btn){
+    btn.classList.toggle("nav-active",
+      view === "tools" && btn.getAttribute("data-open-tool") === uxToolTab);
+  });
+  var settingsBtn = $("openSettingsBtn");
+  if(settingsBtn) settingsBtn.classList.toggle("nav-active",
+    overlayStack.some(function(o){ return o.id === "settingsOverlay"; }));
+  if(typeof updateProfileChips === "function") updateProfileChips();
+  var sideBadge = $("sideGamesBadge");
+  if(sideBadge) sideBadge.textContent = "🏆 " + uxGamesDone() + " ခု ∞";
+  uxUpdateFab();
+}
+function uxNavGo(dest){
+  uxVibrate(8);
+  if(dest === "chat"){ showChatView(); renderAll(); }
+  else if(dest === "chars"){ showToolsView("chars"); }
+  else if(dest === "tools"){ showToolsView(uxToolTab === "chars" ? "image" : uxToolTab); }
+  else if(dest === "rooms"){ openRoomCreator(); }
+  else if(dest === "games"){ showGamesView(); }
+  else if(dest === "profile"){ showProfileView(); }
+  else if(dest === "settings"){ openSettings(); }
+}
+
+/* ---------- back-button behavior (Android / browser) ---------- */
+var uxArmed = false, uxInPop = false;
+function uxBackable(){
+  return currentView !== "chat" || overlayStack.length > 0 || sidebarOpenMobile();
+}
+function uxArm(){
+  if(uxArmed || uxInPop) return;
+  try{ history.pushState({ ux:1 }, ""); uxArmed = true; }
+  catch(e){ uxArmed = false; }
+}
+function uxMaybeDisarm(){
+  /* Intentionally keep the armed history entry: calling history.back()
+     programmatically races with a following pushState (e.g. closing the
+     sidebar straight into Settings). A back press in the base state is
+     consumed once by the popstate handler below, then disarmed. */
+}
+window.addEventListener("popstate", function(){
+  if(!uxArmed) return;
+  uxArmed = false;
+  uxInPop = true;
+  try{
+    if(overlayStack.length){
+      var top = overlayStack[overlayStack.length - 1].id;
+      if(top === "modalOverlay") closeModal();
+      else if(top === "settingsOverlay") closeSettings();
+      else closeOverlay(top);
+    } else if(sidebarOpenMobile()){
+      closeSidebar();
+    } else if(currentView === "games" || currentView === "tools" || currentView === "profile"){
+      showChatView(); renderAll();
+    }
+  } finally { uxInPop = false; }
+  if(uxBackable()) uxArm();
+  uxSyncNav();
+});
+
+/* ---------- view wrappers: entrance motion + nav + history ---------- */
+function uxAnimateView(el){
+  if(!el || uxReducedMotion) return;
+  el.classList.remove("view-in");
+  void el.offsetWidth;
+  el.classList.add("view-in");
+}
+var uxShowGames = showGamesView;
+showGamesView = function(){
+  var prev = currentView;
+  uxShowGames();
+  if(prev !== "games"){ uxAnimateView($("gamesView")); $("gamesView").scrollTop = 0; }
+  uxArm(); uxSyncNav();
+};
+var uxShowTools = showToolsView;
+showToolsView = function(tab){
+  var prev = currentView;
+  uxShowTools(tab);
+  if(prev !== "tools"){ uxAnimateView($("toolsView")); $("toolsView").scrollTop = 0; }
+  uxArm(); uxSyncNav();
+};
+var uxShowChat = showChatView;
+showChatView = function(){
+  uxShowChat();
+  uxMaybeDisarm(); uxSyncNav();
+};
+var uxSwitchToolTab = switchToolTab;
+switchToolTab = function(tab){
+  uxToolTab = tab;
+  uxSwitchToolTab(tab);
+  var panel = document.querySelector('[data-tool-panel="' + tab + '"]');
+  if(panel && !uxReducedMotion){
+    panel.classList.remove("panel-in"); void panel.offsetWidth;
+    panel.classList.add("panel-in");
+  }
+  uxSyncNav();
+};
+var uxOpenOverlay = openOverlay;
+openOverlay = function(id, focusEl){
+  uxOpenOverlay(id, focusEl);
+  uxArm(); uxSyncNav();
+};
+var uxCloseOverlay = closeOverlay;
+closeOverlay = function(id){
+  uxCloseOverlay(id);
+  uxMaybeDisarm(); uxSyncNav();
+};
+var uxOpenSidebar = openSidebar;
+openSidebar = function(){ uxOpenSidebar(); uxArm(); };
+var uxCloseSidebar = closeSidebar;
+closeSidebar = function(skipFocus){
+  uxCloseSidebar(skipFocus);
+  uxMaybeDisarm();
+};
+
+/* ---------- header wrapper: avatar + nav sync ---------- */
+var uxRenderHeader = renderHeader;
+renderHeader = function(){
+  uxRenderHeader();
+  var av = $("topAvatar");
+  if(av){
+    if(currentView === "games"){
+      av.textContent = "🎮";
+      av.style.background = "linear-gradient(135deg,var(--accent),var(--accent2))";
+    } else if(currentView === "tools"){
+      av.textContent = "🧰";
+      av.style.background = "linear-gradient(135deg,var(--accent),var(--accent2))";
+    } else {
+      var chat = activeChat();
+      av.textContent = chat.initial;
+      av.style.background = chat.color;
+    }
+  }
+  uxSyncNav();
+};
+
+/* ---------- chat list: relative time + empty-state action ---------- */
+function uxRelTime(ts){
+  var d = new Date(ts), now = new Date();
+  if(d.toDateString() === now.toDateString()) return fmtTime(ts);
+  var y = new Date(now); y.setDate(now.getDate() - 1);
+  if(d.toDateString() === y.toDateString()) return "မနေ့က";
+  return d.getDate() + "/" + (d.getMonth() + 1) +
+    (d.getFullYear() !== now.getFullYear() ? "/" + d.getFullYear() : "");
+}
+var uxRenderChatList = renderChatList;
+renderChatList = function(){
+  uxRenderChatList();
+  Array.prototype.forEach.call($("chatList").querySelectorAll("[data-chat]"), function(btn){
+    var chat = state.chats.find(function(c){ return c.id === btn.getAttribute("data-chat"); });
+    var meta = btn.querySelector(".meta");
+    if(chat && meta && !meta.querySelector(".chat-time")){
+      var t = document.createElement("span");
+      t.className = "chat-time";
+      t.textContent = uxRelTime(chat.updatedAt);
+      meta.appendChild(t);
+    }
+  });
+  var note = $("chatList").querySelector(".empty-note");
+  if(note && !note.querySelector(".empty-action")){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn small primary empty-action";
+    if(chatSearch){
+      b.textContent = "ရှာဖွေမှု ရှင်းရန်";
+      b.addEventListener("click", function(){
+        $("chatSearch").value = "";
+        $("chatSearch").dispatchEvent(new Event("input", { bubbles:true }));
+      });
+    } else {
+      b.textContent = "＋ Chat အသစ် စရန်";
+      b.addEventListener("click", function(){ newChat(PRESETS[0]); });
+    }
+    note.appendChild(document.createElement("br"));
+    note.appendChild(b);
+  }
+};
+
+/* ---------- messages: date separators, caret, entrance, FAB ---------- */
+var uxPrevChatId = null, uxPrevMsgCount = 0, uxFabNew = false, uxTypingTimer = null;
+function uxDistFromBottom(){
+  var box = $("messages");
+  return box.scrollHeight - box.scrollTop - box.clientHeight;
+}
+function uxUpdateFab(){
+  var fab = $("scrollFab");
+  if(!fab) return;
+  var dist = uxDistFromBottom();
+  if(dist <= 80) uxFabNew = false;
+  fab.hidden = currentView !== "chat" || dist <= 300 || !activeChat().messages.length;
+  var badge = $("scrollFabBadge");
+  if(badge) badge.hidden = !uxFabNew;
+}
+function uxDayLabel(ts){
+  var d = new Date(ts), now = new Date();
+  if(d.toDateString() === now.toDateString()) return "ယနေ့";
+  var y = new Date(now); y.setDate(now.getDate() - 1);
+  if(d.toDateString() === y.toDateString()) return "မနေ့က";
+  try{
+    return d.toLocaleDateString([], { day:"numeric", month:"short",
+      year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  }catch(e){ return uxRelTime(ts); }
+}
+var uxRenderMessages = renderMessages;
+renderMessages = function(keepScroll){
+  var nearBottomBefore = uxDistFromBottom() < 160;
+  uxRenderMessages(keepScroll);
+  var chat = activeChat(), wrap = $("msgWrap");
+  var msgs = wrap.querySelectorAll(".msg");
+  var prevDay = null;
+  for(var i = 0; i < msgs.length; i++){
+    var m = chat.messages[i];
+    if(!m) break;
+    msgs[i].setAttribute("tabindex", "-1");
+    var dayKey = new Date(m.ts || Date.now()).toDateString();
+    if(dayKey !== prevDay){
+      prevDay = dayKey;
+      var sep = document.createElement("div");
+      sep.className = "date-sep";
+      sep.setAttribute("aria-hidden", "true");
+      var lab = document.createElement("span");
+      lab.textContent = uxDayLabel(m.ts || Date.now());
+      sep.appendChild(lab);
+      msgs[i].parentNode.insertBefore(sep, msgs[i]);
+    }
+    if(m.streaming){
+      msgs[i].classList.add("is-streaming");
+      var md = msgs[i].querySelector(".md");
+      if(md && m.text && !md.querySelector(".stream-caret")){
+        var caret = document.createElement("span");
+        caret.className = "stream-caret";
+        caret.setAttribute("aria-hidden", "true");
+        md.appendChild(caret);
+      }
+      var typing = msgs[i].querySelector(".typing");
+      if(typing && !msgs[i].querySelector(".typing-label")){
+        var tl = document.createElement("span");
+        tl.className = "typing-label";
+        tl.innerHTML = "စဉ်းစားနေပါတယ်… <span class=\"elapsed\"></span>";
+        typing.parentNode.insertBefore(tl, typing.nextSibling);
+      }
+    }
+  }
+  if(uxPrevChatId === chat.id && chat.messages.length > uxPrevMsgCount){
+    var n = Math.min(2, chat.messages.length - uxPrevMsgCount);
+    for(var k = 1; k <= n; k++){
+      if(msgs[msgs.length - k]) msgs[msgs.length - k].classList.add("msg-in");
+    }
+    if(uxDistFromBottom() > 300) uxFabNew = true;
+  }
+  uxPrevChatId = chat.id;
+  uxPrevMsgCount = chat.messages.length;
+  if(chat.messages.length && (!keepScroll || nearBottomBefore)){
+    $("messages").scrollTop = $("messages").scrollHeight;
+  }
+  /* onboarding: progress chip + no-key games shortcut */
+  var card = wrap.querySelector(".setup-card");
+  if(card && !card.querySelector(".ux-setup-extra")){
+    var chip = document.createElement("span");
+    chip.className = "setup-progress";
+    chip.textContent = "🚀 စသုံးရန် လမ်းညွှန် — အဆင့် ၃ ဆင့်ပဲ လိုပါတယ်";
+    card.insertBefore(chip, card.firstChild);
+    var extra = document.createElement("div");
+    extra.className = "ux-setup-extra";
+    extra.innerHTML = "<span>Key မထည့်ရသေးလည်း mini game ၄ ခုကို အလကား ဆော့လို့ရပါတယ်။</span>";
+    var gb = document.createElement("button");
+    gb.type = "button";
+    gb.className = "btn";
+    gb.textContent = "🎮 ဂိမ်းများ ဆော့ရန်";
+    gb.addEventListener("click", showGamesView);
+    extra.appendChild(gb);
+    card.appendChild(extra);
+  }
+  /* typing elapsed timer */
+  var hasTyping = !!wrap.querySelector(".typing-label");
+  if(hasTyping && !uxTypingTimer){
+    uxTypingTimer = setInterval(function(){
+      var el = document.querySelector(".typing-label .elapsed");
+      var gen = generations[activeChat().id];
+      if(!el || !gen){
+        clearInterval(uxTypingTimer); uxTypingTimer = null; return;
+      }
+      var secs = Math.max(0, Math.floor((Date.now() - gen.startedAt) / 1000));
+      el.textContent = secs >= 3 ? "(" + secs + " စက္ကန့်)" : "";
+    }, 500);
+  } else if(!hasTyping && uxTypingTimer){
+    clearInterval(uxTypingTimer); uxTypingTimer = null;
+  }
+  uxUpdateFab();
+};
+
+/* ---------- composer: empty-send state, char count, focus ---------- */
+var uxUpdateSendButton = updateSendButton;
+updateSendButton = function(){
+  uxUpdateSendButton();
+  var btn = $("sendBtn"), input = $("input");
+  if(!btn || !input) return;
+  var busy = isGenerating(state.activeId);
+  var empty = !input.value.trim();
+  btn.classList.toggle("is-empty", !busy && empty);
+  if(!busy && empty) btn.disabled = true;
+};
+function uxPlaceholder(){
+  var input = $("input");
+  if(!input) return;
+  input.placeholder = isMobileLayout()
+    ? "မေးခွန်းရေးပါ…"
+    : "မေးခွန်းရေးပါ… (မြန်မာလို မေးလို့ရပါတယ်)";
+}
+function uxCharCount(){
+  var el = $("charCount"), input = $("input");
+  if(!el || !input) return;
+  var n = input.value.length;
+  el.textContent = n ? " · စာလုံး " + n.toLocaleString() : "";
+}
+var uxSubmitInput = submitInput;
+submitInput = function(){
+  var wasBusy = isGenerating(state.activeId);
+  uxSubmitInput();
+  uxCharCount();
+  updateSendButton();
+  if(wasBusy) uxVibrate(20);
+  else if($("input").value === "") uxVibrate(10);
+  var input = $("input");
+  if(document.activeElement !== input && currentView === "chat" && !overlayStack.length){
+    try{ input.focus({ preventScroll:true }); }catch(e){ input.focus(); }
+  }
+};
+
+/* ---------- message tap / long-press action sheet ---------- */
+var uxSheetReturnFocus = null;
+function uxOpenMsgSheet(article){
+  var wrap = $("msgWrap");
+  var msgs = Array.prototype.slice.call(wrap.querySelectorAll(".msg"));
+  var idx = msgs.indexOf(article);
+  var chat = activeChat();
+  var m = chat.messages[idx];
+  if(!m) return;
+  var actions = article.querySelectorAll(".actions .act-btn");
+  if(!actions.length) return;
+  uxSheetReturnFocus = article;
+  $("msgSheetTitle").textContent =
+    (m.role === "user" ? "သင့် message" : (m.speakerName || chat.title) + " ရဲ့ အဖြေ") +
+    " · " + fmtTime(m.ts);
+  var box = $("msgSheetActions");
+  box.innerHTML = "";
+  Array.prototype.forEach.call(actions, function(orig){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = orig.innerHTML;
+    b.addEventListener("click", function(){
+      uxCloseMsgSheet();
+      orig.click();
+    });
+    box.appendChild(b);
+  });
+  $("msgSheetScrim").hidden = false;
+  $("msgSheet").hidden = false;
+  uxVibrate(15);
+  var first = box.querySelector("button");
+  if(first) first.focus();
+}
+function uxCloseMsgSheet(){
+  if($("msgSheet").hidden) return;
+  $("msgSheet").hidden = true;
+  $("msgSheetScrim").hidden = true;
+  if(uxSheetReturnFocus && document.contains(uxSheetReturnFocus)){
+    try{ uxSheetReturnFocus.focus({ preventScroll:true }); }catch(e){}
+  }
+  uxSheetReturnFocus = null;
+}
+
+/* ---------- games: progress ring, confetti, win/lose feedback ---------- */
+function uxBuildProgressRing(){
+  var host = document.querySelector(".games-progress");
+  if(!host || host.querySelector(".progress-ring")) return;
+  var main = document.createElement("div");
+  main.className = "gp-main";
+  while(host.firstChild) main.appendChild(host.firstChild);
+  var ring = document.createElement("div");
+  ring.className = "progress-ring";
+  ring.setAttribute("aria-hidden", "true");
+  ring.title = "ပြီးစီးသော အဆင့်စုစုပေါင်း — နောက် milestone အထိ တိုးတက်မှု";
+  ring.innerHTML =
+    '<svg width="62" height="62" viewBox="0 0 62 62">' +
+    '<defs><linearGradient id="uxRingGrad" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#2dd4bf"/>' +
+    "</linearGradient></defs>" +
+    '<circle class="ring-bg" cx="31" cy="31" r="26" fill="none" stroke-width="7"/>' +
+    '<circle class="ring-fg" cx="31" cy="31" r="26" fill="none" stroke-width="7" ' +
+    'stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg>' +
+    '<span class="ring-label">🏆0</span>';
+  host.appendChild(ring);
+  host.appendChild(main);
+}
+var uxRenderLevelUI = renderLevelUI;
+renderLevelUI = function(){
+  uxRenderLevelUI();
+  var done = uxGamesDone();
+  var fg = document.querySelector(".progress-ring .ring-fg");
+  var label = document.querySelector(".progress-ring .ring-label");
+  var milestonePct = done === 0 ? 0 : ((done % 10) / 10 || 1);
+  if(fg) fg.style.strokeDashoffset = String(163.4 * (1 - milestonePct));
+  if(label) label.textContent = "🏆" + done;
+  uxSyncNav();
+};
+function uxConfetti(){
+  if(uxReducedMotion) return;
+  var canvas = document.createElement("canvas");
+  canvas.id = "confettiCanvas";
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext("2d");
+  var colors = ["#7c6cff", "#2dd4bf", "#fbbf24", "#fb7185", "#5b8cff"];
+  var parts = [];
+  for(var i = 0; i < 90; i++){
+    parts.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.35,
+      w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      vy: 2.2 + Math.random() * 3.2, vx: -1.4 + Math.random() * 2.8,
+      rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+      color: colors[i % colors.length]
+    });
+  }
+  var start = Date.now();
+  (function frame(){
+    var t = Date.now() - start;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    parts.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - t / 1700);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    if(t < 1750) requestAnimationFrame(frame);
+    else canvas.remove();
+  })();
+}
+var uxCompleteLevel = completeLevel;
+completeLevel = function(game, level){
+  var firstClear = uxCompleteLevel(game, level);
+  uxVibrate([30, 40, 30]);
+  uxConfetti();
+  setTimeout(function(){
+    var btn = document.querySelector(
+      '[data-levels="' + game + '"] [data-level="' + level + '"]');
+    if(btn) btn.classList.add("just-done");
+  }, 60);
+  uxSyncNav();
+  return firstClear;
+};
+function uxWatchGameStatus(){
+  ["memStatus", "snakeStatus", "typStatus", "quizStatus"].forEach(function(id){
+    var el = $(id);
+    if(!el || !window.MutationObserver) return;
+    new MutationObserver(function(){
+      var text = el.textContent || "";
+      var win = /🎉|🏆/.test(text);
+      var lose = /မပြီးသေးပါ|မအောင်သေးပါ|မမီသေးပါ/.test(text);
+      el.classList.toggle("win", win);
+      el.classList.toggle("lose", lose);
+      if(lose) uxVibrate(70);
+      else if(/တူညီပါပြီ/.test(text)) uxVibrate(12);
+      else if(/^✓ မှန်ပါတယ်/.test(text)) uxVibrate(15);
+      else if(/^✗ မှားပါတယ်/.test(text)) uxVibrate(45);
+    }).observe(el, { childList:true, characterData:true, subtree:true });
+  });
+}
+
+/* ---------- image generation skeleton ---------- */
+var uxGenerateImage = generateImage;
+generateImage = async function(){
+  var ready = $("imagePrompt").value.trim() && navigator.onLine && getKey();
+  if(!ready){ return uxGenerateImage(); }
+  var grid = $("galleryGrid");
+  var note = grid.querySelector(".empty-note");
+  if(note) note.remove();
+  var sk = document.createElement("div");
+  sk.className = "gallery-item ux-skeleton";
+  sk.setAttribute("aria-hidden", "true");
+  sk.innerHTML = '<div class="sk-img"></div><div class="cap">🎨 ပုံထုတ်နေပါတယ်…</div>';
+  grid.insertBefore(sk, grid.firstChild);
+  var btn = $("genImageBtn");
+  var oldLabel = btn.textContent;
+  btn.textContent = "⏳ ထုတ်နေပါတယ်…";
+  try{ await uxGenerateImage(); }
+  finally{
+    sk.remove();
+    btn.textContent = oldLabel;
+    renderGallery();
+  }
+};
+
+/* ---------- busy spinners on status lines ---------- */
+function uxWatchStatusLines(){
+  if(!window.MutationObserver) return;
+  ["imageStatus", "docStatus", "keyStatus", "modelStatus", "genStatus"].forEach(function(id){
+    var el = $(id);
+    if(!el) return;
+    new MutationObserver(function(){
+      el.classList.toggle("busy", /နေပါတယ်…/.test(el.textContent || ""));
+    }).observe(el, { childList:true, characterData:true, subtree:true });
+  });
+}
+
+/* ---------- settings: group headings, search, jump chips ---------- */
+var uxSetGroups = [];   /* [{heading, blocks:[], jump}] */
+function uxSettingsSetup(){
+  var sheet = document.querySelector("#settingsOverlay .sheet");
+  if(!sheet) return;
+  function headingBefore(el, text, jump){
+    if(!el) return null;
+    var h = document.createElement("h3");
+    h.className = "group-title ux-group";
+    h.textContent = text;
+    if(jump) h.setAttribute("data-set-jump-target", jump);
+    el.parentNode.insertBefore(h, el);
+    return h;
+  }
+  headingBefore(sheet.querySelector(".privacy"), "🔑 API key နှင့် privacy", "key");
+  headingBefore($("ttsRateSelect").closest(".field"), "🔊 အသံ (voice)", null);
+  headingBefore($("modelSelect").closest(".field"), "🤖 Model", "model");
+  var genH = null, safetyH = null;
+  Array.prototype.forEach.call(sheet.querySelectorAll("h3.group-title"), function(h){
+    if(/Generation/.test(h.textContent)) genH = h;
+    if(/Safety/.test(h.textContent)) safetyH = h;
+  });
+  if(genH) genH.setAttribute("data-set-jump-target", "generation");
+  if(safetyH) safetyH.setAttribute("data-set-jump-target", "safety");
+  headingBefore($("themeSelect").closest(".field"), "🎨 အသွင်အပြင်", "theme");
+  headingBefore($("exportBtn").closest(".field"), "💾 Backup နှင့် data", "backup");
+  /* group the sheet blocks under their headings */
+  var current = null;
+  Array.prototype.forEach.call(sheet.children, function(el){
+    if(el.id === "settingsTitle" || el.classList.contains("sub") ||
+       el.hasAttribute("data-ux-keep")){
+      el.setAttribute("data-ux-keep", "1");
+      return;
+    }
+    if(el.tagName === "H3" && el.classList.contains("group-title")){
+      current = { heading:el, blocks:[] };
+      uxSetGroups.push(current);
+      return;
+    }
+    if(current) current.blocks.push(el);
+  });
+  var last = uxSetGroups[uxSetGroups.length - 1];
+  if(last && last.blocks.length){
+    /* keep the final close/wipe row always visible */
+    var tail = last.blocks[last.blocks.length - 1];
+    if(tail.classList.contains("btn-row") && $("closeSettingsBtn") &&
+       tail.contains($("closeSettingsBtn"))){
+      last.blocks.pop();
+      tail.setAttribute("data-ux-keep", "1");
+    }
+  }
+  $("settingsSearch").addEventListener("input", function(){
+    uxSettingsFilter(this.value.trim().toLowerCase());
+  });
+  Array.prototype.forEach.call(sheet.querySelectorAll("[data-set-jump]"), function(chip){
+    chip.addEventListener("click", function(){
+      $("settingsSearch").value = "";
+      uxSettingsFilter("");
+      var target = sheet.querySelector(
+        '[data-set-jump-target="' + chip.getAttribute("data-set-jump") + '"]');
+      if(target){
+        target.scrollIntoView({ behavior: uxReducedMotion ? "auto" : "smooth",
+          block:"start" });
+      }
+    });
+  });
+}
+function uxSettingsFilter(q){
+  var anyVisible = false;
+  uxSetGroups.forEach(function(g){
+    var headingMatch = !q || g.heading.textContent.toLowerCase().indexOf(q) !== -1;
+    var blockMatch = g.blocks.map(function(b){
+      return !q || b.textContent.toLowerCase().indexOf(q) !== -1;
+    });
+    var groupVisible = headingMatch || blockMatch.some(Boolean);
+    g.heading.classList.toggle("set-hidden", !groupVisible);
+    g.blocks.forEach(function(b, i){
+      var show = !q ? true
+        : (b.tagName === "HR" ? false : (headingMatch || blockMatch[i]));
+      b.classList.toggle("set-hidden", !show);
+    });
+    if(groupVisible) anyVisible = true;
+  });
+  $("settingsNoResult").hidden = anyVisible || !q;
+}
+var uxOpenSettings = openSettings;
+openSettings = function(){
+  uxOpenSettings();
+  var search = $("settingsSearch");
+  if(search && search.value){ search.value = ""; uxSettingsFilter(""); }
+  var sheet = document.querySelector("#settingsOverlay .sheet");
+  if(sheet) sheet.scrollTop = 0;
+  if(!getKey()){
+    var keyInput = $("keyInput");
+    keyInput.classList.remove("key-pulse");
+    void keyInput.offsetWidth;
+    keyInput.classList.add("key-pulse");
+  }
+};
+
+/* ---------- init (DOM is parsed; main init runs on DOMContentLoaded) ---------- */
+(function uxInit(){
+  uxBuildProgressRing();
+  uxSettingsSetup();
+  uxWatchGameStatus();
+  uxWatchStatusLines();
+  /* sidebar games badge */
+  var gamesBtn = $("openGamesBtn");
+  if(gamesBtn && !$("sideGamesBadge")){
+    var b = document.createElement("span");
+    b.className = "side-badge";
+    b.id = "sideGamesBadge";
+    b.textContent = "🏆 0 ခု ∞";
+    gamesBtn.appendChild(b);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#bottomNav [data-nav]"), function(btn){
+    btn.addEventListener("click", function(){ uxNavGo(btn.getAttribute("data-nav")); });
+  });
+  var keyStatusBtn = $("keyStatusBtn");
+  if(keyStatusBtn) keyStatusBtn.addEventListener("click", function(){
+    closeSidebar(true); openSettings();
+  });
+  var chip = $("modelChip");
+  if(chip){
+    chip.setAttribute("role", "button");
+    chip.setAttribute("tabindex", "0");
+    chip.setAttribute("aria-label", "Model ပြောင်းရန် ဆက်တင် ဖွင့်ရန်");
+    chip.title = "Model ပြောင်းရန် နှိပ်ပါ";
+    function openModelSettings(){
+      openSettings();
+      var target = document.querySelector('[data-set-jump-target="model"]');
+      if(target) setTimeout(function(){ target.scrollIntoView({ block:"start" }); }, 80);
+    }
+    chip.addEventListener("click", openModelSettings);
+    chip.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openModelSettings(); }
+    });
+  }
+  /* composer */
+  window.addEventListener("resize", uxPlaceholder);
+  $("input").addEventListener("input", function(){
+    uxCharCount();
+    updateSendButton();
+  });
+  /* scroll FAB */
+  var fab = $("scrollFab");
+  if(fab) fab.addEventListener("click", function(){
+    var box = $("messages");
+    uxFabNew = false;
+    box.scrollTo({ top:box.scrollHeight,
+      behavior: uxReducedMotion ? "auto" : "smooth" });
+    uxUpdateFab();
+  });
+  var fabTick = false;
+  $("messages").addEventListener("scroll", function(){
+    if(fabTick) return;
+    fabTick = true;
+    requestAnimationFrame(function(){ fabTick = false; uxUpdateFab(); });
+  }, { passive:true });
+  /* message tap / long-press */
+  var wrap = $("msgWrap");
+  var pressTimer = null, pressX = 0, pressY = 0, pressArticle = null, pressFired = false;
+  function clearPress(){
+    if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    pressArticle = null;
+  }
+  wrap.addEventListener("pointerdown", function(e){
+    if(e.target.closest("button, a, input, textarea, select")) return;
+    var article = e.target.closest(".msg");
+    if(!article) return;
+    pressArticle = article;
+    pressFired = false;
+    pressX = e.clientX; pressY = e.clientY;
+    pressTimer = setTimeout(function(){
+      pressFired = true;
+      if(pressArticle) uxOpenMsgSheet(pressArticle);
+      clearPress();
+      setTimeout(function(){ pressFired = false; }, 700);
+    }, 480);
+  });
+  wrap.addEventListener("pointermove", function(e){
+    if(pressTimer && (Math.abs(e.clientX - pressX) > 12 ||
+       Math.abs(e.clientY - pressY) > 12)) clearPress();
+  });
+  wrap.addEventListener("pointerup", clearPress);
+  wrap.addEventListener("pointercancel", clearPress);
+  wrap.addEventListener("contextmenu", function(e){
+    if(pressFired || (e.pointerType === "touch" && e.target.closest(".msg"))){
+      e.preventDefault();
+    }
+  });
+  wrap.addEventListener("click", function(e){
+    if(pressFired){ pressFired = false; return; }
+    if(e.target.closest("button, a, input, textarea, select")) return;
+    var article = e.target.closest(".msg");
+    Array.prototype.forEach.call(wrap.querySelectorAll(".msg.show-actions"), function(el){
+      if(el !== article) el.classList.remove("show-actions");
+    });
+    if(article) article.classList.toggle("show-actions");
+  });
+  $("msgSheetCancel").addEventListener("click", uxCloseMsgSheet);
+  $("msgSheetScrim").addEventListener("click", uxCloseMsgSheet);
+  document.addEventListener("keydown", function(e){
+    if($("msgSheet").hidden) return;
+    if(e.key === "Escape") uxCloseMsgSheet();
+    else if(e.key === "Tab"){
+      var items = Array.prototype.filter.call(
+        $("msgSheet").querySelectorAll("button:not([disabled])"),
+        function(el){ return el.offsetParent !== null; });
+      if(!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if(e.shiftKey && document.activeElement === first){
+        e.preventDefault(); last.focus();
+      } else if(!e.shiftKey && document.activeElement === last){
+        e.preventDefault(); first.focus();
+      }
+    }
+  });
+  /* edge swipe: open/close the mobile sidebar */
+  var swipeX = null, swipeY = null, swipeFromEdge = false;
+  document.addEventListener("touchstart", function(e){
+    if(!isMobileLayout() || overlayStack.length || !$("msgSheet").hidden){
+      swipeX = null; return;
+    }
+    var t = e.touches[0];
+    if(e.target.closest("input, textarea, select, canvas, .dpad, .memory-grid, #bottomNav")){
+      swipeX = null; return;
+    }
+    swipeX = t.clientX; swipeY = t.clientY;
+    swipeFromEdge = t.clientX <= 26;
+  }, { passive:true });
+  document.addEventListener("touchend", function(e){
+    if(swipeX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+    swipeX = null;
+    if(Math.abs(dy) > 60) return;
+    if(swipeFromEdge && dx > 72 && !sidebarOpenMobile()) openSidebar();
+    else if(sidebarOpenMobile() && dx < -72) closeSidebar();
+  }, { passive:true });
+  /* keyboard open: hide bottom nav so the composer keeps the space */
+  function uxKeyboardCheck(){
+    var vv = window.visualViewport;
+    var kb = vv ? (window.innerHeight - vv.height - vv.offsetTop) > 140 : false;
+    document.body.classList.toggle("kb-open", kb);
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", uxKeyboardCheck);
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    uxSyncNav();
+    uxCharCount();
+    updateSendButton();
+    /* first-run hint (mobile only, once): dismissible banner, never
+       covering the composer or bottom navigation */
+    try{
+      if(isMobileLayout() && !localStorage.getItem(LS_UX)){
+        localStorage.setItem(LS_UX, "1");
+        var hint = document.createElement("div");
+        hint.className = "banner";
+        hint.id = "uxHintBanner";
+        hint.setAttribute("role", "note");
+        var hintText = document.createElement("span");
+        hintText.textContent = "👋 အောက်ခြေ မီနူးကနေ Chat · Character · Room · ဂိမ်း · Profile · ကိရိယာ · ဆက်တင် ပြောင်းလို့ရပါတယ်။ ဘယ်ဘက်အစွန်းက ပွတ်ဆွဲရင် chat စာရင်း ပွင့်ပါမယ်။";
+        var hintClose = document.createElement("button");
+        hintClose.type = "button";
+        hintClose.className = "btn small primary";
+        hintClose.textContent = "သိပါပြီ";
+        hintClose.setAttribute("aria-label", "လမ်းညွှန် ပိတ်ရန်");
+        hintClose.addEventListener("click", function(){ hint.remove(); });
+        hint.appendChild(hintText);
+        hint.appendChild(hintClose);
+        var composer = $("composer");
+        composer.insertBefore(hint, composer.firstChild);
+      }
+    }catch(e){}
+    uxPlaceholder();
+  });
+})();
+
+
+/* ============================================================
+   Profile & level badges (additive module).
+   Player level/XP and badges are DERIVED from real progress:
+   levels cleared in the 4 mini games + AI adventure chapters.
+   Only the display name, avatar, badge earned-dates and play
+   days are stored (own localStorage key), ready to carry over
+   to a future account. Nothing here uploads anything.
+   ============================================================ */
+/* PROFILE-PURE-START (no DOM / storage: unit-tested as-is) */
+var PROFILE_TIERS = [
+  { name:"ကြေး",        en:"Bronze",      c1:"#e0a05c", c2:"#8a5322" },
+  { name:"ငွေ",          en:"Silver",      c1:"#eef1f6", c2:"#8b96a8" },
+  { name:"ရွှေ",         en:"Gold",        c1:"#ffd75e", c2:"#c98a0e" },
+  { name:"ပလက်တီနမ်",   en:"Platinum",    c1:"#bfe9ff", c2:"#4f9fd0" },
+  { name:"စိန်",         en:"Diamond",     c1:"#a5f3fc", c2:"#818cf8" },
+  { name:"မာစတာ",       en:"Master",      c1:"#d8b4fe", c2:"#7c3aed" },
+  { name:"ဂရင်းမာစတာ",  en:"Grandmaster", c1:"#fda4af", c2:"#be123c" },
+  { name:"ဒဏ္ဍာရီ",      en:"Legend",      c1:"#fdba74", c2:"#c2410c" },
+  { name:"မစ်သစ်",       en:"Mythic",      c1:"#6ee7b7", c2:"#047857" },
+  { name:"စကြဝဠာ",      en:"Cosmic",      c1:"#f0abfc", c2:"#a21caf" }
+];
+function tierForMilestone(m){
+  m = Math.max(1, Math.floor(m) || 1);
+  if(m <= PROFILE_TIERS.length) return PROFILE_TIERS[m - 1];
+  var hue = (m * 47) % 360;
+  return { name:"စကြဝဠာ ∞" + m, en:"Cosmic ∞" + m,
+           c1:"hsl(" + hue + ",90%,72%)", c2:"hsl(" + ((hue + 60) % 360) + ",85%,45%)" };
+}
+/* XP: clearing level L of a game is worth 10 + L, so a game with
+   c levels cleared contributes 10c + c(c+1)/2. One adventure
+   chapter is worth 15 XP. */
+function xpForCompleted(c){
+  c = Math.max(0, Math.floor(c) || 0);
+  return 10 * c + c * (c + 1) / 2;
+}
+function xpToReachLevel(level){
+  var x = Math.max(0, Math.floor(level) - 1);
+  return 100 * x + 20 * x * x;
+}
+function playerLevelFromXp(xp){
+  xp = Math.max(0, Number(xp) || 0);
+  var x = (-100 + Math.sqrt(10000 + 80 * xp)) / 40;
+  var level = Math.floor(x) + 1;
+  while(xpToReachLevel(level + 1) <= xp) level++;
+  while(level > 1 && xpToReachLevel(level) > xp) level--;
+  return level;
+}
+function playerTitle(level){
+  if(level >= 30) return "🌌 စကြဝဠာ အဆင့် ကစားသမား";
+  if(level >= 20) return "👑 ဒဏ္ဍာရီ ကစားသမား";
+  if(level >= 14) return "🏆 ဂရင်းမာစတာ";
+  if(level >= 10) return "💎 မာစတာ";
+  if(level >= 7)  return "⭐ ကျွမ်းကျင် ကစားသမား";
+  if(level >= 4)  return "🎮 ကစားသမား";
+  if(level >= 2)  return "🌱 တက်သစ်စ ကစားသမား";
+  return "🌱 အစပြုသူ";
+}
+function profileDateKey(d){
+  d = d || new Date();
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function streakFromDays(days, todayKey){
+  var set = {};
+  (days || []).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k)) set[k] = true; });
+  function shift(key, delta){
+    var p = key.split("-");
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + delta));
+    function q(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getUTCFullYear() + "-" + q(d.getUTCMonth() + 1) + "-" + q(d.getUTCDate());
+  }
+  var cursor = set[todayKey] ? todayKey : shift(todayKey, -1);
+  var current = 0;
+  while(set[cursor]){ current++; cursor = shift(cursor, -1); }
+  var sorted = Object.keys(set).sort(), best = 0, run = 0, prev = null;
+  sorted.forEach(function(k){
+    run = (prev && shift(prev, 1) === k) ? run + 1 : 1;
+    if(run > best) best = run;
+    prev = k;
+  });
+  return { current:current, best:best };
+}
+/* Thresholds earned so far plus the next locked one (endless). */
+function thresholdsUpToNext(base, step, value){
+  var list = [];
+  for(var i = 0; i < base.length; i++){
+    list.push(base[i]);
+    if(base[i] > value) return list;
+  }
+  while(list[list.length - 1] <= value) list.push(list[list.length - 1] + step);
+  return list;
+}
+var PROFILE_GAME_SHORT = { memory:"မှတ်ဉာဏ်", snake:"မြွေ", typing:"စာရိုက်", quiz:"ဉာဏ်စမ်း" };
+var PROFILE_GAME_ICON  = { memory:"🃏", snake:"🐍", typing:"⌨️", quiz:"🧠" };
+function badgeCatalog(stats){
+  var badges = [];
+  function add(id, group, icon, title, req, earned, tier, lvLabel){
+    badges.push({ id:id, group:group, icon:icon, title:title, req:req,
+                  earned:!!earned, tier:tier, lvLabel:lvLabel || "" });
+  }
+  /* per game: first clear + a milestone badge every 10 levels, endless */
+  ["memory","snake","typing","quiz"].forEach(function(game){
+    var c = Math.max(0, Math.floor(stats.completed[game]) || 0);
+    var name = PROFILE_GAME_SHORT[game], icon = PROFILE_GAME_ICON[game];
+    add(game + "-first", "games", icon, name + " ပထမဆုံး အောင်မြင်မှု",
+        name + " Level 1 ပြီးအောင် ဆော့ပါ", c >= 1, tierForMilestone(1), "Lv 1");
+    var earnedMs = Math.floor(c / 10);
+    for(var m = 1; m <= earnedMs + 1; m++){
+      var lv = m * 10, tier = tierForMilestone(m);
+      add(game + "-lv" + lv, "games", "🏅",
+          name + " Level " + lv + " " + tier.name + " badge",
+          name + " Level " + lv + " ပြီးအောင် ဆော့ပါ" +
+            (c < lv ? " (နောက် " + (lv - c) + " ခု လိုပါသေးတယ်)" : ""),
+          c >= lv, tier, "Lv " + lv);
+    }
+  });
+  /* overall totals */
+  thresholdsUpToNext([1,10,25,50,100,150,200,300,400,500,750,1000], 500, stats.total)
+    .forEach(function(t){
+      add("total-" + t, "total", "🏆", "စုစုပေါင်း Level " + t + " ခု ပြီးသူ",
+          "ဂိမ်း ၄ ခုပေါင်း Level " + t + " ခု ပြီးအောင် ဆော့ပါ" +
+            (stats.total < t ? " (နောက် " + (t - stats.total) + " ခု လိုပါသေးတယ်)" : ""),
+          stats.total >= t, tierForMilestone(Math.max(1, Math.round(t / 25))), t + " ခု");
+    });
+  /* all four games together */
+  var minCompleted = Math.min(stats.completed.memory || 0, stats.completed.snake || 0,
+                              stats.completed.typing || 0, stats.completed.quiz || 0);
+  thresholdsUpToNext([1,10,25,50,100], 50, minCompleted).forEach(function(t){
+    add("all4-" + t, "total", "🌈",
+        t === 1 ? "ဂိမ်းစုံ ကစားသူ" : "ဂိမ်း ၄ ခုလုံး Level " + t + " ရောက်သူ",
+        "ဂိမ်း ၄ ခုလုံးမှာ Level " + t + " ခုစီ ပြီးအောင် ဆော့ပါ",
+        minCompleted >= t, tierForMilestone(Math.max(1, Math.round(t / 10))), "၄ ခုလုံး");
+  });
+  /* AI adventure chapters */
+  thresholdsUpToNext([1,5,10,25,50,100], 100, stats.chapters).forEach(function(t){
+    add("adventure-" + t, "adventure", "⚔️",
+        t === 1 ? "စွန့်စားခန်း အစပြုသူ" : "ဇာတ်လမ်း အခန်း " + t + " ရောက်သူ",
+        "AI ဇာတ်လမ်း စွန့်စားခန်းမှာ အခန်း " + t + " ရောက်အောင် ဆော့ပါ" +
+          (stats.chapters < t ? " (နောက် " + (t - stats.chapters) + " ခန်း လိုပါသေးတယ်)" : ""),
+        stats.chapters >= t, tierForMilestone(Math.max(1, Math.round(t / 10))), "အခန်း " + t);
+  });
+  /* play-day streaks (best streak ever) */
+  thresholdsUpToNext([3,7,14,30,60,100,200,365], 365, stats.bestStreak).forEach(function(t){
+    add("streak-" + t, "streak", "🔥", t + " ရက် ဆက်တိုက် ဆော့သူ",
+        t + " ရက် ဆက်တိုက် နေ့တိုင်း Level တစ်ခု ပြီးအောင် ဆော့ပါ" +
+          (stats.bestStreak < t ? " (အကောင်းဆုံး ဆက်တိုက် " + stats.bestStreak + " ရက် ရောက်ထားပါတယ်)" : ""),
+        stats.bestStreak >= t, tierForMilestone(Math.max(1, Math.round(t / 7))), t + " ရက်");
+  });
+  /* player level milestones */
+  thresholdsUpToNext([5,10,15,20,25,30,40,50,75,100], 25, stats.playerLevel).forEach(function(t){
+    add("player-lv" + t, "player", "⭐", "Player Level " + t + " ရောက်သူ",
+        "XP စုပြီး Player Level " + t + " ရောက်အောင် လုပ်ပါ" +
+          (stats.playerLevel < t ? " (အခု Level " + stats.playerLevel + " ရောက်နေပါတယ်)" : ""),
+        stats.playerLevel >= t, tierForMilestone(Math.max(1, Math.round(t / 5))), "Lv " + t);
+  });
+  return badges;
+}
+function computeProfileStats(completed, chapters, bestStreak){
+  var total = 0, xp = 0;
+  ["memory","snake","typing","quiz"].forEach(function(g){
+    var c = Math.max(0, Math.floor(completed[g]) || 0);
+    total += c; xp += xpForCompleted(c);
+  });
+  chapters = Math.max(0, Math.floor(chapters) || 0);
+  xp += chapters * 15;
+  var level = playerLevelFromXp(xp);
+  return { completed:completed, total:total, chapters:chapters,
+           bestStreak:Math.max(0, Math.floor(bestStreak) || 0),
+           xp:xp, playerLevel:level,
+           xpInto:xp - xpToReachLevel(level),
+           xpNeed:xpToReachLevel(level + 1) - xpToReachLevel(level) };
+}
+/* PROFILE-PURE-END */
+
+var LS_PROFILE = "ai-studio-demo-profile-v1";
+var PROFILE_AVATARS = ["🦁","🐯","🦉","🦚","🐘","🦋","🌟","🔥","⚡","🎮","🏆","👑","🚀","🎭","🧠","⚔️"];
+var PROFILE_GROUPS = [
+  { id:"games",     title:"🎮 ဂိမ်းအလိုက် badge များ",
+    sub:"ဂိမ်းတစ်ခုချင်းစီမှာ ပထမဆုံး အောင်မြင်မှုနဲ့ Level ၁၀ ခုတိုင်း milestone badge ရပါမယ် — ကြေး → ငွေ → ရွှေ → ပလက်တီနမ် → စိန် → မာစတာ အဆင့်ဆင့် အဆုံးမရှိပါ။" },
+  { id:"total",     title:"🏆 စုစုပေါင်း badge များ",
+    sub:"ဂိမ်း ၄ ခုပေါင်း ပြီးတဲ့ Level အရေအတွက်နဲ့ ဂိမ်းစုံ ဆော့မှုအတွက် badge များပါ။" },
+  { id:"adventure", title:"⚔️ စွန့်စားခန်း badge များ",
+    sub:"AI ဇာတ်လမ်း စွန့်စားခန်း အခန်းတွေ ရောက်တိုင်း ရမယ့် badge များပါ။" },
+  { id:"streak",    title:"🔥 ဆက်တိုက်ဆော့ badge များ",
+    sub:"နေ့တိုင်း Level တစ်ခု ပြီးအောင် ဆော့ရင် streak တက်ပါမယ်။" },
+  { id:"player",    title:"⭐ Player Level badge များ",
+    sub:"XP စုပြီး Player Level တက်တိုင်း ရမယ့် badge များပါ။" }
+];
+function defaultProfile(){
+  return { name:"ကစားသမား", avatar:"🦁",
+           color:(typeof COLOR_CHOICES !== "undefined" && COLOR_CHOICES[0])
+             ? COLOR_CHOICES[0].value : "linear-gradient(135deg,#7c6cff,#2dd4bf)",
+           badges:{}, playDays:[], bestStreak:0, createdAt:Date.now() };
+}
+function sanitizeProfile(raw){
+  var out = defaultProfile();
+  if(!isObj(raw)) return out;
+  if(typeof raw.name === "string" && raw.name.trim())
+    out.name = raw.name.trim().slice(0, 40);
+  if(PROFILE_AVATARS.indexOf(raw.avatar) !== -1) out.avatar = raw.avatar;
+  if(typeof COLOR_CHOICES !== "undefined" &&
+     COLOR_CHOICES.some(function(c){ return c.value === raw.color; }))
+    out.color = raw.color;
+  if(isObj(raw.badges)){
+    Object.keys(raw.badges).slice(0, 2000).forEach(function(id){
+      var v = raw.badges[id];
+      if(/^[a-z0-9-]{1,60}$/.test(id) &&
+         (v === "legacy" || /^\d{4}-\d{2}-\d{2}$/.test(v))) out.badges[id] = v;
+    });
+  }
+  if(Array.isArray(raw.playDays)){
+    var seen = {};
+    raw.playDays.forEach(function(k){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)) seen[k] = true;
+    });
+    out.playDays = Object.keys(seen).sort().slice(-400);
+  }
+  out.bestStreak = Math.max(cleanScore(raw.bestStreak, 100000),
+                            streakFromDays(out.playDays, profileDateKey()).best);
+  if(isFinite(Number(raw.createdAt)) && Number(raw.createdAt) > 0)
+    out.createdAt = Number(raw.createdAt);
+  return out;
+}
+var profileFirstRun = false;
+var profileData = (function(){
+  try{
+    var raw = localStorage.getItem(LS_PROFILE);
+    if(raw === null){ profileFirstRun = true; return defaultProfile(); }
+    return sanitizeProfile(JSON.parse(raw));
+  }catch(e){ profileFirstRun = true; return defaultProfile(); }
+})();
+function saveProfile(){
+  try{ localStorage.setItem(LS_PROFILE, JSON.stringify(profileData)); }catch(e){}
+}
+function currentProfileStats(){
+  var completed = {};
+  GAME_IDS.forEach(function(g){ completed[g] = gameScores.levels[g].completed; });
+  return computeProfileStats(completed, adventureMaxChapter(), profileData.bestStreak);
+}
+/* Stamp earned badges that have no date yet. Backfilled badges
+   (earned before this feature / from an imported backup) are
+   marked "legacy" instead of inventing a date. */
+function syncBadges(announce, legacy){
+  var stats = currentProfileStats();
+  var catalog = badgeCatalog(stats);
+  var newly = [];
+  catalog.forEach(function(b){
+    if(b.earned && !profileData.badges[b.id]){
+      profileData.badges[b.id] = legacy ? "legacy" : profileDateKey();
+      newly.push(b);
+    }
+  });
+  if(newly.length) saveProfile();
+  if(announce && newly.length){
+    toast("🏅 Badge အသစ် ရပါပြီ — " + newly[0].title +
+      (newly.length > 1 ? " အပါအဝင် " + newly.length + " ခု" : "") +
+      " · Profile မှာ ကြည့်နိုင်ပါတယ်");
+    if(typeof uxVibrate === "function") uxVibrate([30, 60, 30]);
+  }
+  return { stats:stats, catalog:catalog, newly:newly };
+}
+function recordPlayDay(){
+  var today = profileDateKey();
+  if(profileData.playDays.indexOf(today) === -1){
+    profileData.playDays.push(today);
+    profileData.playDays = profileData.playDays.slice(-400);
+  }
+  var streak = streakFromDays(profileData.playDays, today);
+  if(streak.best > profileData.bestStreak) profileData.bestStreak = streak.best;
+  saveProfile();
+  return streak;
+}
+function updateProfileChips(){
+  if(typeof profileData === "undefined" || !profileData) return;
+  var stats = currentProfileStats();
+  var navBadge = $("navProfileBadge");
+  if(navBadge) navBadge.textContent = "Lv " + stats.playerLevel;
+  var pbAvatar = $("pbAvatar"), pbName = $("pbName"), pbSub = $("pbSub"), pbLvl = $("pbLvl");
+  if(pbAvatar){ pbAvatar.textContent = profileData.avatar; pbAvatar.style.background = profileData.color; }
+  if(pbName) pbName.textContent = profileData.name;
+  if(pbSub){
+    var earned = badgeCatalog(stats).filter(function(b){ return b.earned; }).length;
+    pbSub.textContent = "🏅 badge " + earned + " ခု · Level " + stats.total + " ခု ပြီးပြီး";
+  }
+  if(pbLvl) pbLvl.textContent = "Lv " + stats.playerLevel;
+  var sideBtn = $("openProfileBtn");
+  if(sideBtn) sideBtn.classList.toggle("nav-active",
+    typeof currentView !== "undefined" && currentView === "profile");
+}
+function profileBadgeDateText(badge){
+  if(!badge.earned) return "🔒 မရသေးပါ";
+  var v = profileData.badges[badge.id];
+  if(!v || v === "legacy") return "✓ ရပြီးသား";
+  var p = v.split("-");
+  var d = new Date(+p[0], +p[1] - 1, +p[2]);
+  return "✓ ရသည့်နေ့: " + d.toLocaleDateString("en-GB",
+    { day:"numeric", month:"short", year:"numeric" });
+}
+function renderProfile(){
+  if(!$("profileView")) return;
+  var synced = syncBadges(false, false);
+  var stats = synced.stats, catalog = synced.catalog;
+  var earnedCount = catalog.filter(function(b){ return b.earned; }).length;
+  var streak = streakFromDays(profileData.playDays, profileDateKey());
+
+  var avatarEl = $("profileAvatar");
+  avatarEl.textContent = profileData.avatar;
+  avatarEl.style.background = profileData.color;
+  $("profileLvlChip").textContent = "Lv " + stats.playerLevel;
+  $("profileNameText").textContent = profileData.name;
+  $("profileTitleText").textContent = playerTitle(stats.playerLevel);
+  $("profileXpText").textContent = "XP " + stats.xp.toLocaleString("en-US") +
+    " · Player Level " + stats.playerLevel;
+  $("profileXpNext").textContent = "နောက် Level " + (stats.playerLevel + 1) +
+    " အတွက် XP " + (stats.xpNeed - stats.xpInto).toLocaleString("en-US") + " လိုပါသေးတယ်";
+  var pct = stats.xpNeed ? Math.min(100, Math.round(stats.xpInto / stats.xpNeed * 100)) : 0;
+  $("profileXpFill").style.width = pct + "%";
+  var bar = $("profileXpBar");
+  bar.setAttribute("aria-valuemax", stats.xpNeed);
+  bar.setAttribute("aria-valuenow", stats.xpInto);
+  bar.setAttribute("aria-label", "Player Level " + stats.playerLevel +
+    " — နောက် level အတွက် XP " + stats.xpInto + " / " + stats.xpNeed);
+  $("profileStats").innerHTML =
+    "<span>🏆 Level စုစုပေါင်း " + stats.total + " ခု ပြီးပြီး</span>" +
+    "<span>🏅 Badge " + earnedCount + " ခု ရပြီး</span>" +
+    "<span>⚔️ ဇာတ်လမ်း အခန်း " + stats.chapters + "</span>" +
+    "<span>🔥 ဆက်တိုက် " + streak.current + " ရက် (အကောင်းဆုံး " +
+      Math.max(stats.bestStreak, streak.best) + " ရက်)</span>";
+
+  var nameInput = $("profileNameInput");
+  if(document.activeElement !== nameInput) nameInput.value = profileData.name;
+  $("profileAvatarPick").innerHTML = PROFILE_AVATARS.map(function(a){
+    return '<button type="button" data-profile-avatar="' + a + '" aria-pressed="' +
+      (a === profileData.avatar) + '" aria-label="Avatar ' + a + ' ရွေးရန်">' + a + "</button>";
+  }).join("");
+  $("profileColorPick").innerHTML = COLOR_CHOICES.map(function(c){
+    return '<button type="button" data-profile-color="' + esc(c.value) +
+      '" style="background:' + esc(c.value) + '" aria-pressed="' +
+      (c.value === profileData.color) + '" aria-label="အရောင် ' + esc(c.label) +
+      ' ရွေးရန်" title="' + esc(c.label) + '"></button>';
+  }).join("");
+
+  $("profileGameProg").innerHTML = GAME_IDS.map(function(game){
+    var prog = gameScores.levels[game];
+    var nextLv = (Math.floor(prog.completed / 10) + 1) * 10;
+    var tier = tierForMilestone(nextLv / 10);
+    var into = prog.completed % 10;
+    return '<div class="game-prog">' +
+      '<div class="gp-head"><span class="gp-name">' + GAME_NAMES[game] + "</span>" +
+      '<span class="gp-lvl">Level ' + prog.current + " ∞</span></div>" +
+      '<p class="gp-next">' + prog.completed + " ခု ပြီးပြီး · နောက် badge: Level " + nextLv +
+      " " + tier.name + " (" + tier.en + ") — နောက် " + (nextLv - prog.completed) +
+      " ခု လိုပါသေးတယ်</p>" +
+      '<div class="progress-track" role="progressbar" aria-label="' +
+      esc(PROFILE_GAME_SHORT[game]) + " နောက် badge တိုးတက်မှု" +
+      '" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + into + '">' +
+      '<div class="progress-fill" style="width:' + (into * 10) + '%"></div></div>' +
+      '<button class="btn small" type="button" data-profile-play="' + game +
+      '">▶ ဆော့ရန်</button></div>';
+  }).join("");
+
+  $("profileBadgeSections").innerHTML = PROFILE_GROUPS.map(function(group){
+    var list = catalog.filter(function(b){ return b.group === group.id; });
+    var got = list.filter(function(b){ return b.earned; }).length;
+    return '<h3 class="profile-sec-title">' + group.title +
+      ' <span style="color:var(--faint);font-size:13.5px">(' + got + " / " +
+      list.length + " ခု ရပြီး)</span></h3>" +
+      '<p class="profile-sec-sub">' + group.sub + "</p>" +
+      '<div class="badge-grid">' + list.map(function(b){
+        return '<div class="badge-card' + (b.earned ? "" : " locked") + '">' +
+          '<div class="badge-medal" style="background:linear-gradient(135deg,' +
+          b.tier.c1 + "," + b.tier.c2 + ')" aria-hidden="true">' + b.icon +
+          (b.lvLabel ? '<span class="badge-lv">' + esc(b.lvLabel) + "</span>" : "") +
+          "</div>" +
+          '<div class="badge-name">' + esc(b.title) + "</div>" +
+          '<div class="badge-tier" style="color:' + b.tier.c2 + '">' +
+          esc(b.tier.name) + " · " + esc(b.tier.en) + "</div>" +
+          '<div class="badge-req">' + esc(b.req) + "</div>" +
+          '<div class="badge-date">' + esc(profileBadgeDateText(b)) + "</div>" +
+          "</div>";
+      }).join("") + "</div>";
+  }).join("");
+  updateProfileChips();
+}
+function showProfileView(){
+  if(currentView === "games") pauseAllGames();
+  var wasProfile = currentView === "profile";
+  currentView = "profile";
+  $("profileView").hidden = false;
+  $("gamesView").hidden = true;
+  var tv = $("toolsView"); if(tv) tv.hidden = true;
+  $("messages").hidden = true;
+  $("composer").hidden = true;
+  $("clearChatBtn").hidden = true;
+  closeSidebar(true);
+  syncBadges(true, false);
+  renderProfile();
+  renderHeader();
+  if(!wasProfile){
+    if(typeof uxAnimateView === "function") uxAnimateView($("profileView"));
+    $("profileView").scrollTop = 0;
+  }
+  if(typeof uxArm === "function") uxArm();
+  if(typeof uxSyncNav === "function") uxSyncNav();
+}
+/* ----- shareable profile card (canvas PNG, made on-device) ----- */
+function profileShareText(){
+  var stats = currentProfileStats();
+  var catalog = badgeCatalog(stats);
+  var earned = catalog.filter(function(b){ return b.earned; });
+  var streak = streakFromDays(profileData.playDays, profileDateKey());
+  var lines = [
+    profileData.avatar + " " + profileData.name + " — Player Level " + stats.playerLevel,
+    playerTitle(stats.playerLevel) + " · XP " + stats.xp.toLocaleString("en-US"),
+    "🏆 ဂိမ်း Level စုစုပေါင်း " + stats.total + " ခု ပြီးပြီး · 🏅 Badge " + earned.length + " ခု",
+    GAME_IDS.map(function(g){
+      return PROFILE_GAME_ICON[g] + " " + PROFILE_GAME_SHORT[g] + ": Level " +
+        gameScores.levels[g].current + " (" + gameScores.levels[g].completed + " ခု ပြီးပြီး)";
+    }).join("\n"),
+    "⚔️ ဇာတ်လမ်း အခန်း " + stats.chapters + " · 🔥 ဆက်တိုက် " + streak.current + " ရက်",
+    "— AI Studio Demo"
+  ];
+  return lines.join("\n");
+}
+function drawProfileCard(){
+  var stats = currentProfileStats();
+  var catalog = badgeCatalog(stats);
+  var earned = catalog.filter(function(b){ return b.earned; });
+  var streak = streakFromDays(profileData.playDays, profileDateKey());
+  var W = 1080, H = 1350;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  var bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#141a2e"); bg.addColorStop(0.55, "#0a0d13"); bg.addColorStop(1, "#12202a");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  var glow = ctx.createRadialGradient(W * 0.85, 60, 40, W * 0.85, 60, 560);
+  glow.addColorStop(0, "rgba(124,108,255,.45)"); glow.addColorStop(1, "rgba(124,108,255,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  var FONT = '"Noto Sans Myanmar", system-ui, sans-serif';
+  ctx.textAlign = "center";
+  /* avatar */
+  var hexes = profileData.color.match(/#[0-9a-fA-F]{6}/g) || ["#7c6cff", "#2dd4bf"];
+  var ag = ctx.createLinearGradient(W / 2 - 130, 90, W / 2 + 130, 350);
+  ag.addColorStop(0, hexes[0]); ag.addColorStop(1, hexes[1] || hexes[0]);
+  ctx.beginPath(); ctx.arc(W / 2, 225, 128, 0, Math.PI * 2);
+  ctx.fillStyle = ag; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.stroke();
+  ctx.font = "128px " + FONT;
+  ctx.fillText(profileData.avatar, W / 2, 272);
+  /* level chip */
+  var chipText = "Lv " + stats.playerLevel;
+  ctx.font = "800 44px " + FONT;
+  var chipW = ctx.measureText(chipText).width + 64;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(W / 2 - chipW / 2, 318, chipW, 66, 33);
+  else ctx.rect(W / 2 - chipW / 2, 318, chipW, 66);
+  var cg = ctx.createLinearGradient(W / 2 - chipW / 2, 318, W / 2 + chipW / 2, 384);
+  cg.addColorStop(0, "#7c6cff"); cg.addColorStop(1, "#5b8cff");
+  ctx.fillStyle = cg; ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.fillText(chipText, W / 2, 366);
+  /* name + title */
+  ctx.fillStyle = "#e8ecf6";
+  ctx.font = "800 72px " + FONT;
+  ctx.fillText(profileData.name, W / 2, 492, W - 140);
+  ctx.fillStyle = "#2dd4bf";
+  ctx.font = "700 40px " + FONT;
+  ctx.fillText(playerTitle(stats.playerLevel), W / 2, 556, W - 140);
+  /* XP bar */
+  var barX = 120, barW = W - 240, barY = 610;
+  ctx.fillStyle = "#9aa6bf"; ctx.font = "700 34px " + FONT; ctx.textAlign = "left";
+  ctx.fillText("XP " + stats.xp.toLocaleString("en-US"), barX, barY - 18);
+  ctx.textAlign = "right";
+  ctx.fillText("နောက် Lv " + (stats.playerLevel + 1), barX + barW, barY - 18);
+  ctx.textAlign = "center";
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(barX, barY, barW, 26, 13); else ctx.rect(barX, barY, barW, 26);
+  ctx.fillStyle = "#232b40"; ctx.fill();
+  var pct = stats.xpNeed ? Math.min(1, stats.xpInto / stats.xpNeed) : 0;
+  if(pct > 0){
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(barX, barY, Math.max(26, barW * pct), 26, 13);
+    else ctx.rect(barX, barY, barW * pct, 26);
+    var xg = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+    xg.addColorStop(0, "#7c6cff"); xg.addColorStop(1, "#2dd4bf");
+    ctx.fillStyle = xg; ctx.fill();
+  }
+  /* stats */
+  ctx.fillStyle = "#e8ecf6"; ctx.font = "700 42px " + FONT;
+  ctx.fillText("🏆 Level " + stats.total + " ခု ပြီးပြီး   🏅 Badge " + earned.length + " ခု",
+    W / 2, 730, W - 120);
+  ctx.font = "600 38px " + FONT; ctx.fillStyle = "#c6cee2";
+  var y = 812;
+  GAME_IDS.forEach(function(g){
+    ctx.fillText(PROFILE_GAME_ICON[g] + " " + PROFILE_GAME_SHORT[g] + " — Level " +
+      gameScores.levels[g].current + " (" + gameScores.levels[g].completed + " ခု ပြီးပြီး)",
+      W / 2, y, W - 140);
+    y += 66;
+  });
+  ctx.fillText("⚔️ ဇာတ်လမ်း အခန်း " + stats.chapters + "   🔥 ဆက်တိုက် " + streak.current + " ရက်",
+    W / 2, y, W - 140);
+  /* badge medallions */
+  var show = earned.slice(-10);
+  if(show.length){
+    var r = 52, gap = 18, totalW = show.length * r * 2 + (show.length - 1) * gap;
+    var startX = W / 2 - totalW / 2 + r, cy = 1170;
+    show.forEach(function(b, i){
+      var cx = startX + i * (r * 2 + gap);
+      var mg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      mg.addColorStop(0, b.tier.c1); mg.addColorStop(1, b.tier.c2);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = mg; ctx.fill();
+      ctx.font = "52px " + FONT;
+      ctx.fillText(b.icon, cx, cy + 19);
+    });
+    if(earned.length > show.length){
+      ctx.fillStyle = "#9aa6bf"; ctx.font = "700 32px " + FONT;
+      ctx.fillText("+ နောက် badge " + (earned.length - show.length) + " ခု", W / 2, cy + 105);
+    }
+  }
+  ctx.fillStyle = "#6b7690"; ctx.font = "600 32px " + FONT;
+  ctx.fillText("AI Studio Demo · Profile", W / 2, H - 44);
+  return canvas;
+}
+function profileCardBlob(callback){
+  try{
+    drawProfileCard().toBlob(function(blob){ callback(blob); }, "image/png");
+  }catch(e){ callback(null); }
+}
+function shareProfileCard(){
+  setStatus("profileStatus", "Profile card ပုံ ထုတ်နေပါတယ်…", true);
+  profileCardBlob(function(blob){
+    if(!blob){
+      setStatus("profileStatus", "ပုံ ထုတ်လို့ မရပါ — စာသား ကူးပြီး မျှဝေပါ။", false);
+      return;
+    }
+    var file = null;
+    try{ file = new File([blob], "ai-studio-profile.png", { type:"image/png" }); }catch(e){}
+    if(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title:"AI Studio Demo Profile",
+                        text:profileShareText() })
+        .then(function(){ setStatus("profileStatus", "မျှဝေပြီးပါပြီ ✓", true); })
+        .catch(function(err){
+          if(err && err.name === "AbortError"){
+            setStatus("profileStatus", "မျှဝေတာ ရပ်လိုက်ပါတယ်။", true);
+          } else {
+            downloadBlob(blob, "ai-studio-profile.png");
+            setStatus("profileStatus", "မျှဝေလို့ မရလို့ ပုံကို ထုတ်ပေးလိုက်ပါတယ် ✓", true);
+          }
+        });
+    } else {
+      downloadBlob(blob, "ai-studio-profile.png");
+      setStatus("profileStatus",
+        "ဒီ browser က ပုံ တိုက်ရိုက် မျှဝေလို့ မရလို့ card ပုံကို ထုတ်ပေးလိုက်ပါတယ် ✓", true);
+    }
+  });
+}
+function copyProfileText(){
+  var text = profileShareText();
+  function done(){ setStatus("profileStatus", "Profile စာသား ကူးပြီးပါပြီ ✓", true); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ setStatus("profileStatus", "ကူးလို့ မရပါ — စာသားကို ကိုယ်တိုင် ရွေးကူးပါ။", false); }
+    ta.remove();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+}
+/* ----- backup helpers (games + profile travel with backups) ----- */
+function cleanGameScores(raw){
+  var out = defaultGameScores();
+  if(!isObj(raw)) return out;
+  out.memoryBestMoves = cleanScore(raw.memoryBestMoves, 10000);
+  out.memoryBestTime = cleanScore(raw.memoryBestTime, 86400);
+  out.snakeBest = cleanScore(raw.snakeBest, 1000000);
+  out.typingBest = cleanScore(raw.typingBest, 1000000);
+  out.quizBest = cleanScore(raw.quizBest, 100000);
+  if(Array.isArray(raw.quizSeen)){
+    out.quizSeen = raw.quizSeen.filter(function(x){
+      return typeof x === "string" && x.length <= 120;
+    }).slice(-80);
+  }
+  out.levels = cleanLevelProgress(raw.levels);
+  return out;
+}
+function refreshGamePreviews(){
+  newMemory(gameScores.levels.memory.current);
+  resetSnakePreview(gameScores.levels.snake.current);
+  resetTypingPreview(gameScores.levels.typing.current);
+  resetQuizPreview(gameScores.levels.quiz.current);
+  renderBest();
+}
+/* ----- wiring ----- */
+(function initProfile(){
+  if(profileFirstRun){ syncBadges(false, true); saveProfile(); }
+  updateProfileChips();
+  var sideBtn = $("openProfileBtn");
+  if(sideBtn) sideBtn.addEventListener("click", showProfileView);
+  var gamesBtn = $("openProfileBtn2");
+  if(gamesBtn) gamesBtn.addEventListener("click", showProfileView);
+  var chip = document.querySelector('[data-set-jump="profile"]');
+  if(chip) chip.addEventListener("click", function(){
+    closeSettings(); showProfileView();
+  });
+  $("profileBackBtn").addEventListener("click", function(){
+    showChatView(); renderAll(); $("input").focus();
+  });
+  $("profileGamesBtn").addEventListener("click", showGamesView);
+  $("profileShareBtn").addEventListener("click", shareProfileCard);
+  $("profileCardBtn").addEventListener("click", function(){
+    profileCardBlob(function(blob){
+      if(blob){
+        downloadBlob(blob, "ai-studio-profile.png");
+        setStatus("profileStatus", "Profile card ပုံ ထုတ်ပြီးပါပြီ ✓", true);
+      } else setStatus("profileStatus", "ပုံ ထုတ်လို့ မရပါ။", false);
+    });
+  });
+  $("profileCopyBtn").addEventListener("click", copyProfileText);
+  function saveName(){
+    var v = $("profileNameInput").value.trim().slice(0, 40);
+    if(!v){ toast("နာမည် ထည့်ပါ။"); return; }
+    profileData.name = v; saveProfile(); renderProfile();
+    toast("Profile နာမည် သိမ်းပြီးပါပြီ ✓");
+  }
+  $("profileNameSave").addEventListener("click", saveName);
+  $("profileNameInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); saveName(); }
+  });
+  $("profileAvatarPick").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-profile-avatar]");
+    if(!btn) return;
+    profileData.avatar = btn.getAttribute("data-profile-avatar");
+    saveProfile(); renderProfile();
+  });
+  $("profileColorPick").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-profile-color]");
+    if(!btn) return;
+    profileData.color = btn.getAttribute("data-profile-color");
+    saveProfile(); renderProfile();
+  });
+  $("profileGameProg").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-profile-play]");
+    if(!btn) return;
+    var game = btn.getAttribute("data-profile-play");
+    showGamesView();
+    var tab = document.querySelector('[data-game-tab="' + game + '"]');
+    if(tab) tab.click();
+  });
+  /* A cleared level = a play day + possibly a new badge. */
+  var origCompleteLevel = completeLevel;
+  completeLevel = function(game, level){
+    var firstClear = origCompleteLevel(game, level);
+    recordPlayDay();
+    syncBadges(true, false);
+    if(currentView === "profile") renderProfile();
+    updateProfileChips();
+    if(typeof uxSyncNav === "function") uxSyncNav();
+    return firstClear;
+  };
+})();
+
+
+/* ============================================================
+   Account + cloud sync (Supabase Auth + PostgREST, plain fetch).
+   Optional: the app works fully offline/local without an account.
+   Only the publishable (anon) key ships in the client; row-level
+   security on public.user_data restricts each user to their own row.
+   Gemini API keys and gallery images are NEVER uploaded.
+   ============================================================ */
+var SUPABASE_URL = "https://byhocfzwlbhzmkusnflx.supabase.co";
+var SUPABASE_KEY = "sb_publishable_TTe0Edac7tcvgn77Kns6Vw_ix7AVHXY";
+var SYNC_REDIRECT = "https://hanhtun34.github.io/ai-studio-demo/";
+var LS_AUTH = "ai-studio-demo-auth-v1";
+var LS_SYNC = "ai-studio-demo-sync-v1";
+var SYNC_MAX_BYTES = 9 * 1024 * 1024;
+var syncSession = null;        /* {access_token, refresh_token, expires_at, user:{id,email}} */
+var syncMeta = { lastSyncedAt:0, profileUpdatedAt:0, paused:false };
+var syncBusy = false, syncPending = false, syncTimer = null, syncSuppress = false;
+var syncLastHash = "";
+var syncRecoveryToken = "";
+
+function syncLoadLocal(){
+  try{
+    var a = JSON.parse(localStorage.getItem(LS_AUTH) || "null");
+    if(isObj(a) && typeof a.access_token === "string" && isObj(a.user) &&
+       typeof a.user.id === "string") syncSession = a;
+  }catch(e){}
+  try{
+    var m = JSON.parse(localStorage.getItem(LS_SYNC) || "null");
+    if(isObj(m)){
+      syncMeta.lastSyncedAt = Number(m.lastSyncedAt) || 0;
+      syncMeta.profileUpdatedAt = Number(m.profileUpdatedAt) || 0;
+      syncMeta.paused = m.paused === true;
+    }
+  }catch(e){}
+}
+function syncSaveSession(){
+  try{
+    if(syncSession) localStorage.setItem(LS_AUTH, JSON.stringify(syncSession));
+    else localStorage.removeItem(LS_AUTH);
+  }catch(e){}
+}
+function syncSaveMeta(){
+  try{ localStorage.setItem(LS_SYNC, JSON.stringify(syncMeta)); }catch(e){}
+}
+function syncSetStatus(msg, kind){
+  var el = $("syncStatus");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "status-line" + (kind ? " " + kind : "");
+}
+function syncTimeText(ts){
+  if(!ts) return "မလုပ်ရသေးပါ";
+  var d = new Date(ts);
+  return d.toLocaleDateString("en-GB", { day:"numeric", month:"short" }) + " " +
+    d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+}
+function syncRenderAccount(){
+  var out = $("accountLoggedOut"), inn = $("accountLoggedIn");
+  if(!out || !inn) return;
+  var logged = !!syncSession;
+  out.hidden = logged;
+  inn.hidden = !logged;
+  if(logged){
+    $("accountEmail").textContent = (syncSession.user && syncSession.user.email) || "";
+    $("accountSyncInfo").textContent = syncMeta.paused
+      ? "⏸ Cloud data ဖျက်ထားလို့ auto-sync ရပ်ထားပါတယ် — ပြန်စချင်ရင် “အခု sync လုပ်ရန်” နှိပ်ပါ။"
+      : "☁️ နောက်ဆုံး sync: " + syncTimeText(syncMeta.lastSyncedAt) +
+        " · chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊ profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေ sync ဖြစ်ပါတယ် (Gemini API key နဲ့ ပုံတွေ မပါပါ)။";
+  }
+}
+function syncAuthErrorText(err, status){
+  var m = "";
+  if(isObj(err)) m = String(err.msg || err.message || err.error_description || err.error || "");
+  var low = m.toLowerCase();
+  if(low.indexOf("invalid login credentials") !== -1)
+    return "Email ဒါမှမဟုတ် password မှားနေပါတယ်။ ပြန်စစ်ပြီး ထပ်ကြိုးစားပါ။";
+  if(low.indexOf("email not confirmed") !== -1)
+    return "Email အတည်မပြုရသေးပါ — inbox (spam အပါအဝင်) ထဲက အတည်ပြုလင့်ခ်ကို အရင်နှိပ်ပါ။";
+  if(low.indexOf("already registered") !== -1 || low.indexOf("already exists") !== -1)
+    return "ဒီ email နဲ့ account ရှိပြီးသားပါ — “ဝင်ရန်” နဲ့ ဝင်ပါ၊ password မေ့ရင် “Password မေ့သွားလား” ကို သုံးပါ။";
+  if(low.indexOf("password") !== -1 && (low.indexOf("short") !== -1 || low.indexOf("least") !== -1 || low.indexOf("weak") !== -1))
+    return "Password က တိုလွန်း/အားနည်းလွန်းပါတယ် — အနည်းဆုံး စာလုံး ၆ လုံး၊ ပိုရှည်ရင် ပိုကောင်းပါတယ်။";
+  if(low.indexOf("rate limit") !== -1 || status === 429)
+    return "ကြိုးစားမှု များသွားလို့ ခဏရပ်ထားပါတယ် — မိနစ်အနည်းငယ် စောင့်ပြီး ထပ်ကြိုးစားပါ။";
+  if(low.indexOf("invalid email") !== -1 || low.indexOf("unable to validate email") !== -1)
+    return "Email ပုံစံ မမှန်ပါ — ပြန်စစ်ပါ။";
+  if(status === 401 || status === 403)
+    return "Session သက်တမ်းကုန်သွားပါပြီ — ပြန်ဝင်ပေးပါ။";
+  return "မအောင်မြင်ပါ" + (m ? " — " + m.slice(0, 160) : "") + "။ အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။";
+}
+function sbFetch(path, opts){
+  opts = opts || {};
+  var headers = { "apikey":SUPABASE_KEY, "Content-Type":"application/json" };
+  if(opts.token) headers["Authorization"] = "Bearer " + opts.token;
+  if(opts.prefer) headers["Prefer"] = opts.prefer;
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+  return fetch(SUPABASE_URL + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body != null ? JSON.stringify(opts.body) : undefined,
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      return { ok:res.ok, status:res.status, data:data };
+    });
+  }, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function syncAdoptSession(data){
+  if(!isObj(data) || typeof data.access_token !== "string") return false;
+  syncSession = {
+    access_token: data.access_token,
+    refresh_token: typeof data.refresh_token === "string" ? data.refresh_token : "",
+    expires_at: Number(data.expires_at) ||
+      (Math.floor(Date.now() / 1000) + (Number(data.expires_in) || 3600)),
+    user: isObj(data.user)
+      ? { id:String(data.user.id || ""), email:String(data.user.email || "") }
+      : (syncSession ? syncSession.user : { id:"", email:"" })
+  };
+  syncSaveSession();
+  syncRenderAccount();
+  return true;
+}
+function syncEnsureToken(){
+  if(!syncSession) return Promise.reject(new Error("no-session"));
+  var now = Math.floor(Date.now() / 1000);
+  if(syncSession.expires_at && syncSession.expires_at - now > 60)
+    return Promise.resolve(syncSession.access_token);
+  if(!syncSession.refresh_token) return Promise.reject(new Error("no-refresh"));
+  return sbFetch("/auth/v1/token?grant_type=refresh_token", {
+    method:"POST", body:{ refresh_token:syncSession.refresh_token }
+  }).then(function(r){
+    if(!r.ok || !syncAdoptSession(r.data)) throw new Error("refresh-failed");
+    return syncSession.access_token;
+  });
+}
+function syncSessionExpired(){
+  syncSession = null;
+  syncSaveSession();
+  syncRenderAccount();
+  syncSetStatus("⚠️ Session သက်တမ်းကုန်သွားလို့ ထွက်သွားပါပြီ — data တွေက ဒီ device ထဲမှာ ဆက်ရှိပြီး cloud ထဲမှာလည်း ရှိပါတယ်။ ပြန်ဝင်ရင် sync ပြန်ဖြစ်ပါမယ်။", "err");
+}
+
+/* ----- payload + merge (pure; unit-tested with stubbed data) ----- */
+function syncBuildPayload(){
+  var chats = state.chats.map(function(c){
+    var copy = JSON.parse(JSON.stringify(c));
+    copy.messages.forEach(function(m){ delete m.streaming; });
+    return copy;
+  });
+  return { app:"ai-studio-demo", version:3, updatedAt:Date.now(),
+           profileUpdatedAt:syncMeta.profileUpdatedAt || 0,
+           chats:chats, activeId:state.activeId, settings:state.settings,
+           characters:state.characters, prompts:state.prompts,
+           games:gameScores, profile:profileData };
+}
+function mergeById(localArr, cloudArr, pickWinner){
+  var map = {}, order = [];
+  (cloudArr || []).forEach(function(x){
+    if(isObj(x) && typeof x.id === "string"){ map[x.id] = x; order.push(x.id); }
+  });
+  (localArr || []).forEach(function(x){
+    if(!isObj(x) || typeof x.id !== "string") return;
+    if(map[x.id]) map[x.id] = pickWinner(x, map[x.id]);
+    else { map[x.id] = x; order.push(x.id); }
+  });
+  return order.map(function(id){ return map[id]; });
+}
+function mergeGames(a, b){
+  a = cleanGameScores(a); b = cleanGameScores(b);
+  function minBest(x, y){ return x && y ? Math.min(x, y) : (x || y); }
+  var levels = {};
+  GAME_IDS.forEach(function(g){
+    var la = a.levels[g], lb = b.levels[g];
+    levels[g] = {
+      unlocked: Math.max(la.unlocked, lb.unlocked),
+      completed: Math.max(la.completed, lb.completed),
+      current: Math.max(la.current, lb.current)
+    };
+  });
+  var seen = {}, quizSeen = [];
+  b.quizSeen.concat(a.quizSeen).forEach(function(x){
+    if(!seen[x]){ seen[x] = 1; quizSeen.push(x); }
+  });
+  return cleanGameScores({
+    memoryBestMoves: minBest(a.memoryBestMoves, b.memoryBestMoves),
+    memoryBestTime: minBest(a.memoryBestTime, b.memoryBestTime),
+    snakeBest: Math.max(a.snakeBest, b.snakeBest),
+    typingBest: Math.max(a.typingBest, b.typingBest),
+    quizBest: Math.max(a.quizBest, b.quizBest),
+    quizSeen: quizSeen.slice(-80),
+    levels: levels
+  });
+}
+function mergeProfile(localP, cloudP, localTs, cloudTs){
+  var lp = sanitizeProfile(localP), cp = sanitizeProfile(cloudP);
+  var winner = (cloudTs || 0) > (localTs || 0) ? cp : lp;
+  var badges = {};
+  [cp.badges, lp.badges].forEach(function(src){
+    Object.keys(src).forEach(function(id){
+      var cur = badges[id], v = src[id];
+      if(!cur || (cur === "legacy" && v !== "legacy") ||
+         (v !== "legacy" && cur !== "legacy" && v < cur)) badges[id] = v;
+    });
+  });
+  var daySeen = {}, playDays = [];
+  cp.playDays.concat(lp.playDays).forEach(function(d){
+    if(!daySeen[d]){ daySeen[d] = 1; playDays.push(d); }
+  });
+  playDays.sort();
+  return sanitizeProfile({
+    name: winner.name, avatar: winner.avatar, color: winner.color,
+    badges: badges, playDays: playDays.slice(-400),
+    bestStreak: Math.max(lp.bestStreak, cp.bestStreak),
+    createdAt: Math.min(lp.createdAt, cp.createdAt)
+  });
+}
+function mergePayloads(local, cloud){
+  if(!isObj(cloud) || !Array.isArray(cloud.chats)) return local;
+  var chats = mergeById(local.chats, cloud.chats, function(l, c){
+    var winner;
+    if((l.updatedAt || 0) !== (c.updatedAt || 0))
+      winner = (l.updatedAt || 0) > (c.updatedAt || 0) ? l : c;
+    else
+      winner = (l.messages || []).length >= (c.messages || []).length ? l : c;
+    var loser = winner === l ? c : l;
+    var copy = JSON.parse(JSON.stringify(winner));
+    var factSeen = {}, facts = [];
+    (copy.facts || []).concat(loser.facts || []).forEach(function(f){
+      if(typeof f === "string" && !factSeen[f]){ factSeen[f] = 1; facts.push(f); }
+    });
+    copy.facts = facts.slice(0, 50);
+    return copy;
+  });
+  chats.sort(function(x, y){
+    if(x.id === "nova") return -1;
+    if(y.id === "nova") return 1;
+    return (y.updatedAt || 0) - (x.updatedAt || 0);
+  });
+  var cloudNewer = (cloud.updatedAt || 0) > (local.updatedAt || 0);
+  return {
+    app:"ai-studio-demo", version:3, updatedAt:Date.now(),
+    profileUpdatedAt:Math.max(local.profileUpdatedAt || 0, cloud.profileUpdatedAt || 0),
+    chats:chats,
+    activeId: cloudNewer ? (cloud.activeId || local.activeId) : local.activeId,
+    settings: cloudNewer ? cloud.settings : local.settings,
+    characters: mergeById(local.characters, cloud.characters,
+      function(l){ return l; }),
+    prompts: mergeById(local.prompts, cloud.prompts, function(l, c){
+      return (l.updatedAt || 0) >= (c.updatedAt || 0) ? l : c;
+    }),
+    games: mergeGames(local.games, cloud.games),
+    profile: mergeProfile(local.profile, cloud.profile,
+      local.profileUpdatedAt, cloud.profileUpdatedAt)
+  };
+}
+window.__syncMergePayloads = mergePayloads;
+
+function syncApplyPayload(payload){
+  var clean = sanitizeState(payload);
+  if(!clean) return false;
+  var before = JSON.stringify({ s:state, g:gameScores, p:profileData });
+  syncSuppress = true;
+  try{
+    state = clean.state;
+    gameScores = cleanGameScores(payload.games);
+    profileData = sanitizeProfile(payload.profile);
+    if((payload.profileUpdatedAt || 0) > syncMeta.profileUpdatedAt)
+      syncMeta.profileUpdatedAt = payload.profileUpdatedAt;
+    saveState(); saveGameScores(); saveProfile(); syncSaveMeta();
+  }finally{ syncSuppress = false; }
+  var after = JSON.stringify({ s:state, g:gameScores, p:profileData });
+  if(before !== after){
+    applyTheme();
+    renderPresets(); renderAll();
+    refreshGamePreviews();
+    updateProfileChips();
+    if(currentView === "profile") renderProfile();
+    if(typeof uxSyncNav === "function") uxSyncNav();
+  }
+  return true;
+}
+function syncHashOf(text){
+  var h = 5381;
+  for(var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  return h.toString(36) + ":" + text.length;
+}
+
+/* ----- core sync: pull -> merge -> apply -> push ----- */
+function syncNow(reason){
+  if(!syncSession) return Promise.resolve(false);
+  if(syncBusy){ syncPending = true; return Promise.resolve(false); }
+  if(reason === "manual" && syncMeta.paused){
+    syncMeta.paused = false; syncSaveMeta(); syncRenderAccount();
+  }
+  if(syncMeta.paused) return Promise.resolve(false);
+  if(typeof navigator !== "undefined" && navigator.onLine === false){
+    syncSetStatus("📴 Offline ဖြစ်နေလို့ sync မလုပ်နိုင်သေးပါ — data က ဒီ device ထဲမှာ သိမ်းထားပြီး အင်တာနက် ပြန်ရရင် အလိုအလျောက် sync လုပ်ပါမယ်။", "err");
+    return Promise.resolve(false);
+  }
+  if(state.chats.some(function(c){ return isGenerating(c.id); })){
+    syncSetStatus("⏳ အဖြေထုတ်နေတုန်းမို့ sync ကို ခဏစောင့်ထားပါတယ်…", "");
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ syncNow("auto"); }, 6000);
+    return Promise.resolve(false);
+  }
+  syncBusy = true;
+  syncSetStatus("☁️ Sync လုပ်နေပါတယ်…", "busy");
+  var userId = syncSession.user.id;
+  return syncEnsureToken().then(function(token){
+    return sbFetch("/rest/v1/user_data?select=data,updated_at&user_id=eq." +
+      encodeURIComponent(userId), { token:token }).then(function(r){
+      if(r.status === 401) throw { auth:true };
+      if(!r.ok) throw { http:r.status, data:r.data };
+      var cloud = (Array.isArray(r.data) && r.data[0] && isObj(r.data[0].data))
+        ? r.data[0].data : null;
+      var merged = cloud ? mergePayloads(syncBuildPayload(), cloud)
+                         : syncBuildPayload();
+      if(cloud) syncApplyPayload(merged);
+      var body = { user_id:userId, data:merged,
+                   updated_at:new Date().toISOString() };
+      var text = JSON.stringify(body);
+      if(text.length > SYNC_MAX_BYTES){
+        syncSetStatus("⚠️ Data က အရမ်းကြီးနေလို့ (၉ MB ကျော်) cloud တင်လို့ မရပါ — Backup ထုတ်သိမ်းပြီး chat အဟောင်းတွေ ရှင်းပါ။ Local data က မပျက်ပါဘူး။", "err");
+        return false;
+      }
+      var hash = syncHashOf(JSON.stringify(merged.chats) +
+        JSON.stringify(merged.games) + JSON.stringify(merged.profile) +
+        JSON.stringify(merged.settings) + JSON.stringify(merged.characters) +
+        JSON.stringify(merged.prompts));
+      if(hash === syncLastHash && reason === "auto"){
+        syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
+        syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt), "ok");
+        return true;
+      }
+      return sbFetch("/rest/v1/user_data?on_conflict=user_id", {
+        method:"POST", token:token,
+        prefer:"resolution=merge-duplicates,return=minimal",
+        body:body
+      }).then(function(r2){
+        if(r2.status === 401) throw { auth:true };
+        if(!r2.ok) throw { http:r2.status, data:r2.data };
+        syncLastHash = hash;
+        syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
+        syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt) +
+          " · chat " + merged.chats.length + " ခု cloud မှာ သိမ်းထားပါတယ်။", "ok");
+        return true;
+      });
+    });
+  }).catch(function(err){
+    if(err && err.http && err.data && err.data.code === "42501"){
+      syncSetStatus("⚠️ Cloud table permission မရှိသေးပါ — Supabase SQL Editor မှာ ဒီ SQL ကို run ပေးပါ: grant select, insert, update, delete on public.user_data to authenticated;", "err");
+      return false;
+    }
+    if(err && err.auth){ syncSessionExpired(); return false; }
+    if(err && err.message === "refresh-failed"){ syncSessionExpired(); return false; }
+    syncSetStatus("⚠️ Sync မအောင်မြင်ပါ — အင်တာနက် စစ်ပါ။ Data က ဒီ device ထဲမှာ ဆက်ရှိပြီး နောက်တစ်ခါ အလိုအလျောက် ထပ်ကြိုးစားပါမယ်။", "err");
+    return false;
+  }).then(function(result){
+    syncBusy = false;
+    if(syncPending){ syncPending = false; syncSchedule(); }
+    return result;
+  });
+}
+function syncSchedule(){
+  if(!syncSession || syncSuppress || syncMeta.paused) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){ syncNow("auto"); }, 4000);
+}
+
+/* ----- auth actions ----- */
+function syncReadCredentials(){
+  var email = ($("accountEmailInput").value || "").trim();
+  var password = $("accountPasswordInput").value || "";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    syncSetStatus("Email ပုံစံ မမှန်ပါ — ပြန်စစ်ပါ။", "err"); return null;
+  }
+  if(password.length < 6){
+    syncSetStatus("Password အနည်းဆုံး စာလုံး ၆ လုံး ထည့်ပါ။", "err"); return null;
+  }
+  return { email:email, password:password };
+}
+function syncBusyButtons(busy){
+  ["accountSignInBtn","accountSignUpBtn","accountForgotBtn",
+   "accountSyncBtn","accountSignOutBtn"].forEach(function(id){
+    var b = $(id); if(b) b.disabled = busy;
+  });
+}
+function syncSignUp(){
+  var cred = syncReadCredentials();
+  if(!cred) return;
+  syncBusyButtons(true);
+  syncSetStatus("Account ဖွင့်နေပါတယ်…", "busy");
+  sbFetch("/auth/v1/signup?redirect_to=" +
+    encodeURIComponent(SYNC_REDIRECT),
+    { method:"POST", body:cred }).then(function(r){
+    syncBusyButtons(false);
+    if(!r.ok){ syncSetStatus(syncAuthErrorText(r.data, r.status), "err"); return; }
+    if(r.data && r.data.access_token){
+      syncAdoptSession(r.data);
+      $("accountPasswordInput").value = "";
+      syncSetStatus("✅ Account ဖွင့်ပြီး ဝင်ပြီးပါပြီ — history ကို cloud တင်နေပါတယ်…", "ok");
+      toast("✅ Account ဝင်ပြီးပါပြီ");
+      syncNow("login");
+      return;
+    }
+    var identities = r.data && r.data.user && r.data.user.identities;
+    if(Array.isArray(identities) && identities.length === 0){
+      syncSetStatus("ဒီ email နဲ့ account ရှိပြီးသားပါ — “ဝင်ရန်” နဲ့ ဝင်ပါ။", "err");
+      return;
+    }
+    syncSetStatus("📧 အတည်ပြုစာ ပို့လိုက်ပါပြီ — " + cred.email +
+      " ရဲ့ inbox (spam အပါအဝင်) ထဲက လင့်ခ်ကို နှိပ်ပြီး ပြန်လာဝင်ပါ။ အတည်ပြုပြီးမှ ဝင်လို့ရပါမယ်။", "ok");
+  }).catch(function(){
+    syncBusyButtons(false);
+    syncSetStatus("⚠️ အင်တာနက် မရပါ — connection စစ်ပြီး ထပ်ကြိုးစားပါ။", "err");
+  });
+}
+function syncSignIn(){
+  var cred = syncReadCredentials();
+  if(!cred) return;
+  syncBusyButtons(true);
+  syncSetStatus("ဝင်နေပါတယ်…", "busy");
+  sbFetch("/auth/v1/token?grant_type=password", { method:"POST", body:cred })
+  .then(function(r){
+    syncBusyButtons(false);
+    if(!r.ok || !syncAdoptSession(r.data)){
+      syncSetStatus(syncAuthErrorText(r.data, r.status), "err"); return;
+    }
+    $("accountPasswordInput").value = "";
+    syncSetStatus("✅ ဝင်ပြီးပါပြီ — cloud က history နဲ့ ပေါင်းပြီး sync လုပ်နေပါတယ်…", "ok");
+    toast("✅ Account ဝင်ပြီးပါပြီ — sync လုပ်နေပါတယ်");
+    syncNow("login");
+  }).catch(function(){
+    syncBusyButtons(false);
+    syncSetStatus("⚠️ အင်တာနက် မရပါ — connection စစ်ပြီး ထပ်ကြိုးစားပါ။", "err");
+  });
+}
+function syncForgot(){
+  var email = ($("accountEmailInput").value || "").trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    syncSetStatus("Password ပြန်သတ်မှတ်ဖို့ email အရင် ထည့်ပါ။", "err"); return;
+  }
+  syncBusyButtons(true);
+  var redirect = SYNC_REDIRECT;
+  sbFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect),
+    { method:"POST", body:{ email:email } }).then(function(){
+    syncBusyButtons(false);
+    syncSetStatus("📧 Account ရှိရင် password ပြန်သတ်မှတ်လင့်ခ်ကို " + email +
+      " ဆီ ပို့လိုက်ပါပြီ — inbox (spam အပါအဝင်) စစ်ပြီး လင့်ခ်နှိပ်ပါ။", "ok");
+  }).catch(function(){
+    syncBusyButtons(false);
+    syncSetStatus("⚠️ အင်တာနက် မရပါ — connection စစ်ပြီး ထပ်ကြိုးစားပါ။", "err");
+  });
+}
+function syncSignOut(){
+  var token = syncSession && syncSession.access_token;
+  syncSession = null;
+  syncSaveSession();
+  syncRenderAccount();
+  syncSetStatus("ထွက်ပြီးပါပြီ — data တွေက ဒီ device ထဲမှာ ဆက်ရှိပါတယ်။ ပြန်ဝင်ရင် cloud history ပြန်ရပါမယ်။", "ok");
+  toast("Account က ထွက်ပြီးပါပြီ");
+  if(token) sbFetch("/auth/v1/logout", { method:"POST", token:token })
+    .catch(function(){});
+}
+function syncDeleteCloud(){
+  openModal({
+    title:"Cloud data ဖျက်မလား?",
+    body:"Cloud မှာ သိမ်းထားတဲ့ chat history၊ character၊ profile/badge နဲ့ ဂိမ်း level တွေ အကုန် ဖျက်ပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ်။",
+    ok:"Cloud က ဖျက်မယ်", danger:true,
+    onOk:function(){
+      syncEnsureToken().then(function(token){
+        return sbFetch("/rest/v1/user_data?user_id=eq." +
+          encodeURIComponent(syncSession.user.id),
+          { method:"DELETE", token:token, prefer:"return=minimal" });
+      }).then(function(r){
+        if(!r.ok) throw new Error("delete-failed");
+        syncMeta.paused = true; syncMeta.lastSyncedAt = 0;
+        syncSaveMeta(); syncRenderAccount();
+        syncSetStatus("🗑 Cloud data ဖျက်ပြီးပါပြီ — local data က ဆက်ရှိပါတယ်။", "ok");
+        toast("Cloud data ဖျက်ပြီးပါပြီ");
+      }).catch(function(){
+        syncSetStatus("⚠️ Cloud data ဖျက်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။", "err");
+      });
+    }
+  });
+}
+function syncResetPassword(){
+  var pw = $("accountNewPasswordInput").value || "";
+  if(pw.length < 6){
+    syncSetStatus("Password အသစ် အနည်းဆုံး စာလုံး ၆ လုံး ထည့်ပါ။", "err"); return;
+  }
+  if(!syncRecoveryToken) return;
+  syncSetStatus("Password အသစ် သတ်မှတ်နေပါတယ်…", "busy");
+  sbFetch("/auth/v1/user", { method:"PUT", token:syncRecoveryToken,
+    body:{ password:pw } }).then(function(r){
+    if(!r.ok){ syncSetStatus(syncAuthErrorText(r.data, r.status), "err"); return; }
+    $("accountResetBox").hidden = true;
+    $("accountNewPasswordInput").value = "";
+    syncRecoveryToken = "";
+    syncSetStatus("✅ Password အသစ် သတ်မှတ်ပြီးပါပြီ — sync လုပ်နေပါတယ်…", "ok");
+    toast("✅ Password ပြောင်းပြီးပါပြီ");
+    syncNow("login");
+  }).catch(function(){
+    syncSetStatus("⚠️ အင်တာနက် မရပါ — ထပ်ကြိုးစားပါ။", "err");
+  });
+}
+
+/* Email confirmation / password-recovery links land back here with
+   tokens in the URL hash. Adopt the session, then scrub the hash. */
+function syncHandleHash(){
+  if(!location.hash || location.hash.indexOf("access_token=") === -1) return;
+  var params = {};
+  location.hash.slice(1).split("&").forEach(function(pair){
+    var i = pair.indexOf("=");
+    if(i > 0) params[pair.slice(0, i)] = decodeURIComponent(pair.slice(i + 1));
+  });
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+  if(!params.access_token) return;
+  var adopted = syncAdoptSession({
+    access_token: params.access_token,
+    refresh_token: params.refresh_token || "",
+    expires_in: Number(params.expires_in) || 3600,
+    user: syncSession ? syncSession.user : null
+  });
+  if(!adopted) return;
+  /* Hash carries no user object — fetch it, then sync. */
+  sbFetch("/auth/v1/user", { token:params.access_token }).then(function(r){
+    if(r.ok && isObj(r.data)){
+      syncSession.user = { id:String(r.data.id || ""),
+                           email:String(r.data.email || "") };
+      syncSaveSession(); syncRenderAccount();
+    }
+    if(params.type === "recovery"){
+      syncRecoveryToken = params.access_token;
+      var box = $("accountResetBox");
+      if(box) box.hidden = false;
+      showProfileView();
+      syncSetStatus("🔑 Password အသစ် သတ်မှတ်ဖို့ အောက်မှာ ရိုက်ထည့်ပါ။", "ok");
+    }else{
+      toast("✅ Email အတည်ပြုပြီး ဝင်ပြီးပါပြီ");
+      syncNow("login");
+    }
+  }).catch(function(){});
+}
+
+(function initAccountSync(){
+  syncLoadLocal();
+  syncRenderAccount();
+  if(syncSession && syncMeta.lastSyncedAt)
+    syncSetStatus("☁️ နောက်ဆုံး sync: " + syncTimeText(syncMeta.lastSyncedAt), "ok");
+
+  $("accountSignInBtn").addEventListener("click", syncSignIn);
+  $("accountSignUpBtn").addEventListener("click", syncSignUp);
+  $("accountForgotBtn").addEventListener("click", syncForgot);
+  $("accountSignOutBtn").addEventListener("click", syncSignOut);
+  $("accountSyncBtn").addEventListener("click", function(){ syncNow("manual"); });
+  $("accountDeleteCloudBtn").addEventListener("click", syncDeleteCloud);
+  $("accountExportBtn").addEventListener("click", exportBackup);
+  $("accountResetBtn").addEventListener("click", syncResetPassword);
+  $("accountPasswordInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); syncSignIn(); }
+  });
+
+  /* Profile identity edits stamp their time so the newer side wins. */
+  ["profileNameSave","profileAvatarPick","profileColorPick"].forEach(function(id){
+    var el = $(id);
+    if(el) el.addEventListener("click", function(){
+      syncMeta.profileUpdatedAt = Date.now(); syncSaveMeta();
+    }, true);
+  });
+
+  /* Auto-sync (debounced) after any local change while logged in. */
+  var origSaveState = saveState, origSaveGames = saveGameScores,
+      origSaveProfile = saveProfile;
+  saveState = function(){ var r = origSaveState(); syncSchedule(); return r; };
+  saveGameScores = function(){ origSaveGames(); syncSchedule(); };
+  saveProfile = function(){ origSaveProfile(); syncSchedule(); };
+
+  window.addEventListener("online", function(){
+    if(syncSession) syncSchedule();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden" && syncSession && !syncMeta.paused){
+      clearTimeout(syncTimer);
+      syncNow("auto");
+    }
+  });
+
+  /* Settings "wipe everything" also drops the local session. */
+  window.__syncSignOutLocal = function(){
+    syncSession = null; syncLastHash = "";
+    syncMeta = { lastSyncedAt:0, profileUpdatedAt:0, paused:false };
+    syncSaveSession(); syncSaveMeta(); syncRenderAccount();
+  };
+
+  syncHandleHash();
+  if(syncSession && !syncRecoveryToken)
+    setTimeout(function(){ syncNow("start"); }, 900);
+})();
+
 </script>
 </body>
 </html>
