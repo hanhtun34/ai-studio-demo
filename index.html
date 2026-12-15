@@ -407,6 +407,77 @@ button:disabled{cursor:not-allowed}
   padding:12px 15px;min-height:50px;font-weight:600;line-height:1.65}
 .choice-btn:hover{border-color:var(--accent2);background:var(--accent-soft)}
 @media(max-width:820px){#gamesView{padding:16px 13px calc(22px + var(--bottom-pad))}.game-panel{padding:15px}}
+
+/* ---------- studio parity: tools / characters / rooms / gallery ---------- */
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 14px 6px}
+.tool-btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 8px;
+  font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.tool-btn:hover{border-color:var(--accent)}
+.side-search{padding:2px 14px 4px}
+.side-search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:9px 12px;outline:none;min-height:42px}
+.side-search input:focus{border-color:var(--accent)}
+.archive-toggle{margin:0 14px 6px;color:var(--faint);font-size:12.5px;font-weight:600;
+  padding:6px 4px;text-align:left;min-height:36px}
+.archive-toggle:hover{color:var(--text)}
+.chat-item.archived{opacity:.62}
+.item-actions{flex-wrap:wrap;justify-content:flex-end;max-width:118px}
+.item-actions .icon-btn{width:34px;height:34px;min-height:34px;font-size:14px}
+#toolsView{flex:1;overflow-y:auto;padding:22px 18px calc(26px + var(--bottom-pad))}
+.tools-wrap{max-width:800px;margin:0 auto}
+.tools-head h2{margin:0 0 6px;font-size:23px}
+.tools-head p{color:var(--muted);margin:0 0 14px;max-width:680px}
+.limit-note{background:var(--warn-bg);border:1px solid rgba(251,191,36,.45);color:var(--warn-text);
+  border-radius:13px;padding:11px 15px;font-size:13px;line-height:1.75;margin-bottom:16px}
+.tool-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 16px}
+.tool-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.tool-panel h3{margin:0 0 4px;font-size:18px}
+.tool-panel .how{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.tool-panel textarea.text-in{resize:vertical;line-height:1.7}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.gallery-item{background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gallery-item img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--bg2)}
+.gallery-item .cap{padding:9px 11px;font-size:12.5px;color:var(--muted);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gallery-item .row{display:flex;gap:6px;padding:0 11px 11px;flex-wrap:wrap}
+.list-card{display:flex;gap:11px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+  border-radius:14px;padding:13px 15px;margin-bottom:10px}
+.list-card .grow{flex:1;min-width:0}
+.list-card .t{font-weight:700;line-height:1.6;word-break:break-word}
+.list-card .d{color:var(--muted);font-size:13px;line-height:1.7;word-break:break-word;white-space:pre-wrap}
+.list-card .avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.empty-note{color:var(--faint);text-align:center;padding:22px 10px;line-height:1.8}
+.quote-bar{max-width:800px;margin:0 auto 8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:9px 14px;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.quote-bar[hidden]{display:none}
+.quote-bar .q{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.msg .quote{border-left:3px solid var(--accent2);background:var(--panel);border-radius:8px;
+  padding:6px 11px;margin-bottom:7px;font-size:13px;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+#micBtn{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line);font-size:18px}
+#micBtn.listening{background:var(--danger);color:#fff;border-color:transparent}
+#groundingBtn[aria-pressed="true"]{color:var(--accent2);background:var(--accent-soft)}
+.ctx-info{font-family:"JetBrains Mono",monospace}
+.member-check{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:11px 14px;margin-bottom:9px;cursor:pointer;min-height:52px}
+.member-check input{width:20px;height:20px;accent-color:var(--accent);flex:0 0 auto}
+.member-check .avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.member-check .grow{flex:1;min-width:0}
+.member-check .t{font-weight:700;line-height:1.55}
+.member-check .d{color:var(--faint);font-size:12.5px;line-height:1.6}
+.key-chip{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:8px 12px;margin-bottom:8px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.key-chip .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+@media(max-width:820px){#toolsView{padding:16px 13px calc(22px + var(--bottom-pad))}.tool-panel{padding:15px}}
+@media print{
+  body *{visibility:hidden}
+  #docPrintArea,#docPrintArea *{visibility:visible}
+  #docPrintArea{position:absolute;inset:0;padding:24px;color:#000;background:#fff;white-space:pre-wrap}
+}
+#docPrintArea{display:none}
+@media print{#docPrintArea{display:block}}
 </style>
 </head>
 <body>
@@ -426,9 +497,19 @@ button:disabled{cursor:not-allowed}
       Chat အသစ်
     </button>
     <button class="games-btn" id="openGamesBtn" type="button">🎮 ဂိမ်းများ <span style="color:var(--faint);font-weight:400;font-size:12px">(key မလို)</span></button>
+    <div class="tool-grid">
+      <button class="tool-btn" type="button" data-open-tool="image">🎨 ပုံထုတ်ရန်</button>
+      <button class="tool-btn" type="button" data-open-tool="docs">📄 စာရွက်စာတမ်း</button>
+      <button class="tool-btn" type="button" data-open-tool="prompts">📚 Prompt များ</button>
+      <button class="tool-btn" type="button" data-open-tool="memory">🧠 မှတ်ဉာဏ်</button>
+      <button class="tool-btn" type="button" data-open-tool="chars">🎭 Character</button>
+      <button class="tool-btn" type="button" id="openRoomBtn">👥 Room အသစ်</button>
+    </div>
     <div class="side-label">CHARACTER များ</div>
     <div id="presetList" style="padding:0 10px"></div>
     <div class="side-label">CHAT များ</div>
+    <div class="side-search"><input id="chatSearch" type="search" placeholder="🔎 Chat ရှာရန်…" aria-label="Chat ရှာရန်"></div>
+    <button class="archive-toggle" id="archiveToggle" type="button" hidden></button>
     <nav id="chatList" aria-label="သိမ်းထားသော chat များ"></nav>
     <div class="side-foot">
       <div class="key-status"><span class="dot" id="keyDot"></span><span id="keyStatusText">API key မထည့်ရသေးပါ</span></div>
@@ -446,6 +527,8 @@ button:disabled{cursor:not-allowed}
       </button>
       <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
       <span class="model-chip" id="modelChip"></span>
+      <button class="icon-btn" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)">🌐</button>
+      <button class="icon-btn" id="exportChatBtn" type="button" aria-label="ဒီ chat ကို .md ဖိုင် ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)">⬇</button>
       <button class="icon-btn" id="clearChatBtn" type="button" aria-label="ဒီ chat က စာတွေ ရှင်းရန်" title="စာတွေ ရှင်းရန်">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
       </button>
@@ -553,6 +636,134 @@ button:disabled{cursor:not-allowed}
       </div>
     </section>
 
+    
+    <section id="toolsView" hidden aria-label="Studio ကိရိယာများ">
+      <div class="tools-wrap">
+        <div class="tools-head">
+          <h2>🧰 Studio ကိရိယာများ</h2>
+          <p>AI Studio app ထဲက လုပ်ဆောင်ချက်တွေကို ဒီ demo ထဲမှာ ကိုယ့် Gemini key နဲ့ သုံးလို့ရအောင် ထည့်ထားပါတယ် — ပုံထုတ်ခြင်း၊ စာရွက်စာတမ်း၊ prompt library၊ မှတ်ဉာဏ်နဲ့ character စီမံခြင်းပါ။</p>
+          <div class="limit-note">ℹ️ <b>Static demo ကန့်သတ်ချက်</b> — server မရှိလို့ account sync မရပါ၊ page ပိတ်ထားချိန် အလိုအလျောက် run တဲ့ automation/schedule မရပါ။ Data အားလုံး ဒီ browser ရဲ့ localStorage ထဲမှာပဲ ရှိပြီး storage ပြည့်ရင် အဟောင်းတွေ ရှင်းရပါမယ်။ Backup ပုံမှန် ထုတ်ထားပါ။</div>
+          <div class="btn-row"><button class="btn" id="toolsBackBtn" type="button">💬 Chat သို့ ပြန်ရန်</button></div>
+        </div>
+        <div class="tool-tabs" role="tablist" aria-label="ကိရိယာ ရွေးရန်">
+          <button class="game-tab" type="button" role="tab" data-tool-tab="image" aria-selected="true">🎨 ပုံထုတ်ရန်</button>
+          <button class="game-tab" type="button" role="tab" data-tool-tab="docs" aria-selected="false">📄 စာရွက်စာတမ်း</button>
+          <button class="game-tab" type="button" role="tab" data-tool-tab="prompts" aria-selected="false">📚 Prompt များ</button>
+          <button class="game-tab" type="button" role="tab" data-tool-tab="memory" aria-selected="false">🧠 မှတ်ဉာဏ်</button>
+          <button class="game-tab" type="button" role="tab" data-tool-tab="chars" aria-selected="false">🎭 Character များ</button>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="image">
+          <h3>🎨 ပုံထုတ်ရန်</h3>
+          <p class="how">ကိုယ့် Gemini key နဲ့ ပုံထုတ်ပါမယ်။ ပုံထုတ် model တချို့က billing ဖွင့်ထားတဲ့ key လိုနိုင်ပြီး quota ကုန်ရင် error ပြပါမယ်။ ထုတ်ထားတဲ့ပုံတွေကို ဒီ browser ထဲမှာ အရွယ်လျှော့ပြီး သိမ်းထားပါတယ် (အများဆုံး ၁၂ ပုံ၊ storage မပြည့်အောင် အဟောင်းဆုံး အရင် ဖယ်ပါမယ်)။</p>
+          <div class="field">
+            <label for="imageModelSelect">ပုံထုတ် model</label>
+            <select class="text-in" id="imageModelSelect">
+              <option value="gemini-2.5-flash-image">gemini-2.5-flash-image (Nano Banana)</option>
+              <option value="gemini-3-pro-image-preview">gemini-3-pro-image-preview (billing လိုနိုင်)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="imagePrompt">ပုံ ဖော်ပြချက် (prompt)</label>
+            <textarea class="text-in" id="imagePrompt" rows="3" placeholder="ဥပမာ — ပုဂံ နေဝင်ချိန်၊ စေတီတွေကြား မြူခိုးတွေ၊ ရေဆေးပန်းချီ ပုံစံ"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="genImageBtn" type="button">🎨 ပုံထုတ်ရန်</button>
+          </div>
+          <p class="status-line" id="imageStatus" role="status"></p>
+          <div class="gallery-grid" id="galleryGrid" aria-label="ထုတ်ထားသော ပုံများ"></div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="docs" hidden>
+          <h3>📄 စာရွက်စာတမ်း ကိရိယာ</h3>
+          <p class="how">.txt / .md / .docx / .pdf ဖိုင် တင်ပြီး စာသား ထုတ်ယူကာ စစ်ဆေး၊ ပြင်ဆင်၊ အနှစ်ချုပ်၊ ဘာသာပြန် လုပ်လို့ရပါတယ်။ စာကို တိုက်ရိုက် ကူးထည့်လို့လည်း ရပါတယ်။ မှတ်ချက် — PDF က စာသားပါတဲ့ PDF ပဲ ရပါတယ် (scan ပုံ PDF မရပါ)၊ မူရင်း font/အရောင်/ပုံ/table အနေအထားကို အတိအကျ မထိန်းနိုင်ပါ။ ဖိုင်ကို server ဆီ မတင်ဘဲ ဒီ device ထဲမှာပဲ ဖတ်ပြီး ရွေးထားတဲ့ လုပ်ဆောင်ချက်အတွက်သာ စာသားကို Gemini ဆီ ပို့ပါတယ်။</p>
+          <div class="field">
+            <label for="docFile">ဖိုင် ရွေးရန်</label>
+            <input class="text-in" type="file" id="docFile" accept=".txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <p class="hint" id="docFileInfo"></p>
+          </div>
+          <div class="field">
+            <label for="docText">စာသား (ဖိုင်က ထုတ်ထားတာ ဒါမှမဟုတ် ကိုယ်တိုင် ကူးထည့်တာ)</label>
+            <textarea class="text-in" id="docText" rows="8" placeholder="ဒီမှာ စာသား ကူးထည့်လို့လည်း ရပါတယ်…"></textarea>
+          </div>
+          <div class="btn-row" role="group" aria-label="စာရွက် လုပ်ဆောင်ချက်များ">
+            <button class="btn" type="button" data-doc-action="check">🔎 စစ်ဆေးရန်</button>
+            <button class="btn" type="button" data-doc-action="edit">✏️ ပြင်ဆင်ရန်</button>
+            <button class="btn" type="button" data-doc-action="major">🛠 အကြီးစား ပြင်ရန်</button>
+            <button class="btn" type="button" data-doc-action="summary">📝 အနှစ်ချုပ်</button>
+            <button class="btn" type="button" data-doc-action="translate">🌐 ဘာသာပြန် (EN↔MY)</button>
+          </div>
+          <p class="status-line" id="docStatus" role="status"></p>
+          <div class="field">
+            <label for="docResult">ရလဒ်</label>
+            <textarea class="text-in" id="docResult" rows="10" placeholder="ရလဒ် ဒီမှာ ပေါ်ပါမယ် — ကိုယ်တိုင် ဆက်ပြင်လို့လည်း ရပါတယ်"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="docExportTxt" type="button">⬇ .txt ထုတ်ရန်</button>
+            <button class="btn" id="docExportMd" type="button">⬇ .md ထုတ်ရန်</button>
+            <button class="btn" id="docPrintBtn" type="button">🖨 PDF စာမျက်နှာ ထုတ်ရန်</button>
+            <button class="btn" id="docToChatBtn" type="button">💬 Chat ထဲ ပို့ရန်</button>
+          </div>
+          <p class="hint">Print ခလုတ်က print ထုတ်လို့ရတဲ့ HTML စာမျက်နှာ တစ်ဖိုင် ထုတ်ပေးပါတယ် — အဲဒီဖိုင်ကို browser မှာ ဖွင့်ပြီး Print → “Save as PDF” ရွေးလို့ ရပါတယ်။</p>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="prompts" hidden>
+          <h3>📚 Prompt library</h3>
+          <p class="how">အသုံးများတဲ့ prompt တွေကို သိမ်းထားပြီး chat ထဲ တစ်ချက်နှိပ်နဲ့ ထည့်လို့ရပါတယ်။ ဒီ browser ထဲမှာပဲ သိမ်းပြီး backup ထဲမှာလည်း ပါပါမယ်။</p>
+          <div class="field">
+            <label for="promptTitle">ခေါင်းစဉ်</label>
+            <input class="text-in" id="promptTitle" type="text" placeholder="ဥပမာ — စာကို အနှစ်ချုပ်ခိုင်းရန်">
+          </div>
+          <div class="field">
+            <label for="promptText">Prompt စာသား</label>
+            <textarea class="text-in" id="promptText" rows="3" placeholder="Prompt ကို ဒီမှာ ရေးပါ…"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="promptSaveBtn" type="button">💾 Prompt သိမ်းရန်</button>
+            <button class="btn" id="promptClearBtn" type="button">အသစ် ရေးရန်</button>
+          </div>
+          <p class="status-line" id="promptStatus" role="status"></p>
+          <div id="promptList" style="margin-top:14px"></div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="memory" hidden>
+          <h3>🧠 မှတ်ဉာဏ် (facts)</h3>
+          <p class="how">လက်ရှိ chat အတွက် AI မှတ်ထားစေချင်တဲ့ အချက်တွေပါ — မေးတိုင်း context ထဲ ထည့်ပို့ပေးလို့ AI က မှတ်မိနေသလို ဖြေပါမယ်။ Chat တစ်ခုချင်းစီအတွက် သီးခြားပါ။</p>
+          <p class="level-goal" id="memoryChatName"></p>
+          <label class="toggle-row">
+            <span class="grow">
+              <span class="t">Auto-memory (အလိုအလျောက် မှတ်ရန်)</span><br>
+              <span class="d">ဖွင့်ထားရင် user message ၄ ခုတိုင်းမှာ စကားပြောထဲက ကြာရှည်အချက်တွေကို AI က ထုတ်ပြီး ဒီစာရင်းထဲ ပေါင်းထည့်ပါမယ် (quota အနည်းငယ် ပိုကုန်ပြီး မှားမှတ်ရင် အောက်မှာ ဖျက်လို့ရပါတယ်)</span>
+            </span>
+            <input type="checkbox" id="autoMemoryToggle">
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <div class="field">
+            <label for="factInput">အချက်အသစ် ထည့်ရန်</label>
+            <div class="key-row">
+              <input class="text-in" id="factInput" type="text" placeholder="ဥပမာ — ကျွန်တော့်နာမည် မောင်မောင်၊ ရန်ကုန်မှာ နေပါတယ်">
+              <button class="btn primary" id="factAddBtn" type="button">ထည့်ရန်</button>
+            </div>
+          </div>
+          <div id="factList"></div>
+        </div>
+
+        <div class="tool-panel" data-tool-panel="chars" hidden>
+          <h3>🎭 Character များ</h3>
+          <p class="how">ကိုယ်ပိုင် character တွေ ဖန်တီး၊ ပြင်၊ ဖျက် လို့ရပါတယ်။ Character card ကို JSON ဒါမှမဟုတ် PNG (ပုံထဲမှာ data မြှုပ်ထားတဲ့ card) အဖြစ် ထုတ်/ထည့် လို့လည်း ရပါတယ်။ Nova ကတော့ အမြဲအပေါ်မှာ ရှိပြီး ဖျက်လို့မရ၊ persona မရှိတဲ့ ပုံမှန် AI အဖြစ် ထားထားပါတယ်။</p>
+          <div class="btn-row">
+            <button class="btn primary" id="newCharBtn" type="button">➕ Character အသစ်</button>
+            <button class="btn" id="importCharBtn" type="button">⬆ Card ထည့်ရန် (JSON/PNG)</button>
+            <input type="file" id="importCharFile" accept=".json,.png,application/json,image/png" hidden>
+            <button class="btn" id="newRoomBtn2" type="button">👥 Room အသစ် (group chat)</button>
+          </div>
+          <p class="status-line" id="charStatus" role="status"></p>
+          <div id="charList" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+<div id="docPrintArea" aria-hidden="true"></div>
+
     <div id="composer">
       <div id="offlineBanner" class="banner" role="alert" hidden>
         <span>📴 အင်တာနက် မရှိပါ (offline) — chat အဟောင်းတွေ ဖတ်လို့ရပေမဲ့ အဖြေအသစ် ပို့လို့ မရသေးပါ။ Connection ပြန်ရရင် အလိုအလျောက် ပြန်သုံးလို့ရပါမယ်။</span>
@@ -565,13 +776,18 @@ button:disabled{cursor:not-allowed}
         <span>⚠️ စသုံးဖို့ ကိုယ့်ရဲ့ Gemini API key အရင်ထည့်ရပါမယ်။ အလကားရပါတယ်။</span>
         <button class="btn small primary" id="bannerKeyBtn" type="button">Key ထည့်ရန်</button>
       </div>
+      <div class="quote-bar" id="quoteBar" hidden>
+        <span class="q" id="quoteText"></span>
+        <button class="btn small" id="quoteCancel" type="button">✕ ကိုးကားချက် ဖယ်ရန်</button>
+      </div>
       <div class="composer-in">
+        <button id="micBtn" type="button" aria-label="အသံနဲ့ စာရိုက်ရန်" title="အသံနဲ့ စာရိုက်ရန် (မြန်မာ)">🎙</button>
         <textarea id="input" rows="1" placeholder="မေးခွန်းရေးပါ… (မြန်မာလို မေးလို့ရပါတယ်)" aria-label="စာရိုက်ရန်"></textarea>
         <button id="sendBtn" type="button" aria-label="ပို့ရန်">
           <svg id="sendIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
         </button>
       </div>
-      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · ပို့တိုင်း ဒီ chat ရဲ့ နောက်ဆုံး message ၄၀ ခု (စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini ဆီ ပို့ပါတယ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ</p>
+      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · ပို့တိုင်း ဒီ chat ရဲ့ နောက်ဆုံး message ၄၀ ခု (စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini ဆီ ပို့ပါတယ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ<br><span class="ctx-info" id="ctxInfo"></span></p>
     </div>
   </main>
 </div>
@@ -611,6 +827,28 @@ button:disabled{cursor:not-allowed}
         <button class="btn danger" id="deleteKeyBtn" type="button">Key ဖျက်ရန်</button>
       </div>
       <p class="status-line" id="keyStatus" role="status"></p>
+    </div>
+
+    <div class="field">
+      <label>API key များ (အများဆုံး ၅ ခု — quota ပြည့်ရင် အလိုအလျောက် လဲသုံးပါမယ်)</label>
+      <div id="extraKeyList"></div>
+      <div class="key-row">
+        <input class="text-in" id="extraKeyInput" type="password" autocomplete="off" spellcheck="false"
+               placeholder="နောက် key တစ်ခု ထပ်ထည့်ရန်">
+        <button class="btn" id="addKeyBtn" type="button">Key ထပ်ထည့်ရန်</button>
+      </div>
+      <p class="hint">Key အားလုံး ဒီ browser ထဲမှာပဲ ရှိပြီး backup ထဲ မပါပါဘူး။ Quota (429) ပြည့်ရင် နောက် key နဲ့ လဲပြီး ပြန်စမ်းပေးပါမယ်။ “Key ဖျက်ရန်” က key အားလုံးကို ဖျက်ပါတယ်။</p>
+    </div>
+
+    <div class="field">
+      <label for="ttsRateSelect">အသံဖတ်ပြနှုန်း (🔊 read-aloud)</label>
+      <select class="text-in" id="ttsRateSelect">
+        <option value="0.75">0.75x — နှေး</option>
+        <option value="1">1x — ပုံမှန်</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x — မြန်</option>
+      </select>
+      <p class="hint">အဖြေအောက်က 🔊 ခလုတ်နဲ့ ဖတ်ပြခိုင်းလို့ရပါတယ်။ မြန်မာ voice ရှိရင် အဲဒါကို သုံးပြီး မရှိရင် device မူရင်း voice သုံးပါမယ်။</p>
     </div>
 
     <hr class="sep">
@@ -755,11 +993,77 @@ button:disabled{cursor:not-allowed}
     <p class="sub" id="modalBody"></p>
     <div class="field" id="modalFieldWrap" hidden>
       <input class="text-in" id="modalInput" type="text" aria-label="ထည့်သွင်းရန်">
+      <textarea class="text-in" id="modalTextarea" rows="6" aria-label="ထည့်သွင်းရန်" hidden></textarea>
     </div>
     <div class="btn-row">
       <span class="spacer"></span>
       <button class="btn" id="modalCancel" type="button">မလုပ်တော့ဘူး</button>
       <button class="btn primary" id="modalOk" type="button">လုပ်မယ်</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Character editor -->
+<div class="overlay" id="charOverlay" role="dialog" aria-modal="true" aria-labelledby="charTitle" aria-hidden="true">
+  <div class="sheet">
+    <h2 id="charTitle">Character အသစ်</h2>
+    <p class="sub">နာမည်၊ emoji၊ အရောင်၊ system prompt နဲ့ နှုတ်ဆက်စကား သတ်မှတ်ပါ။ ဒီ browser ထဲမှာပဲ သိမ်းပါတယ်။</p>
+    <div class="field">
+      <label for="charName">နာမည်</label>
+      <input class="text-in" id="charName" type="text" maxlength="60" placeholder="ဥပမာ — သမိုင်းဆရာ">
+    </div>
+    <div class="field">
+      <label for="charEmoji">Avatar emoji / စာလုံး</label>
+      <input class="text-in" id="charEmoji" type="text" maxlength="4" placeholder="🎭">
+    </div>
+    <div class="field">
+      <label for="charColor">အရောင်</label>
+      <select class="text-in" id="charColor"></select>
+    </div>
+    <div class="field">
+      <label for="charDesc">ဖော်ပြချက် အတို</label>
+      <input class="text-in" id="charDesc" type="text" maxlength="160" placeholder="စာရင်းထဲမှာ ပြမယ့် ဖော်ပြချက်">
+    </div>
+    <div class="field">
+      <label for="charSystem">System prompt (character ရဲ့ စရိုက်/စည်းကမ်း)</label>
+      <textarea class="text-in" id="charSystem" rows="6" placeholder="You are … Reply in Burmese unless the user writes in another language."></textarea>
+      <p class="hint">AI ကို ဘယ်လိုဖြေစေချင်လဲ ရေးပါ။ မြန်မာလို ရေးလို့လည်း ရပါတယ်။</p>
+    </div>
+    <div class="field">
+      <label for="charGreeting">နှုတ်ဆက်စကား (chat အသစ်စရင် ပထမဆုံး ပြမယ့်စာ)</label>
+      <textarea class="text-in" id="charGreeting" rows="2" placeholder="မင်္ဂလာပါ…"></textarea>
+    </div>
+    <p class="status-line" id="charEditStatus" role="status"></p>
+    <div class="btn-row">
+      <button class="btn danger" id="charDeleteBtn" type="button" hidden>ဖျက်ရန်</button>
+      <button class="btn" id="charExportJsonBtn" type="button" hidden>⬇ Card JSON</button>
+      <button class="btn" id="charExportPngBtn" type="button" hidden>⬇ Card PNG</button>
+      <span class="spacer"></span>
+      <button class="btn" id="charCancelBtn" type="button">မလုပ်တော့ဘူး</button>
+      <button class="btn primary" id="charSaveBtn" type="button">သိမ်းမယ်</button>
+    </div>
+  </div>
+</div>
+
+<!-- Room creator -->
+<div class="overlay" id="roomOverlay" role="dialog" aria-modal="true" aria-labelledby="roomTitle" aria-hidden="true">
+  <div class="sheet">
+    <h2 id="roomTitle">👥 Room အသစ် (group chat)</h2>
+    <p class="sub">Character ၂ ယောက်ကနေ ၅ ယောက်အထိ ရွေးပါ။ သင် စာပို့တိုင်း သူတို့ အလှည့်ကျ တစ်ယောက်ချင်း ပြန်ဖြေပါမယ် (တစ်ယောက်ကို API ခေါ်မှု တစ်ခုစီ ကုန်ပါတယ်)။</p>
+    <div class="field">
+      <label for="roomName">Room နာမည်</label>
+      <input class="text-in" id="roomName" type="text" maxlength="60" placeholder="ဥပမာ — ဆရာများအဖွဲ့">
+    </div>
+    <div class="field">
+      <label>ပါဝင်မယ့် character များ</label>
+      <div id="roomMembers"></div>
+    </div>
+    <p class="status-line" id="roomStatus" role="status"></p>
+    <div class="btn-row">
+      <span class="spacer"></span>
+      <button class="btn" id="roomCancelBtn" type="button">မလုပ်တော့ဘူး</button>
+      <button class="btn primary" id="roomCreateBtn" type="button">Room စရန်</button>
     </div>
   </div>
 </div>
@@ -846,7 +1150,8 @@ function defaultSafety(){
 }
 function defaultSettings(){
   return { model:"gemini-2.5-flash", temperature:0.7, topP:0.95, topK:40,
-           maxOutputTokens:8192, grounding:false, theme:"system", safety:defaultSafety() };
+           maxOutputTokens:8192, grounding:false, theme:"system", safety:defaultSafety(),
+           imageModel:"gemini-2.5-flash-image", ttsRate:1 };
 }
 
 /* ---------- validation / sanitisation ----------
@@ -875,7 +1180,7 @@ function safeUrl(v){
   }catch(e){ return null; }
 }
 function presetById(id){
-  return PRESETS.find(function(p){ return p.id === id; }) || null;
+  return characterById(id);
 }
 function cleanColor(v, fallback){
   /* Only preset-style two-stop gradients; blocks CSS injection via style attr. */
@@ -891,6 +1196,13 @@ function sanitizeMessage(m){
   if(typeof m.error === "string" && m.error) out.error = m.error.slice(0, 2000);
   if(typeof m.notice === "string" && m.notice) out.notice = m.notice.slice(0, 1000);
   if(m.stopped === true) out.stopped = true;
+  if(typeof m.speakerName === "string" && m.speakerName)
+    out.speakerName = m.speakerName.slice(0, 60);
+  if(typeof m.speakerInitial === "string" && m.speakerInitial)
+    out.speakerInitial = m.speakerInitial.slice(0, 4);
+  if(typeof m.speakerColor === "string")
+    out.speakerColor = cleanColor(m.speakerColor, COLOR_CHOICES[0].value);
+  if(typeof m.quote === "string" && m.quote) out.quote = m.quote.slice(0, 1000);
   if(Array.isArray(m.sources)){
     var srcs = [];
     m.sources.slice(0, 20).forEach(function(s){
@@ -924,7 +1236,17 @@ function sanitizeChat(c, seenIds){
       system:cleanStr(c.system, 4000, preset.system) || preset.system,
       initial:cleanStr(c.initial, 3, preset.initial) || preset.initial,
       color:cleanColor(c.color, preset.color),
-      pinned:c.id === "nova",
+      pinned:c.id === "nova" || c.pinned === true,
+      archived:c.id !== "nova" && c.archived === true,
+      kind:c.kind === "room" ? "room" : "chat",
+      memberIds:Array.isArray(c.memberIds)
+        ? c.memberIds.filter(function(x){
+            return typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x);
+          }).slice(0, 5)
+        : [],
+      facts:cleanFacts(c.facts),
+      autoMemory:c.autoMemory === true,
+      grounding:c.grounding === true ? true : (c.grounding === false ? false : null),
       createdAt:cleanTs(c.createdAt, now),
       updatedAt:cleanTs(c.updatedAt, now),
       contextTrimmed:(isFinite(Number(c.contextTrimmed)) && Number(c.contextTrimmed) > 0)
@@ -956,21 +1278,41 @@ function sanitizeSettings(s){
         out.safety[cat.key] = s.safety[cat.key];
     });
   }
+  if(validModelName(s.imageModel)) out.imageModel = s.imageModel;
+  var rate = Number(s.ttsRate);
+  if(isFinite(rate)) out.ttsRate = Math.min(2, Math.max(0.5, rate));
   return out;
 }
 function sanitizeState(raw){
   if(!isObj(raw) || !Array.isArray(raw.chats)) return null;
+  var seenChar = {}, characters = [];
+  if(Array.isArray(raw.characters)){
+    raw.characters.slice(0, 100).forEach(function(c){
+      var sc = sanitizeCharacter(c, seenChar);
+      if(sc) characters.push(sc);
+    });
+  }
+  var seenPrompt = {}, prompts = [];
+  if(Array.isArray(raw.prompts)){
+    raw.prompts.slice(0, 200).forEach(function(pr){
+      var sp = sanitizePrompt(pr, seenPrompt);
+      if(sp) prompts.push(sp);
+    });
+  }
+  pendingCharacters = characters;
   var seen = {}, chats = [], droppedChats = 0, droppedMessages = 0;
   raw.chats.slice(0, 500).forEach(function(c){
     var r = sanitizeChat(c, seen);
     if(r){ chats.push(r.chat); droppedMessages += r.droppedMessages; }
     else droppedChats++;
   });
+  pendingCharacters = null;
   if(!chats.length) return null;
   if(!chats.some(function(c){ return c.id === "nova"; })) chats.unshift(novaChat());
   var activeId = chats.some(function(c){ return c.id === raw.activeId; }) ? raw.activeId : "nova";
   return {
-    state:{ chats:chats, activeId:activeId, settings:sanitizeSettings(raw.settings) },
+    state:{ chats:chats, activeId:activeId, settings:sanitizeSettings(raw.settings),
+            characters:characters, prompts:prompts },
     droppedChats:droppedChats, droppedMessages:droppedMessages
   };
 }
@@ -980,11 +1322,14 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 function novaChat(){
   var p = PRESETS[0];
   return { id:"nova", title:"Nova", presetId:"nova", system:p.system, initial:p.initial,
-           color:p.color, pinned:true, createdAt:Date.now(), updatedAt:Date.now(),
+           color:p.color, pinned:true, archived:false, kind:"chat", memberIds:[],
+           facts:[], autoMemory:false, grounding:null,
+           createdAt:Date.now(), updatedAt:Date.now(),
            contextTrimmed:0, chapter:0, messages:[] };
 }
 function defaultState(){
-  return { chats:[novaChat()], activeId:"nova", settings:defaultSettings() };
+  return { chats:[novaChat()], activeId:"nova", settings:defaultSettings(),
+           characters:[], prompts:[] };
 }
 var state = loadState();
 function loadState(){
@@ -1025,7 +1370,10 @@ function hideStorageBanner(){
   var b = $("storageBanner");
   if(b) b.hidden = true;
 }
-function getKey(){ try{ return localStorage.getItem(LS_KEY) || ""; }catch(e){ return ""; } }
+function getKey(){
+  var keys = getKeys();
+  return keys.length ? keys[keyIndex() % keys.length] : "";
+}
 function activeChat(){
   return state.chats.find(function(c){return c.id===state.activeId;}) || state.chats[0];
 }
@@ -1171,7 +1519,7 @@ function lastSnippet(chat){
   return (m.role === "user" ? "သင်: " : "") + String(m.text||"").replace(/\s+/g," ").slice(0,60);
 }
 function renderPresets(){
-  $("presetList").innerHTML = PRESETS.slice(1).map(function(p){
+  $("presetList").innerHTML = allCharacters().slice(1).map(function(p){
     return '<button class="chat-item" type="button" data-preset="'+p.id+'">' +
       '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
       '<span class="meta"><span class="t" style="display:block">'+esc(p.name)+'</span>' +
@@ -1182,28 +1530,56 @@ function renderPresets(){
   });
 }
 function renderChatList(){
-  var sorted = state.chats.slice().sort(function(a,b){
+  var archivedCount = state.chats.filter(function(c){ return c.archived; }).length;
+  var archToggle = $("archiveToggle");
+  if(archToggle){
+    archToggle.hidden = !archivedCount && !showArchived;
+    archToggle.textContent = showArchived
+      ? "🗄 Archive ဖျောက်ရန် (" + archivedCount + " ခု)"
+      : "🗄 Archive ပြရန် (" + archivedCount + " ခု)";
+  }
+  var sorted = state.chats.filter(function(c){
+    if(c.archived && !showArchived) return false;
+    if(chatSearch){
+      var hay = (c.title + " " + c.messages.map(function(m){ return m.text || ""; }).join(" "))
+        .toLowerCase();
+      if(hay.indexOf(chatSearch) === -1) return false;
+    }
+    return true;
+  }).sort(function(a,b){
     if(a.pinned && !b.pinned) return -1;
     if(b.pinned && !a.pinned) return 1;
     return b.updatedAt - a.updatedAt;
   });
+  if(!sorted.length){
+    $("chatList").innerHTML = '<p class="empty-note">' +
+      (chatSearch ? "ရှာတွေ့တဲ့ chat မရှိပါ။" : "Chat မရှိသေးပါ။") + "</p>";
+    return;
+  }
   $("chatList").innerHTML = sorted.map(function(c){
     var active = c.id === state.activeId;
     var busy = isGenerating(c.id);
-    return '<div class="chat-item'+(active?" active":"")+'">' +
+    return '<div class="chat-item'+(active?" active":"")+(c.archived?" archived":"")+'">' +
       '<button class="chat-main" type="button" data-chat="'+c.id+'" ' +
         (active ? 'aria-current="true" ' : '') + 'aria-label="'+esc(c.title)+'">' +
       '<span class="avatar" style="background:'+esc(c.color)+'">'+esc(c.initial)+'</span>' +
       '<span class="meta"><span class="t" style="display:block">'+esc(c.title)+
         (busy ? ' <span aria-label="အဖြေလာနေပါတယ်">⏳</span>' : '') + '</span>' +
       '<span class="s" style="display:block">'+esc(lastSnippet(c))+'</span></span></button>' +
-      (c.pinned ? '<span class="pin" title="အမြဲအပေါ်မှာ">📌</span>' :
-        '<span class="item-actions">' +
-          '<button class="icon-btn" type="button" data-rename="'+c.id+'" aria-label="နာမည်ပြောင်းရန်" title="နာမည်ပြောင်း">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>' +
-          '<button class="icon-btn" type="button" data-delete="'+c.id+'" aria-label="Chat ဖျက်ရန်" title="ဖျက်ရန်">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>' +
-        '</span>') +
+      (c.id === "nova"
+        ? '<span class="pin" title="အမြဲအပေါ်မှာ၊ ဖျက်လို့မရပါ">📌</span>' +
+          '<span class="item-actions">' +
+            '<button class="icon-btn" type="button" data-exportchat="'+c.id+'" aria-label="Chat ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)">⬇</button>' +
+          '</span>'
+        : '<span class="item-actions">' +
+            '<button class="icon-btn" type="button" data-pin="'+c.id+'" aria-label="Pin ဖွင့်/ပိတ်" title="'+(c.pinned?"Pin ဖြုတ်ရန်":"အပေါ်မှာ pin လုပ်ရန်")+'">'+(c.pinned?"📌":"📍")+'</button>' +
+            '<button class="icon-btn" type="button" data-archive="'+c.id+'" aria-label="Archive ဖွင့်/ပိတ်" title="'+(c.archived?"Archive က ထုတ်ရန်":"Archive ထည့်ရန်")+'">'+(c.archived?"↩":"🗄")+'</button>' +
+            '<button class="icon-btn" type="button" data-exportchat="'+c.id+'" aria-label="Chat ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)">⬇</button>' +
+            '<button class="icon-btn" type="button" data-rename="'+c.id+'" aria-label="နာမည်ပြောင်းရန်" title="နာမည်ပြောင်း">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>' +
+            '<button class="icon-btn" type="button" data-delete="'+c.id+'" aria-label="Chat ဖျက်ရန်" title="ဖျက်ရန်">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg></button>' +
+          '</span>') +
       '</div>';
   }).join("");
   Array.prototype.forEach.call($("chatList").querySelectorAll("[data-chat]"), function(el){
@@ -1225,8 +1601,10 @@ function newChat(preset){
   showChatView();
   var p = preset || PRESETS[0];
   var chat = { id:uid(), title:p.id==="nova" ? "Chat အသစ်" : p.name, presetId:p.id,
-    system:p.system, initial:p.initial, color:p.color, pinned:false,
-    createdAt:Date.now(), updatedAt:Date.now(), contextTrimmed:0, chapter:0, messages:[] };
+    system:p.system, initial:p.initial, color:p.color, pinned:false, archived:false,
+    kind:"chat", memberIds:[], facts:[], autoMemory:false, grounding:null,
+    createdAt:Date.now(), updatedAt:Date.now(), contextTrimmed:0, chapter:0,
+    messages:p.greeting ? [{ role:"assistant", text:p.greeting, ts:Date.now() }] : [] };
   state.chats.push(chat); state.activeId = chat.id;
   saveState(); renderAll(); closeSidebar(true); $("input").focus();
   return chat;
@@ -1247,7 +1625,7 @@ function renameChat(id){
 }
 function deleteChat(id){
   var chat = state.chats.find(function(c){return c.id===id;});
-  if(!chat || chat.pinned) return;
+  if(!chat || chat.id === "nova") return;
   if(isGenerating(id)){
     toast("ဒီ chat မှာ အဖြေလာနေတုန်းပါ — အဲဒီ chat ကို ဖွင့်ပြီး ရပ်ပြီးမှ ဖျက်ပါ။");
     return;
@@ -1283,7 +1661,7 @@ function welcomeHtml(chat){
   html += '<div class="starters">' + starterList.map(function(s){
       return '<button class="starter" type="button" data-starter="'+esc(s)+'">'+esc(s)+'</button>';
     }).join("") + '</div>';
-  html += '<div class="presets">' + PRESETS.slice(1).map(function(p){
+  html += '<div class="presets">' + allCharacters().slice(1).map(function(p){
       return '<button class="preset" type="button" data-preset-card="'+p.id+'">' +
         '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
         '<span class="n" style="display:block">'+esc(p.name)+'</span>' +
@@ -1294,10 +1672,11 @@ function welcomeHtml(chat){
 }
 function msgHtml(chat, m, idx){
   var isUser = m.role === "user";
-  var who = isUser ? "သင်" : chat.title;
+  var who = isUser ? "သင်" : (m.speakerName || chat.title);
   var avatar = isUser
     ? '<span class="avatar" style="background:linear-gradient(135deg,#334155,#64748b)">သင်</span>'
-    : '<span class="avatar" style="background:'+esc(chat.color)+'">'+esc(chat.initial)+'</span>';
+    : '<span class="avatar" style="background:'+esc(m.speakerColor || chat.color)+'">'+esc(m.speakerInitial || chat.initial)+'</span>';
+  var quoteHtml = m.quote ? '<div class="quote">' + esc(m.quote) + '</div>' : "";
   var body;
   if(m.error){
     body = '<div class="err-box"><b>⚠️ မအောင်မြင်ပါ</b><br>' + esc(m.error) +
@@ -1306,9 +1685,9 @@ function msgHtml(chat, m, idx){
   } else if(!isUser && m.streaming && !m.text){
     body = '<span class="typing" aria-label="စဉ်းစားနေပါတယ်"><i></i><i></i><i></i></span>';
   } else if(isUser){
-    body = '<div class="bubble">' + esc(m.text) + '</div>';
+    body = quoteHtml + '<div class="bubble">' + esc(m.text) + '</div>';
   } else {
-    body = '<div class="md">' + renderMd(m.text) + '</div>';
+    body = quoteHtml + '<div class="md">' + renderMd(m.text) + '</div>';
     if(m.stopped) body += '<div class="stopped-note">⏹ ရပ်လိုက်လို့ အဖြေ မပြီးသေးပါ</div>';
     if(m.notice) body += '<div class="stopped-note">ℹ️ ' + esc(m.notice) + '</div>';
     if(m.sources && m.sources.length){
@@ -1327,6 +1706,12 @@ function msgHtml(chat, m, idx){
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>ကူးရန်</button>' : "") +
     (isLastAssistant && !m.streaming && !m.error && !isGenerating(chat.id)
       ? '<button class="act-btn" type="button" data-regen="1">↻ အဖြေအသစ်</button>' : "") +
+    (m.text && !m.streaming
+      ? '<button class="act-btn" type="button" data-quote="'+idx+'">↩ ကိုးကား</button>' : "") +
+    (isUser && m.text
+      ? '<button class="act-btn" type="button" data-editmsg="'+idx+'">✏️ ပြင်ရန်</button>' : "") +
+    (!isUser && m.text && !m.streaming && !m.error
+      ? '<button class="act-btn" type="button" data-speak="'+idx+'">🔊 ဖတ်ပြရန်</button>' : "") +
     '</div>';
   return '<article class="msg '+(isUser?"user":"assistant")+'">' + avatar +
     '<div class="body"><div class="who">'+esc(who)+'<time>'+fmtTime(m.ts)+'</time></div>' +
@@ -1399,12 +1784,22 @@ function renderHeader(){
   if(typeof currentView !== "undefined" && currentView === "games"){
     $("chatTitleText").textContent = "🎮 ဂိမ်းများ";
     $("chatTitleSub").textContent = "key မလိုတဲ့ mini game များ + AI ဇာတ်လမ်း";
+  } else if(typeof currentView !== "undefined" && currentView === "tools"){
+    $("chatTitleText").textContent = "🧰 Studio ကိရိယာများ";
+    $("chatTitleSub").textContent = "ပုံ · စာရွက် · prompt · မှတ်ဉာဏ် · character";
   } else {
     $("chatTitleText").textContent = chat.title;
-    $("chatTitleSub").textContent = presetOf(chat).desc +
+    $("chatTitleSub").textContent = (chat.kind === "room"
+        ? "👥 Room — " + roomMembers(chat).map(function(m){ return m.name; }).join("၊ ")
+        : presetOf(chat).desc) +
       (chat.presetId === "adventure" && adventureChapter(chat) > 0
-        ? " · 📖 အခန်း " + adventureChapter(chat) + " ရောက်နေပါတယ်" : "");
+        ? " · 📖 အခန်း " + adventureChapter(chat) + " ရောက်နေပါတယ်" : "") +
+      (chat.facts && chat.facts.length ? " · 🧠 အချက် " + chat.facts.length + " ခု မှတ်ထားပါတယ်" : "");
   }
+  var ctxEl = $("ctxInfo");
+  if(ctxEl) ctxEl.textContent = contextInfoText(chat);
+  var gBtn = $("groundingBtn");
+  if(gBtn) gBtn.setAttribute("aria-pressed", effectiveGrounding(chat) ? "true" : "false");
   $("modelChip").textContent = state.settings.model;
   var hasKey = !!getKey();
   $("keyDot").className = "dot" + (hasKey ? " ok" : "");
@@ -1561,11 +1956,15 @@ function buildContents(chat, assistantMsg){
   var contents = [];
   kept.forEach(function(m){
     var role = m.role === "user" ? "user" : "model";
+    var txt = m.text;
+    if(m.quote) txt = "> " + m.quote.replace(/\n/g, "\n> ") + "\n\n" + txt;
+    if(chat.kind === "room" && m.role === "assistant" && m.speakerName)
+      txt = "[" + m.speakerName + "] " + txt;
     var prev = contents[contents.length - 1];
     if(prev && prev.role === role){
-      prev.parts[0].text += "\n\n" + m.text; /* merge consecutive same-role */
+      prev.parts[0].text += "\n\n" + txt; /* merge consecutive same-role */
     } else {
-      contents.push({ role:role, parts:[{ text:m.text }] });
+      contents.push({ role:role, parts:[{ text:txt }] });
     }
   });
   return { contents:contents, dropped:dropped };
@@ -1588,7 +1987,7 @@ function buildSafetySettings(){
   return out;
 }
 
-async function streamReply(chat, assistantMsg, gen){
+async function streamReply(chat, assistantMsg, gen, systemOverride, attempt){
   var key = getKey();
   var built = buildContents(chat, assistantMsg);
   if(built.dropped > 0 && built.dropped !== chat.contextTrimmed){
@@ -1596,14 +1995,27 @@ async function streamReply(chat, assistantMsg, gen){
           " ခုကို API ဆီ မပို့တော့ပါ (chat ထဲမှာ ကျန်ပါတယ်)။");
   }
   chat.contextTrimmed = built.dropped;
+  /* Gemini multi-turn requests must end with a user turn: in a room the
+     previous speaker's reply is a model turn, so add a turn cue. */
+  var lastTurn = built.contents[built.contents.length - 1];
+  if(!lastTurn || lastTurn.role !== "user"){
+    built.contents.push({ role:"user", parts:[{ text: systemOverride
+      ? "(အခု သင့်အလှည့်ပါ — ကိုယ့် character အတိုင်း ဆက်ဖြေပါ။)"
+      : "ဆက်ဖြေပါ။" }] });
+  }
+  var sysText = systemOverride || chat.system;
+  if(chat.facts && chat.facts.length){
+    sysText += "\n\nKnown facts about the user / this conversation (remember and use naturally, " +
+      "do not list them back unless asked):\n- " + chat.facts.join("\n- ");
+  }
   var body = {
     contents: built.contents,
-    systemInstruction: { parts:[{ text: chat.system }] },
+    systemInstruction: { parts:[{ text: sysText }] },
     generationConfig: buildGenerationConfig()
   };
   var safetySettings = buildSafetySettings();
   if(safetySettings.length) body.safetySettings = safetySettings;
-  if(state.settings.grounding) body.tools = [{ google_search:{} }];
+  if(effectiveGrounding(chat)) body.tools = [{ google_search:{} }];
 
   var connectTimer = setTimeout(function(){
     gen.stopReason = gen.stopReason || "timeout";
@@ -1648,6 +2060,10 @@ async function streamReply(chat, assistantMsg, gen){
     clearTimeout(overallTimer);
     var apiMsg = "";
     try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
+    if(resp.status === 429 && (attempt || 0) < getKeys().length - 1 && rotateKey()){
+      toast("🔑 Quota ပြည့်လို့ နောက် key နဲ့ လဲပြီး ပြန်စမ်းနေပါတယ်…");
+      return streamReply(chat, assistantMsg, gen, systemOverride, (attempt || 0) + 1);
+    }
     throw { friendly: friendlyError(resp.status, apiMsg) };
   }
 
@@ -1740,31 +2156,62 @@ async function streamReply(chat, assistantMsg, gen){
 }
 
 async function runGeneration(chat, gen){
-  var assistantMsg = { role:"assistant", text:"", ts:Date.now(), streaming:true };
-  chat.messages.push(assistantMsg);
+  var members = (chat.kind === "room") ? roomMembers(chat) : [];
+  var isRoom = members.length >= 2;
+  var assistantMsg = null;
+  var succeeded = false;
   updateSendButton();
-  if(state.activeId === chat.id) renderMessages();
   renderChatList();
   try{
-    await streamReply(chat, assistantMsg, gen);
-    if(!assistantMsg.text && !assistantMsg.error){
-      assistantMsg.error = "အဖြေ ဘာမှ မလာပါ။ Model ပြောင်းစမ်းတာ ဒါမှမဟုတ် မေးခွန်းကို တခြားပုံစံ ပြန်မေးကြည့်ပါ။";
+    if(isRoom){
+      for(var i = 0; i < members.length; i++){
+        if(gen.stopReason) break;
+        var member = members[i];
+        assistantMsg = { role:"assistant", text:"", ts:Date.now(), streaming:true,
+          speakerName:member.name, speakerInitial:member.initial, speakerColor:member.color };
+        chat.messages.push(assistantMsg);
+        if(state.activeId === chat.id) renderMessages();
+        try{
+          await streamReply(chat, assistantMsg, gen, roomSystemFor(chat, member));
+          if(!assistantMsg.text && !assistantMsg.error)
+            assistantMsg.error = member.name + " က အဖြေ မပေးပါ။ ထပ်စမ်းကြည့်ပါ။";
+          else succeeded = true;
+        }catch(e){
+          if(e && e.discarded) throw e;
+          if(e && e.stopped){ assistantMsg.stopped = true; break; }
+          if(assistantMsg.text)
+            assistantMsg.notice = (e && e.friendly) || "အဖြေ မပြီးခင် ရပ်သွားပါတယ်။";
+          else
+            assistantMsg.error = (e && e.friendly) || "မမျှော်လင့်တဲ့ အမှား ဖြစ်သွားပါတယ်။";
+          break; /* quota / network errors: do not burn the other members' turns */
+        }finally{
+          delete assistantMsg.streaming;
+        }
+        if(state.activeId === chat.id) renderMessages(true);
+      }
+    } else {
+      assistantMsg = { role:"assistant", text:"", ts:Date.now(), streaming:true };
+      chat.messages.push(assistantMsg);
+      if(state.activeId === chat.id) renderMessages();
+      await streamReply(chat, assistantMsg, gen);
+      if(!assistantMsg.text && !assistantMsg.error){
+        assistantMsg.error = "အဖြေ ဘာမှ မလာပါ။ Model ပြောင်းစမ်းတာ ဒါမှမဟုတ် မေးခွန်းကို တခြားပုံစံ ပြန်မေးကြည့်ပါ။";
+      } else succeeded = true;
     }
   }catch(e){
     if(e && e.discarded){
       /* chat replaced/wiped mid-generation: drop quietly */
-    } else if(e && e.stopped){
+    } else if(assistantMsg && e && e.stopped){
       assistantMsg.stopped = true;
-    } else if(assistantMsg.text){
-      /* Keep the partial reply visible; explain why it stopped. */
+    } else if(assistantMsg && assistantMsg.text){
       assistantMsg.notice = (e && e.friendly) || "အဖြေ မပြီးခင် ရပ်သွားပါတယ်။";
-    } else {
+    } else if(assistantMsg){
       assistantMsg.error = (e && e.friendly) || "မမျှော်လင့်တဲ့ အမှား ဖြစ်သွားပါတယ်။ ထပ်စမ်းကြည့်ပါ။";
     }
   }finally{
-    delete assistantMsg.streaming;
+    if(assistantMsg) delete assistantMsg.streaming;
     var discarded = gen.stopReason === "discard";
-    if(assistantMsg.stopped && !assistantMsg.text){
+    if(assistantMsg && assistantMsg.stopped && !assistantMsg.text){
       chat.messages = chat.messages.filter(function(m){ return m !== assistantMsg; });
       if(!discarded) toast("ရပ်လိုက်ပါပြီ");
     }
@@ -1773,8 +2220,12 @@ async function runGeneration(chat, gen){
     if(!discarded){
       saveState();
       renderAll();
-      if(state.activeId !== chat.id && assistantMsg.text){
-        toast("✅ “" + chat.title + "” မှာ အဖြေရပါပြီ");
+      if(state.activeId !== chat.id && assistantMsg && assistantMsg.text){
+        toast("✅ \u201c" + chat.title + "\u201d မှာ အဖြေရပါပြီ");
+      }
+      if(succeeded && chat.autoMemory){
+        var userCount = chat.messages.filter(function(m){ return m.role === "user"; }).length;
+        if(userCount > 0 && userCount % 4 === 0) extractAutoFacts(chat);
       }
     } else {
       updateSendButton();
@@ -1800,7 +2251,12 @@ function sendText(text){
   var chat = activeChat();
   var gen = reserveGeneration(chat);   /* synchronous lock before mutating */
   if(!gen) return false;
-  chat.messages.push({ role:"user", text:text, ts:Date.now() });
+  var userMsg = { role:"user", text:text, ts:Date.now() };
+  if(pendingQuote){
+    userMsg.quote = pendingQuote.who + ": " + pendingQuote.text;
+    clearQuote();
+  }
+  chat.messages.push(userMsg);
   if(chat.messages.filter(function(m){return m.role==="user";}).length === 1 &&
      (chat.title === "Chat အသစ်")){
     chat.title = text.replace(/\s+/g," ").slice(0,42);
@@ -2038,6 +2494,8 @@ function shuffle(arr){
 function showGamesView(){
   currentView = "games";
   $("gamesView").hidden = false;
+  var tv = $("toolsView");
+  if(tv) tv.hidden = true;
   $("messages").hidden = true;
   $("composer").hidden = true;
   $("clearChatBtn").hidden = true;
@@ -2051,6 +2509,8 @@ function showChatView(){
   currentView = "chat";
   var gv = $("gamesView");
   if(gv) gv.hidden = true;
+  var tv = $("toolsView");
+  if(tv) tv.hidden = true;
   $("messages").hidden = false;
   $("composer").hidden = false;
   $("clearChatBtn").hidden = false;
@@ -2799,10 +3259,11 @@ function initGames(){
 
 /* ---------- settings ---------- */
 function maskedKeyHint(){
-  var key = getKey();
-  if(!key) return "သိမ်းထားတဲ့ key မရှိသေးပါ။";
-  return "သိမ်းထားတဲ့ key: •••••••• (အပြည့်မပြပါ၊ စာလုံး " + key.length + " လုံး) — " +
-         "ဒီ browser ထဲမှာပဲ ရှိပြီး shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။";
+  var keys = getKeys();
+  if(!keys.length) return "သိမ်းထားတဲ့ key မရှိသေးပါ။";
+  return "သိမ်းထားတဲ့ key " + keys.length + " ခု (အပြည့်မပြပါ) — " +
+         "ဒီ browser ထဲမှာပဲ ရှိပြီး shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။" +
+         (keys.length > 1 ? " Quota ပြည့်ရင် အလိုအလျောက် လဲသုံးပါမယ်။" : "");
 }
 function fillGenerationSettings(){
   var s = state.settings;
@@ -2834,6 +3295,9 @@ function openSettings(){
   fillGenerationSettings();
   $("genStatus").textContent = "";
   $("groundingToggle").checked = !!state.settings.grounding;
+  renderExtraKeys();
+  $("extraKeyInput").value = "";
+  $("ttsRateSelect").value = String(state.settings.ttsRate || 1);
   $("themeSelect").value = state.settings.theme;
   openOverlay("settingsOverlay", !getKey() ? $("keyInput") : $("closeSettingsBtn"));
 }
@@ -2941,7 +3405,7 @@ function focusableIn(root){
   );
 }
 function syncOverlayAria(){
-  ["settingsOverlay","modalOverlay"].forEach(function(id){
+  ["settingsOverlay","modalOverlay","charOverlay","roomOverlay"].forEach(function(id){
     var el = $(id);
     var idx = overlayStack.findIndex(function(o){ return o.id === id; });
     var isTop = idx !== -1 && idx === overlayStack.length - 1;
@@ -3002,22 +3466,32 @@ function trapTab(e){
 
 /* ---------- modal ---------- */
 var modalOnOk = null;
+var modalMultiline = false;
 function openModal(opts){
   $("modalTitle").textContent = opts.title;
   $("modalBody").textContent = opts.body || "";
   var wrap = $("modalFieldWrap");
   wrap.hidden = opts.input == null;
-  if(opts.input != null) $("modalInput").value = opts.input;
+  modalMultiline = !!opts.multiline;
+  $("modalInput").hidden = modalMultiline;
+  $("modalTextarea").hidden = !modalMultiline;
+  if(opts.input != null){
+    $("modalInput").value = opts.input;
+    $("modalTextarea").value = opts.input;
+  }
   var ok = $("modalOk");
   ok.textContent = opts.ok || "လုပ်မယ်";
   ok.className = "btn " + (opts.danger ? "danger" : "primary");
   modalOnOk = opts.onOk;
-  openOverlay("modalOverlay", opts.input != null ? $("modalInput") : ok);
+  openOverlay("modalOverlay",
+    opts.input != null ? (modalMultiline ? $("modalTextarea") : $("modalInput")) : ok);
 }
 function closeModal(){
   closeOverlay("modalOverlay");
   modalOnOk = null;
+  modalMultiline = false;
   $("modalInput").value = "";
+  $("modalTextarea").value = "";
 }
 
 /* ---------- sidebar (mobile) ---------- */
@@ -3089,8 +3563,9 @@ function doExportBackup(){
     copy.messages.forEach(function(m){ delete m.streaming; });
     return copy;
   });
-  var payload = { app:"ai-studio-demo", version:1, exportedAt:new Date().toISOString(),
-                  chats:chats, activeId:state.activeId, settings:state.settings };
+  var payload = { app:"ai-studio-demo", version:2, exportedAt:new Date().toISOString(),
+                  chats:chats, activeId:state.activeId, settings:state.settings,
+                  characters:state.characters, prompts:state.prompts };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
@@ -3105,7 +3580,8 @@ function exportBackup(){
   var msgCount = state.chats.reduce(function(n,c){ return n + c.messages.length; }, 0);
   openModal({ title:"Backup ထုတ်မလား?",
     body:"Backup ဖိုင်ထဲမှာ chat " + state.chats.length + " ခု၊ message " + msgCount +
-      " ခုရဲ့ စာသားအပြည့်အစုံ ပါပါမယ် (API key မပါပါ)။ ကိုယ်ရေးစာတွေ ပါနိုင်လို့ " +
+      " ခု၊ character " + state.characters.length + " ခုနဲ့ prompt " + state.prompts.length +
+      " ခု ပါပါမယ် (API key နဲ့ ပုံတွေ မပါပါ)။ ကိုယ်ရေးစာတွေ ပါနိုင်လို့ " +
       "ဖိုင်ကို လုံခြုံတဲ့နေရာမှာ သိမ်းပြီး သူများကို မပို့ပါနဲ့။",
     ok:"ထုတ်မယ်",
     onOk:function(){ doExportBackup(); }});
@@ -3140,12 +3616,1497 @@ function importBackup(file){
         stopAllGenerations("discard");
         state = clean.state;
         applyTheme();
-        saveState(); renderAll(); closeSettings();
+        saveState(); renderPresets(); renderAll(); closeSettings();
         toast("Backup ပြန်ထည့်ပြီးပါပြီ ✓");
       }});
   };
   reader.onerror = function(){ setStatus("backupStatus", "ဖိုင် ဖတ်လို့ မရပါ။", false); };
   reader.readAsText(file);
+}
+
+
+/* ---------- studio parity: characters / rooms / tools ----------
+   Everything below is client-side only: visitor's own Gemini key(s),
+   localStorage persistence, no server, no owner data. */
+var LS_KEYS = "ai-studio-demo-keys-v1";
+var LS_KEY_IDX = "ai-studio-demo-key-idx";
+var LS_GALLERY = "ai-studio-demo-gallery-v1";
+var MAX_KEYS = 5;
+var GALLERY_MAX_ITEMS = 12;
+var GALLERY_MAX_BYTES = 2200000;
+var COLOR_CHOICES = [
+  { label:"ခရမ်း → စိမ်းပြာ", value:"linear-gradient(135deg,#7c6cff,#2dd4bf)" },
+  { label:"လိမ္မော် → အနီ", value:"linear-gradient(135deg,#f59e0b,#ef4444)" },
+  { label:"အပြာ → ခရမ်း", value:"linear-gradient(135deg,#0ea5e9,#6366f1)" },
+  { label:"ပန်း → ခရမ်း", value:"linear-gradient(135deg,#ec4899,#8b5cf6)" },
+  { label:"စိမ်း → အပြာ", value:"linear-gradient(135deg,#10b981,#0ea5e9)" },
+  { label:"အညို → လိမ္မော်ရင့်", value:"linear-gradient(135deg,#b45309,#7c2d12)" },
+  { label:"မီးခိုး → အနက်", value:"linear-gradient(135deg,#334155,#0f172a)" },
+  { label:"ရွှေ → ပန်း", value:"linear-gradient(135deg,#eab308,#ec4899)" }
+];
+var pendingCharacters = null; /* set while sanitising an untrusted state */
+var pendingQuote = null;
+var showArchived = false;
+var chatSearch = "";
+var editingCharId = null;
+var editingPromptId = null;
+var docName = "document";
+
+function sanitizeCharacter(c, seenIds){
+  if(!isObj(c)) return null;
+  if(typeof c.id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(c.id)) return null;
+  if(seenIds[c.id] || presetByIdRaw(c.id)) return null;
+  seenIds[c.id] = 1;
+  var name = cleanStr(c.name, 60, "").trim();
+  if(!name) return null;
+  return {
+    id:c.id, name:name,
+    desc:cleanStr(c.desc, 160, "ကိုယ်ပိုင် character"),
+    initial:cleanStr(c.initial, 4, "🎭") || "🎭",
+    color:cleanColor(c.color, COLOR_CHOICES[0].value),
+    system:cleanStr(c.system, 4000, "You are " + name + ". Reply in the user's language; Burmese by default."),
+    greeting:cleanStr(c.greeting, 1000, "")
+  };
+}
+function presetByIdRaw(id){
+  return PRESETS.find(function(p){ return p.id === id; }) || null;
+}
+function sanitizePrompt(p, seenIds){
+  if(!isObj(p)) return null;
+  if(typeof p.id !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(p.id)) return null;
+  if(seenIds[p.id]) return null;
+  seenIds[p.id] = 1;
+  var text = cleanStr(p.text, 4000, "").trim();
+  if(!text) return null;
+  return { id:p.id, title:cleanStr(p.title, 80, text.slice(0, 40)) || text.slice(0, 40),
+           text:text, updatedAt:cleanTs(p.updatedAt, Date.now()) };
+}
+function cleanFacts(v){
+  if(!Array.isArray(v)) return [];
+  var out = [], seen = {};
+  v.slice(0, 60).forEach(function(f){
+    if(typeof f !== "string") return;
+    var t = f.trim().slice(0, 300);
+    var k = t.toLowerCase();
+    if(t && !seen[k]){ seen[k] = 1; out.push(t); }
+  });
+  return out.slice(0, 30);
+}
+function customCharacters(){
+  if(pendingCharacters) return pendingCharacters;
+  if(typeof state !== "undefined" && state && Array.isArray(state.characters)) return state.characters;
+  return [];
+}
+function characterById(id){
+  return presetByIdRaw(id) ||
+    customCharacters().find(function(c){ return c.id === id; }) || null;
+}
+function allCharacters(){ return PRESETS.concat(customCharacters()); }
+function effectiveGrounding(chat){
+  if(chat && chat.grounding === true) return true;
+  if(chat && chat.grounding === false) return false;
+  if(chat && chat.id === "nova") return true; /* Nova: grounding default ON */
+  return !!state.settings.grounding;
+}
+
+/* ---------- multiple keys with rotation on 429 ---------- */
+function getKeys(){
+  try{
+    var raw = localStorage.getItem(LS_KEYS);
+    if(raw){
+      var arr = JSON.parse(raw);
+      if(Array.isArray(arr)){
+        var keys = arr.filter(function(k){
+          return typeof k === "string" && k.trim().length >= 20 && !/\s/.test(k.trim());
+        }).map(function(k){ return k.trim(); }).slice(0, MAX_KEYS);
+        if(keys.length) return keys;
+      }
+    }
+  }catch(e){}
+  try{
+    var legacy = localStorage.getItem(LS_KEY);
+    if(legacy) return [legacy];
+  }catch(e){}
+  return [];
+}
+function setKeys(keys){
+  var clean = [];
+  (keys || []).forEach(function(k){
+    k = String(k || "").trim();
+    if(k && clean.indexOf(k) === -1) clean.push(k);
+  });
+  clean = clean.slice(0, MAX_KEYS);
+  try{
+    if(clean.length){
+      localStorage.setItem(LS_KEYS, JSON.stringify(clean));
+      localStorage.setItem(LS_KEY, clean[0]);
+    } else {
+      localStorage.removeItem(LS_KEYS);
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(LS_KEY_IDX);
+    }
+  }catch(e){}
+  return clean;
+}
+function keyIndex(){
+  try{
+    var n = parseInt(localStorage.getItem(LS_KEY_IDX), 10);
+    return isFinite(n) && n > 0 ? n : 0;
+  }catch(e){ return 0; }
+}
+function rotateKey(){
+  var keys = getKeys();
+  if(keys.length < 2) return false;
+  var next = (keyIndex() + 1) % keys.length;
+  try{ localStorage.setItem(LS_KEY_IDX, String(next)); }catch(e){}
+  return true;
+}
+function maskedKey(k){
+  return "••••••••" + k.slice(-4) + " (" + k.length + " လုံး)";
+}
+function renderExtraKeys(){
+  var wrap = $("extraKeyList");
+  if(!wrap) return;
+  var keys = getKeys();
+  var active = keys.length ? keyIndex() % keys.length : -1;
+  wrap.innerHTML = keys.length ? keys.map(function(k, i){
+    return '<div class="key-chip"><span class="grow">Key ' + (i + 1) + ": " + esc(maskedKey(k)) +
+      (i === active ? ' <b style="color:var(--ok)">· သုံးနေပါတယ်</b>' : "") + "</span>" +
+      (keys.length > 1
+        ? '<button class="btn small danger" type="button" data-del-key="' + i + '">ဖျက်ရန်</button>'
+        : "") + "</div>";
+  }).join("") : '<p class="hint">Key မရှိသေးပါ။</p>';
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-del-key]"), function(btn){
+    btn.addEventListener("click", function(){
+      var ks = getKeys();
+      ks.splice(+btn.getAttribute("data-del-key"), 1);
+      setKeys(ks);
+      try{ localStorage.setItem(LS_KEY_IDX, "0"); }catch(e){}
+      clearModelCache();
+      $("keyInput").value = ks[0] || "";
+      $("keyMaskedHint").textContent = maskedKeyHint();
+      renderExtraKeys(); renderHeader(); renderMessages(true);
+      setStatus("keyStatus", "Key တစ်ခု ဖျက်ပြီးပါပြီ။ ကျန်တဲ့ key " + ks.length + " ခု ရှိပါတယ်။", true);
+    });
+  });
+}
+
+/* ---------- downloads ---------- */
+function downloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function downloadText(text, filename, type){
+  downloadBlob(new Blob([text], { type:(type || "text/plain") + ";charset=utf-8" }), filename);
+}
+function safeFilename(name, fallback){
+  var s = String(name || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 60);
+  return s || fallback;
+}
+
+/* ---------- views ---------- */
+function showToolsView(tab){
+  if(currentView === "games") pauseAllGames();
+  currentView = "tools";
+  $("toolsView").hidden = false;
+  $("gamesView").hidden = true;
+  $("messages").hidden = true;
+  $("composer").hidden = true;
+  $("clearChatBtn").hidden = true;
+  closeSidebar(true);
+  switchToolTab(tab || "image");
+  renderHeader();
+}
+function switchToolTab(tab){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tool-tab]"), function(btn){
+    btn.setAttribute("aria-selected", btn.getAttribute("data-tool-tab") === tab ? "true" : "false");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tool-panel]"), function(panel){
+    panel.hidden = panel.getAttribute("data-tool-panel") !== tab;
+  });
+  if(tab === "image") renderGallery();
+  if(tab === "prompts") renderPrompts();
+  if(tab === "memory") renderFacts();
+  if(tab === "chars") renderCharList();
+}
+
+/* ---------- characters: list / editor / cards ---------- */
+function charCardHtml(c, isCustom){
+  return '<div class="list-card"><span class="avatar" style="background:' + esc(c.color) + '">' +
+    esc(c.initial) + '</span><div class="grow"><div class="t">' + esc(c.name) +
+    (isCustom ? "" : ' <span style="color:var(--faint);font-weight:400;font-size:12px">(မူရင်း)</span>') +
+    '</div><div class="d">' + esc(c.desc || "") + '</div>' +
+    '<div class="btn-row" style="margin-top:9px">' +
+    '<button class="btn small primary" type="button" data-char-chat="' + esc(c.id) + '">💬 Chat စရန်</button>' +
+    (isCustom
+      ? '<button class="btn small" type="button" data-char-edit="' + esc(c.id) + '">✏️ ပြင်ရန်</button>' +
+        '<button class="btn small" type="button" data-char-json="' + esc(c.id) + '">⬇ JSON card</button>' +
+        '<button class="btn small" type="button" data-char-png="' + esc(c.id) + '">⬇ PNG card</button>'
+      : "") +
+    "</div></div></div>";
+}
+function renderCharList(){
+  var wrap = $("charList");
+  if(!wrap) return;
+  var customs = customCharacters();
+  wrap.innerHTML =
+    (customs.length ? customs.map(function(c){ return charCardHtml(c, true); }).join("")
+                    : '<p class="empty-note">ကိုယ်ပိုင် character မရှိသေးပါ — “➕ Character အသစ်” နဲ့ စဖန်တီးပါ။</p>') +
+    '<div class="side-label" style="padding-left:2px">မူရင်း CHARACTER များ</div>' +
+    PRESETS.map(function(c){ return charCardHtml(c, false); }).join("");
+  bindCharButtons(wrap);
+}
+function bindCharButtons(root){
+  Array.prototype.forEach.call(root.querySelectorAll("[data-char-chat]"), function(btn){
+    btn.addEventListener("click", function(){ startPresetChat(btn.getAttribute("data-char-chat")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-char-edit]"), function(btn){
+    btn.addEventListener("click", function(){ openCharEditor(btn.getAttribute("data-char-edit")); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-char-json]"), function(btn){
+    btn.addEventListener("click", function(){
+      var c = characterById(btn.getAttribute("data-char-json"));
+      if(c) exportCharJson(c);
+    });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-char-png]"), function(btn){
+    btn.addEventListener("click", function(){
+      var c = characterById(btn.getAttribute("data-char-png"));
+      if(c) exportCharPng(c);
+    });
+  });
+}
+function fillCharColorSelect(value){
+  $("charColor").innerHTML = COLOR_CHOICES.map(function(c){
+    return '<option value="' + esc(c.value) + '"' + (c.value === value ? " selected" : "") + ">" +
+      esc(c.label) + "</option>";
+  }).join("");
+}
+function openCharEditor(id){
+  var c = id ? characterById(id) : null;
+  var isCustom = !!(c && customCharacters().some(function(x){ return x.id === c.id; }));
+  editingCharId = isCustom ? c.id : null;
+  $("charTitle").textContent = isCustom ? "Character ပြင်ရန်" : "Character အသစ်";
+  $("charName").value = c ? c.name : "";
+  $("charEmoji").value = c ? c.initial : "🎭";
+  fillCharColorSelect(c ? c.color : COLOR_CHOICES[0].value);
+  $("charDesc").value = c ? (c.desc || "") : "";
+  $("charSystem").value = c ? c.system : "";
+  $("charGreeting").value = c ? (c.greeting || "") : "";
+  $("charDeleteBtn").hidden = !isCustom;
+  $("charExportJsonBtn").hidden = !isCustom;
+  $("charExportPngBtn").hidden = !isCustom;
+  $("charEditStatus").textContent = "";
+  openOverlay("charOverlay", $("charName"));
+}
+function saveCharFromEditor(){
+  var name = $("charName").value.trim().slice(0, 60);
+  var system = $("charSystem").value.trim().slice(0, 4000);
+  if(!name){ setStatus("charEditStatus", "နာမည် ထည့်ပါ။", false); return; }
+  if(!system){ setStatus("charEditStatus", "System prompt ထည့်ပါ — character ရဲ့ စရိုက်ကို ဒီမှာ သတ်မှတ်ရပါတယ်။", false); return; }
+  var data = {
+    name:name,
+    initial:($("charEmoji").value.trim() || "🎭").slice(0, 4),
+    color:cleanColor($("charColor").value, COLOR_CHOICES[0].value),
+    desc:$("charDesc").value.trim().slice(0, 160) || "ကိုယ်ပိုင် character",
+    system:system,
+    greeting:$("charGreeting").value.trim().slice(0, 1000)
+  };
+  if(editingCharId){
+    var existing = characterById(editingCharId);
+    if(existing) Object.assign(existing, data);
+    /* keep open chats of this character in sync */
+    state.chats.forEach(function(chat){
+      if(chat.presetId === editingCharId){
+        chat.system = data.system; chat.initial = data.initial; chat.color = data.color;
+      }
+    });
+    toast("Character ပြင်ပြီးပါပြီ ✓");
+  } else {
+    data.id = "char-" + uid();
+    state.characters.push(data);
+    toast("Character အသစ် ဖန်တီးပြီးပါပြီ ✓");
+  }
+  saveState();
+  closeOverlay("charOverlay");
+  renderPresets(); renderCharList(); renderAll();
+}
+function deleteChar(id){
+  var c = characterById(id);
+  if(!c) return;
+  openModal({ title:"Character ဖျက်မလား?",
+    body:"“" + c.name + "” ကို ဖျက်ပါမယ်။ ဒီ character နဲ့ ပြောထားတဲ့ chat တွေကတော့ ကျန်နေပြီး နောက်ပိုင်း Nova ပုံစံနဲ့ ဆက်ဖြေပါမယ်။",
+    ok:"ဖျက်မယ်", danger:true,
+    onOk:function(){
+      state.characters = state.characters.filter(function(x){ return x.id !== id; });
+      saveState();
+      closeOverlay("charOverlay");
+      renderPresets(); renderCharList(); renderAll();
+      toast("Character ဖျက်ပြီးပါပြီ");
+    }});
+}
+function charCardData(c){
+  return { app:"ai-studio-demo", kind:"character-card", version:1,
+           name:c.name, desc:c.desc || "", initial:c.initial, color:c.color,
+           system:c.system, greeting:c.greeting || "" };
+}
+function exportCharJson(c){
+  downloadText(JSON.stringify(charCardData(c), null, 2),
+    safeFilename(c.name, "character") + ".card.json", "application/json");
+  toast("Character card (JSON) ထုတ်ပြီးပါပြီ ✓");
+}
+/* PNG card: draw a simple card, embed the JSON in a tEXt chunk. */
+var CRC_TABLE = null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE = [];
+    for(var n = 0; n < 256; n++){
+      var c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for(var i = 0; i < bytes.length; i++)
+    crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function pngInsertText(bytes, keyword, text){
+  var enc = new TextEncoder();
+  var payload = enc.encode(keyword + "\0" + text);
+  var chunk = new Uint8Array(12 + payload.length);
+  var view = new DataView(chunk.buffer);
+  view.setUint32(0, payload.length);
+  chunk.set(enc.encode("tEXt"), 4);
+  chunk.set(payload, 8);
+  view.setUint32(8 + payload.length, crc32(chunk.slice(4, 8 + payload.length)));
+  /* insert before IEND (final 12 bytes of a well-formed PNG) */
+  var iendAt = bytes.length - 12;
+  var out = new Uint8Array(bytes.length + chunk.length);
+  out.set(bytes.slice(0, iendAt), 0);
+  out.set(chunk, iendAt);
+  out.set(bytes.slice(iendAt), iendAt + chunk.length);
+  return out;
+}
+function pngReadText(bytes, keyword){
+  var dec = new TextDecoder("iso-8859-1");
+  var sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  for(var i = 0; i < 8; i++) if(bytes[i] !== sig[i]) return null;
+  var pos = 8;
+  while(pos + 12 <= bytes.length){
+    var len = new DataView(bytes.buffer, bytes.byteOffset + pos, 4).getUint32(0);
+    var type = dec.decode(bytes.slice(pos + 4, pos + 8));
+    if(type === "tEXt" && pos + 8 + len <= bytes.length){
+      var body = dec.decode(bytes.slice(pos + 8, pos + 8 + len));
+      var zero = body.indexOf("\0");
+      if(zero > 0 && body.slice(0, zero) === keyword) return body.slice(zero + 1);
+    }
+    if(type === "IEND") break;
+    pos += 12 + len;
+  }
+  return null;
+}
+function exportCharPng(c){
+  var canvas = document.createElement("canvas");
+  canvas.width = 640; canvas.height = 640;
+  var ctx = canvas.getContext("2d");
+  var grad = ctx.createLinearGradient(0, 0, 640, 640);
+  var stops = String(c.color).match(/#[0-9a-fA-F]{3,8}/g) || ["#7c6cff", "#2dd4bf"];
+  grad.addColorStop(0, stops[0]); grad.addColorStop(1, stops[1] || stops[0]);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 640, 640);
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, 430, 640, 210);
+  ctx.textAlign = "center";
+  ctx.font = "190px sans-serif";
+  ctx.fillText(c.initial || "🎭", 320, 330);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 44px sans-serif";
+  ctx.fillText(String(c.name).slice(0, 24), 320, 505);
+  ctx.font = "26px sans-serif";
+  ctx.fillText(String(c.desc || "").slice(0, 40), 320, 555);
+  ctx.font = "22px sans-serif";
+  ctx.fillText("AI Studio Demo character card", 320, 605);
+  canvas.toBlob(function(blob){
+    if(!blob){ toast("PNG card ထုတ်လို့ မရပါ — JSON card သုံးပါ"); return; }
+    blob.arrayBuffer().then(function(buf){
+      var withText = pngInsertText(new Uint8Array(buf), "ai-studio-character",
+        encodeURIComponent(JSON.stringify(charCardData(c))));
+      downloadBlob(new Blob([withText], { type:"image/png" }),
+        safeFilename(c.name, "character") + ".card.png");
+      toast("Character card (PNG) ထုတ်ပြီးပါပြီ ✓");
+    });
+  }, "image/png");
+}
+function charFromCardData(data){
+  if(!isObj(data)) return null;
+  var d = isObj(data.data) ? data.data : data; /* tavern-style cards nest under data */
+  var name = cleanStr(d.name, 60, "").trim();
+  if(!name) return null;
+  var system = cleanStr(d.system || d.system_prompt, 4000, "");
+  if(!system){
+    var parts = [d.description, d.personality, d.scenario].filter(function(x){
+      return typeof x === "string" && x.trim();
+    });
+    system = ("You are " + name + ". " + parts.join(" ")).slice(0, 4000);
+    if(!parts.length) system = "You are " + name + ". Reply in the user's language; Burmese by default.";
+  }
+  return {
+    id:"char-" + uid(), name:name,
+    desc:cleanStr(d.desc || d.description, 160, "ထည့်သွင်းထားသော character"),
+    initial:cleanStr(d.initial, 4, "🎭") || "🎭",
+    color:cleanColor(d.color, COLOR_CHOICES[0].value),
+    system:system,
+    greeting:cleanStr(d.greeting || d.first_mes, 1000, "")
+  };
+}
+function importCharFile(file){
+  if(file.size > 5 * 1024 * 1024){
+    setStatus("charStatus", "ဖိုင် အရမ်းကြီးပါတယ် (၅ MB ကျော်)။", false); return;
+  }
+  file.arrayBuffer().then(function(buf){
+    var bytes = new Uint8Array(buf);
+    var data = null;
+    var embedded = pngReadText(bytes, "ai-studio-character");
+    if(embedded){
+      try{ data = JSON.parse(decodeURIComponent(embedded)); }catch(e){}
+    }
+    if(!data){
+      try{ data = JSON.parse(new TextDecoder().decode(bytes)); }catch(e){}
+    }
+    var c = charFromCardData(data);
+    if(!c){
+      setStatus("charStatus", "ဒီဖိုင်ထဲမှာ character card data မတွေ့ပါ — JSON card ဒါမှမဟုတ် ဒီ app က ထုတ်တဲ့ PNG card ဖြစ်ရပါမယ်။", false);
+      return;
+    }
+    state.characters.push(c);
+    saveState(); renderPresets(); renderCharList();
+    setStatus("charStatus", "Character “" + c.name + "” ထည့်ပြီးပါပြီ ✓ Chat စလို့ရပါပြီ။", true);
+    toast("Character ထည့်ပြီးပါပြီ ✓");
+  }).catch(function(){
+    setStatus("charStatus", "ဖိုင် ဖတ်လို့ မရပါ။", false);
+  });
+}
+
+/* ---------- rooms ---------- */
+function openRoomCreator(){
+  var wrap = $("roomMembers");
+  wrap.innerHTML = allCharacters().filter(function(c){ return c.id !== "adventure"; })
+    .map(function(c){
+      return '<label class="member-check"><input type="checkbox" data-room-member="' + esc(c.id) +
+        '" aria-label="' + esc(c.name) + ' ကို room ထဲ ထည့်ရန်">' +
+        '<span class="avatar" style="background:' + esc(c.color) + '">' + esc(c.initial) + "</span>" +
+        '<span class="grow"><span class="t" style="display:block">' + esc(c.name) + "</span>" +
+        '<span class="d" style="display:block">' + esc(c.desc || "") + "</span></span></label>";
+    }).join("");
+  $("roomName").value = "";
+  $("roomStatus").textContent = "";
+  openOverlay("roomOverlay", $("roomName"));
+}
+function createRoom(){
+  var ids = Array.prototype.map.call(
+    document.querySelectorAll("[data-room-member]:checked"),
+    function(el){ return el.getAttribute("data-room-member"); });
+  if(ids.length < 2 || ids.length > 5){
+    setStatus("roomStatus", "Character ၂ ယောက်ကနေ ၅ ယောက်အထိ ရွေးပါ (အခု " + ids.length + " ယောက် ရွေးထားပါတယ်)။", false);
+    return;
+  }
+  var names = ids.map(function(id){
+    var c = characterById(id); return c ? c.name : id;
+  });
+  var title = $("roomName").value.trim().slice(0, 60) || names.join(" + ");
+  var chat = { id:uid(), title:title, presetId:"nova", kind:"room", memberIds:ids,
+    system:"", initial:"👥", color:"linear-gradient(135deg,#0ea5e9,#10b981)",
+    pinned:false, archived:false, facts:[], autoMemory:false, grounding:null,
+    createdAt:Date.now(), updatedAt:Date.now(), contextTrimmed:0, chapter:0,
+    messages:[{ role:"assistant", ts:Date.now(),
+      text:"👥 **" + title + "** room စပါပြီ — " + names.join("၊ ") +
+           " တို့ ပါဝင်ပါတယ်။ စာပို့လိုက်ရင် သူတို့ အလှည့်ကျ ပြန်ဖြေပါမယ်။" }] };
+  state.chats.push(chat);
+  state.activeId = chat.id;
+  saveState();
+  closeOverlay("roomOverlay");
+  showChatView(); renderAll(); closeSidebar(true);
+  toast("Room ဖန်တီးပြီးပါပြီ ✓");
+  $("input").focus();
+}
+function roomMembers(chat){
+  if(!chat || chat.kind !== "room" || !Array.isArray(chat.memberIds)) return [];
+  return chat.memberIds.map(characterById).filter(Boolean);
+}
+function roomSystemFor(chat, member){
+  var others = roomMembers(chat).filter(function(m){ return m.id !== member.id; })
+    .map(function(m){ return m.name; }).join(", ");
+  return member.system +
+    "\n\nYou are " + member.name + " in a group chat (room) together with: " + others +
+    ". The transcript labels each speaker like [Name]. Reply ONLY as " + member.name +
+    ", in character, reacting naturally to the user and to what the others just said. " +
+    "Keep it conversational and not too long (about 60-160 words) unless the user asks for detail. " +
+    "Do not write other speakers' lines and do not prefix your reply with your name.";
+}
+
+/* ---------- Gemini one-shot text (docs / auto-memory) ---------- */
+async function geminiText(prompt, system){
+  if(!navigator.onLine) throw new Error("အင်တာနက် မရှိပါ (offline)။ Connection ပြန်ရမှ ထပ်စမ်းပါ။");
+  if(!getKey()) throw new Error("အရင်ဆုံး Gemini API key ထည့်ပါ (ဆက်တင်)။");
+  var attempts = Math.max(1, getKeys().length);
+  var lastErr = null;
+  for(var attempt = 0; attempt < attempts; attempt++){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timedOut = false;
+    var timer = setTimeout(function(){
+      timedOut = true;
+      try{ if(ctrl) ctrl.abort(); }catch(e){}
+    }, 90000);
+    var resp;
+    try{
+      var body = {
+        contents:[{ role:"user", parts:[{ text:prompt }] }],
+        generationConfig:buildGenerationConfig()
+      };
+      if(system) body.systemInstruction = { parts:[{ text:system }] };
+      var safety = buildSafetySettings();
+      if(safety.length) body.safetySettings = safety;
+      resp = await fetch(API_BASE + "/models/" + encodeURIComponent(state.settings.model) +
+        ":generateContent", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "x-goog-api-key":getKey() },
+        body:JSON.stringify(body),
+        signal:ctrl ? ctrl.signal : undefined
+      });
+    }catch(e){
+      clearTimeout(timer);
+      throw new Error(timedOut
+        ? "Google API က အချိန်ကြာလွန်းလို့ ရပ်လိုက်ပါတယ် (timeout)။ ထပ်စမ်းပါ။"
+        : "Google API ဆီ ဆက်သွယ်လို့ မရပါ။ အင်တာနက် စစ်ပြီး ထပ်စမ်းပါ။");
+    }
+    clearTimeout(timer);
+    if(resp.status === 429 && attempt < attempts - 1 && rotateKey()){
+      toast("🔑 Quota ပြည့်လို့ နောက် key နဲ့ လဲပြီး ပြန်စမ်းနေပါတယ်…");
+      lastErr = new Error(friendlyError(429, ""));
+      continue;
+    }
+    if(!resp.ok){
+      var apiMsg = "";
+      try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
+      throw new Error(friendlyError(resp.status, apiMsg));
+    }
+    var data = await resp.json().catch(function(){ return null; });
+    var parsed = parseGeminiChunk(data || {});
+    if(parsed.blockReason && !parsed.text) throw new Error(safetyMessage(parsed.blockReason));
+    if(!parsed.text) throw new Error("အဖြေ ဘာမှ မလာပါ။ ထပ်စမ်းကြည့်ပါ။");
+    return parsed.text;
+  }
+  throw lastErr || new Error("မအောင်မြင်ပါ။ ထပ်စမ်းပါ။");
+}
+
+/* ---------- image generation + gallery ---------- */
+function loadGallery(){
+  try{
+    var raw = localStorage.getItem(LS_GALLERY);
+    if(!raw) return [];
+    var arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(g){
+      return isObj(g) && typeof g.dataUrl === "string" &&
+        /^data:image\/(jpeg|png|webp);base64,/.test(g.dataUrl) &&
+        g.dataUrl.length < 1500000;
+    }).slice(0, GALLERY_MAX_ITEMS).map(function(g){
+      return { id:cleanStr(g.id, 64, uid()), prompt:cleanStr(g.prompt, 500, ""),
+               ts:cleanTs(g.ts, Date.now()), dataUrl:g.dataUrl };
+    });
+  }catch(e){ return []; }
+}
+function saveGallery(items){
+  var list = items.slice(0, GALLERY_MAX_ITEMS);
+  var total = list.reduce(function(n, g){ return n + g.dataUrl.length; }, 0);
+  while(list.length && total > GALLERY_MAX_BYTES){
+    total -= list[list.length - 1].dataUrl.length;
+    list.pop(); /* oldest first: storage guard */
+  }
+  try{
+    localStorage.setItem(LS_GALLERY, JSON.stringify(list));
+    return list;
+  }catch(e){
+    /* quota: keep dropping oldest until it fits or give up honestly */
+    while(list.length > 1){
+      list.pop();
+      try{ localStorage.setItem(LS_GALLERY, JSON.stringify(list)); return list; }catch(e2){}
+    }
+    showStorageBanner("⚠️ Browser storage ပြည့်နေလို့ ပုံကို သိမ်းလို့ မရပါ။ ပုံဟောင်းတွေ / chat ဟောင်းတွေ ဖျက်ပြီး ထပ်စမ်းပါ။");
+    return list;
+  }
+}
+function renderGallery(){
+  var wrap = $("galleryGrid");
+  if(!wrap) return;
+  var items = loadGallery();
+  if(!items.length){
+    wrap.innerHTML = '<p class="empty-note" style="grid-column:1/-1">ထုတ်ထားတဲ့ပုံ မရှိသေးပါ — အပေါ်မှာ prompt ရေးပြီး ထုတ်ကြည့်ပါ။</p>';
+    return;
+  }
+  wrap.innerHTML = items.map(function(g){
+    return '<div class="gallery-item"><img src="' + g.dataUrl + '" alt="' + esc(g.prompt || "ထုတ်ထားသောပုံ") + '">' +
+      '<div class="cap">' + esc(g.prompt) + "</div>" +
+      '<div class="row"><button class="btn small" type="button" data-gal-dl="' + esc(g.id) + '">⬇ သိမ်းရန်</button>' +
+      '<button class="btn small danger" type="button" data-gal-del="' + esc(g.id) + '">ဖျက်ရန်</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-gal-dl]"), function(btn){
+    btn.addEventListener("click", function(){
+      var g = loadGallery().find(function(x){ return x.id === btn.getAttribute("data-gal-dl"); });
+      if(!g) return;
+      var a = document.createElement("a");
+      a.href = g.dataUrl;
+      a.download = "ai-studio-image-" + new Date(g.ts).toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".jpg";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-gal-del]"), function(btn){
+    btn.addEventListener("click", function(){
+      saveGallery(loadGallery().filter(function(x){ return x.id !== btn.getAttribute("data-gal-del"); }));
+      renderGallery();
+      toast("ပုံ ဖျက်ပြီးပါပြီ");
+    });
+  });
+}
+function downscaleImage(dataUrl){
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 1024;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      }catch(e){ resolve(dataUrl); }
+    };
+    img.onerror = function(){ resolve(dataUrl); };
+    img.src = dataUrl;
+  });
+}
+async function generateImage(){
+  var prompt = $("imagePrompt").value.trim();
+  if(!prompt){ setStatus("imageStatus", "ပုံ ဖော်ပြချက် (prompt) အရင် ရေးပါ။", false); return; }
+  if(!navigator.onLine){ setStatus("imageStatus", "အင်တာနက် မရှိပါ (offline)။", false); return; }
+  if(!getKey()){
+    setStatus("imageStatus", "အရင်ဆုံး Gemini API key ထည့်ပါ။", false);
+    openSettings();
+    return;
+  }
+  var model = $("imageModelSelect").value;
+  if(validModelName(model)) state.settings.imageModel = model;
+  saveState();
+  var btn = $("genImageBtn");
+  btn.disabled = true;
+  setStatus("imageStatus", "🎨 ပုံထုတ်နေပါတယ်… (စက္ကန့် ၃၀ လောက် ကြာနိုင်ပါတယ်)", true);
+  var attempts = Math.max(1, getKeys().length);
+  try{
+    for(var attempt = 0; attempt < attempts; attempt++){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timedOut = false;
+      var timer = setTimeout(function(){
+        timedOut = true;
+        try{ if(ctrl) ctrl.abort(); }catch(e){}
+      }, 120000);
+      var resp;
+      try{
+        var body = {
+          contents:[{ role:"user", parts:[{ text:prompt }] }],
+          generationConfig:{ responseModalities:["TEXT", "IMAGE"] }
+        };
+        var safety = buildSafetySettings();
+        if(safety.length) body.safetySettings = safety;
+        resp = await fetch(API_BASE + "/models/" + encodeURIComponent(state.settings.imageModel) +
+          ":generateContent", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json", "x-goog-api-key":getKey() },
+          body:JSON.stringify(body),
+          signal:ctrl ? ctrl.signal : undefined
+        });
+      }catch(e){
+        clearTimeout(timer);
+        throw new Error(timedOut
+          ? "ပုံထုတ်တာ အချိန်ကြာလွန်းလို့ ရပ်လိုက်ပါတယ် (timeout ၂ မိနစ်)။ ထပ်စမ်းပါ။"
+          : "Google API ဆီ ဆက်သွယ်လို့ မရပါ။ အင်တာနက် စစ်ပြီး ထပ်စမ်းပါ။");
+      }
+      clearTimeout(timer);
+      if(resp.status === 429 && attempt < attempts - 1 && rotateKey()){
+        setStatus("imageStatus", "🔑 Quota ပြည့်လို့ နောက် key နဲ့ လဲပြီး ပြန်စမ်းနေပါတယ်…", true);
+        continue;
+      }
+      if(!resp.ok){
+        var apiMsg = "";
+        try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
+        var hint = (resp.status === 400 || resp.status === 403 || resp.status === 404)
+          ? " ပုံထုတ် model တချို့က billing ဖွင့်ထားတဲ့ key လိုပါတယ် — အလကား key နဲ့ မရရင် Google AI Studio မှာ billing ဖွင့်မှ ရပါမယ်၊ ဒါမှမဟုတ် တခြား image model ရွေးစမ်းပါ။"
+          : "";
+        throw new Error(friendlyError(resp.status, apiMsg) + hint);
+      }
+      var data = await resp.json().catch(function(){ return null; });
+      var parts = [];
+      try{ parts = data.candidates[0].content.parts || []; }catch(e){}
+      var imgPart = parts.find(function(p){
+        return isObj(p) && isObj(p.inlineData) && typeof p.inlineData.data === "string";
+      });
+      if(!imgPart){
+        var textPart = parts.map(function(p){ return p && p.text || ""; }).join(" ").trim();
+        throw new Error("ပုံ မရပါ" + (textPart ? " — model က စာပဲ ပြန်ပါတယ်: " + textPart.slice(0, 200) : "") +
+          "။ Prompt ကို တခြားပုံစံ ရေးပြီး ထပ်စမ်းပါ။");
+      }
+      var mime = /^image\/(png|jpeg|webp)$/.test(imgPart.inlineData.mimeType || "")
+        ? imgPart.inlineData.mimeType : "image/png";
+      var dataUrl = await downscaleImage("data:" + mime + ";base64," + imgPart.inlineData.data);
+      var items = loadGallery();
+      items.unshift({ id:uid(), prompt:prompt.slice(0, 500), ts:Date.now(), dataUrl:dataUrl });
+      saveGallery(items);
+      renderGallery();
+      setStatus("imageStatus", "ပုံထုတ်ပြီးပါပြီ ✓ အောက်မှာ ကြည့်ပြီး သိမ်းလို့ရပါတယ်။", true);
+      return;
+    }
+    throw new Error(friendlyError(429, ""));
+  }catch(e){
+    setStatus("imageStatus", e.message || "ပုံထုတ်လို့ မရပါ။", false);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ---------- documents: txt/md/docx/pdf extraction + actions ---------- */
+function decodeEntities(s){
+  return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function(_, n){
+            return String.fromCharCode(+n);
+          }).replace(/&amp;/g, "&");
+}
+function docxXmlToText(xml){
+  var text = String(xml)
+    .replace(/<w:tab[^>]*\/>/g, "\t")
+    .replace(/<w:br[^>]*\/>/g, "\n")
+    .replace(/<\/w:p>/g, "\n")
+    .replace(/<\/w:tr>/g, "\n")
+    .replace(/<\/w:tc>/g, "\t")
+    .replace(/<[^>]+>/g, "");
+  return decodeEntities(text).replace(/\n{3,}/g, "\n\n").trim();
+}
+async function inflateBytes(bytes, format){
+  var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzipEntry(buf, wanted){
+  var bytes = new Uint8Array(buf);
+  var view = new DataView(buf);
+  var eocd = -1;
+  for(var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--){
+    if(view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd === -1) throw new Error("zip");
+  var count = view.getUint16(eocd + 10, true);
+  var pos = view.getUint32(eocd + 16, true);
+  var dec = new TextDecoder();
+  for(var n = 0; n < count && pos + 46 <= bytes.length; n++){
+    if(view.getUint32(pos, true) !== 0x02014b50) break;
+    var method = view.getUint16(pos + 10, true);
+    var compSize = view.getUint32(pos + 20, true);
+    var nameLen = view.getUint16(pos + 28, true);
+    var extraLen = view.getUint16(pos + 30, true);
+    var commentLen = view.getUint16(pos + 32, true);
+    var localAt = view.getUint32(pos + 42, true);
+    var name = dec.decode(bytes.slice(pos + 46, pos + 46 + nameLen));
+    if(name === wanted){
+      if(view.getUint32(localAt, true) !== 0x04034b50) throw new Error("zip");
+      var lNameLen = view.getUint16(localAt + 26, true);
+      var lExtraLen = view.getUint16(localAt + 28, true);
+      var dataAt = localAt + 30 + lNameLen + lExtraLen;
+      var comp = bytes.slice(dataAt, dataAt + compSize);
+      if(method === 0) return comp;
+      if(method === 8) return inflateBytes(comp, "deflate-raw");
+      throw new Error("zip-method");
+    }
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error("zip-missing");
+}
+function findBytes(hay, needle, from){
+  outer:
+  for(var i = from || 0; i + needle.length <= hay.length; i++){
+    for(var j = 0; j < needle.length; j++)
+      if(hay[i + j] !== needle[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+function pdfStringUnescape(s){
+  return s.replace(/\\([nrtbf()\\])/g, function(_, c){
+      return { n:"\n", r:"\r", t:"\t", b:"\b", f:"\f", "(":"(", ")":")", "\\":"\\" }[c];
+    }).replace(/\\([0-7]{1,3})/g, function(_, oct){
+      return String.fromCharCode(parseInt(oct, 8));
+    }).replace(/\\\r?\n/g, "");
+}
+function pdfHexDecode(hex){
+  hex = hex.replace(/\s+/g, "");
+  if(hex.length % 2) hex += "0";
+  var bytes = [];
+  for(var i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.slice(i, i + 2), 16));
+  if(bytes[0] === 0xFE && bytes[1] === 0xFF){
+    var out = "";
+    for(var k = 2; k + 1 < bytes.length; k += 2)
+      out += String.fromCharCode((bytes[k] << 8) | bytes[k + 1]);
+    return out;
+  }
+  return bytes.map(function(b){ return String.fromCharCode(b); }).join("");
+}
+function pdfContentText(content){
+  var out = [];
+  var re = /\((?:\\.|[^\\)])*\)\s*(?:Tj|'|")|\[(?:[^\]]|\](?!\s*TJ))*\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj|\b(Td|TD|T\*)\b/g;
+  var m;
+  while((m = re.exec(content)) !== null){
+    if(m[2]){ out.push("\n"); continue; }
+    if(m[1] !== undefined){ out.push(pdfHexDecode(m[1])); continue; }
+    var token = m[0];
+    var strings = token.match(/\((?:\\.|[^\\)])*\)/g) || [];
+    out.push(strings.map(function(s){
+      return pdfStringUnescape(s.slice(1, -1));
+    }).join(""));
+  }
+  return out.join(" ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+async function extractPdfText(buf){
+  var bytes = new Uint8Array(buf);
+  var streamKw = [115, 116, 114, 101, 97, 109];       /* stream */
+  var endKw = [101, 110, 100, 115, 116, 114, 101, 97, 109]; /* endstream */
+  var dec = new TextDecoder("iso-8859-1");
+  var texts = [];
+  var pos = 0;
+  while(true){
+    var at = findBytes(bytes, streamKw, pos);
+    if(at === -1) break;
+    var start = at + 6;
+    if(bytes[start] === 13 && bytes[start + 1] === 10) start += 2;
+    else if(bytes[start] === 10 || bytes[start] === 13) start += 1;
+    var end = findBytes(bytes, endKw, start);
+    if(end === -1) break;
+    var raw = bytes.slice(start, end);
+    while(raw.length && (raw[raw.length - 1] === 10 || raw[raw.length - 1] === 13))
+      raw = raw.slice(0, -1);
+    var content = null;
+    try{ content = dec.decode(await inflateBytes(raw, "deflate")); }
+    catch(e1){
+      try{ content = dec.decode(await inflateBytes(raw, "deflate-raw")); }
+      catch(e2){ content = dec.decode(raw); }
+    }
+    if(content && /(Tj|TJ|BT)/.test(content)){
+      var t = pdfContentText(content);
+      if(t) texts.push(t);
+    }
+    pos = end + 9;
+  }
+  return texts.join("\n\n").trim();
+}
+async function extractDocFile(file){
+  var name = file.name || "";
+  docName = safeFilename(name.replace(/\.[^.]+$/, ""), "document");
+  if(file.size > 15 * 1024 * 1024)
+    throw new Error("ဖိုင် အရမ်းကြီးပါတယ် (၁၅ MB ကျော်)။ သေးတဲ့ဖိုင် သုံးပါ။");
+  if(/\.(txt|md)$/i.test(name) || /^text\//.test(file.type)){
+    return (await file.text()).slice(0, 200000);
+  }
+  if(/\.docx$/i.test(name)){
+    if(!("DecompressionStream" in window))
+      throw new Error("ဒီ browser က .docx ဖွင့်ဖို့ လိုတဲ့ DecompressionStream မရပါ။ စာသားကို ကူးထည့်ပြီး သုံးပါ။");
+    var xmlBytes = await unzipEntry(await file.arrayBuffer(), "word/document.xml");
+    var text = docxXmlToText(new TextDecoder().decode(xmlBytes));
+    if(!text) throw new Error(".docx ထဲမှာ စာသား မတွေ့ပါ။");
+    return text.slice(0, 200000);
+  }
+  if(/\.pdf$/i.test(name) || file.type === "application/pdf"){
+    if(!("DecompressionStream" in window))
+      throw new Error("ဒီ browser က PDF ဖတ်ဖို့ လိုတဲ့ DecompressionStream မရပါ။ စာသားကို ကူးထည့်ပြီး သုံးပါ။");
+    var pdfText = await extractPdfText(await file.arrayBuffer());
+    if(pdfText.replace(/\s/g, "").length < 20)
+      throw new Error("PDF ထဲက စာသား ထုတ်လို့ မရပါ — scan ပုံ PDF ဖြစ်နိုင်ပါတယ် (ဒီ demo က OCR မလုပ်နိုင်ပါ)။ စာသားကို ကူးထည့်ပြီး သုံးပါ။");
+    return pdfText.slice(0, 200000);
+  }
+  throw new Error("ဒီဖိုင်အမျိုးအစား မရပါ — .txt / .md / .docx / .pdf ပဲ ရပါတယ်။");
+}
+var DOC_ACTIONS = {
+  check:{ label:"စစ်ဆေးခြင်း", build:function(t){
+    return "အောက်က စာသားကို မြန်မာစာ စာလုံးပေါင်း၊ သဒ္ဒါ၊ စာကြောင်းဖွဲ့စည်းပုံနဲ့ အဓိပ္ပာယ်ရှင်းလင်းမှု စစ်ဆေးပေးပါ။ " +
+      "မှားတဲ့နေရာတစ်ခုချင်းစီကို မူရင်း → ပြင်ဆင်ချက် ပုံစံနဲ့ စာရင်းပြုပြီး အကြောင်းပြချက်ပါ ရေးပါ။ " +
+      "နောက်ဆုံးမှာ အထွေထွေ အကဲဖြတ်ချက် အတိုချုံး ပေးပါ။\n\n---\n" + t; } },
+  edit:{ label:"ပြင်ဆင်ခြင်း", build:function(t){
+    return "အောက်က စာသားကို အဓိပ္ပာယ်နဲ့ အချက်အလက် မပြောင်းဘဲ စာလုံးပေါင်း၊ သဒ္ဒါနဲ့ ဖတ်ရလွယ်အောင် ပြင်ဆင်ပေးပါ။ " +
+      "ပြင်ပြီးသား စာသားအပြည့်အစုံကိုပဲ ပြန်ပေးပါ၊ ရှင်းလင်းချက် မထည့်ပါနဲ့။\n\n---\n" + t; } },
+  major:{ label:"အကြီးစား ပြင်ဆင်ခြင်း", build:function(t){
+    return "အောက်က စာသားကို အကြီးစား ပြန်လည်ရေးသားပေးပါ — ဖွဲ့စည်းပုံ ပြန်စီ၊ ခေါင်းစဉ်ခွဲတွေ ထည့်၊ " +
+      "ရှင်းလင်းပြီး ပရော်ဖက်ရှင်နယ်ကျအောင် ရေးပါ။ အဓိကအချက်အလက်တွေ မပျောက်ပါစေနဲ့။ " +
+      "ပြန်ရေးပြီးသား စာသားကိုပဲ ပြန်ပေးပါ။\n\n---\n" + t; } },
+  summary:{ label:"အနှစ်ချုပ်", build:function(t){
+    return "အောက်က စာသားကို အနှစ်ချုပ်ပေးပါ — အဓိကအချက်တွေကို bullet စာရင်းနဲ့၊ " +
+      "နောက်ဆုံးမှာ တစ်ကြောင်းတည်း အနှစ်ချုပ် ထည့်ပါ။ မူရင်းဘာသာအတိုင်း ဖြေပါ။\n\n---\n" + t; } },
+  translate:{ label:"ဘာသာပြန်", build:function(t){
+    return "အောက်က စာသားကို ဘာသာပြန်ပေးပါ — မြန်မာလိုဆိုရင် English၊ English လိုဆိုရင် မြန်မာ၊ " +
+      "တခြားဘာသာဆိုရင် မြန်မာလို ပြန်ပါ။ အပိုဒ်ခွဲပုံကို ထိန်းထားပြီး ဘာသာပြန်စာသားကိုပဲ ပြန်ပေးပါ။\n\n---\n" + t; } }
+};
+async function runDocAction(action){
+  var spec = DOC_ACTIONS[action];
+  if(!spec) return;
+  var text = $("docText").value.trim();
+  if(!text){ setStatus("docStatus", "စာသား အရင် ထည့်ပါ (ဖိုင်တင်တာ ဒါမှမဟုတ် ကူးထည့်တာ)။", false); return; }
+  if(text.length > 60000){
+    setStatus("docStatus", "စာသား အရမ်းရှည်ပါတယ် (စာလုံး " + text.length.toLocaleString() +
+      ") — quota သက်သာအောင် ပထမ စာလုံး ၆၀,၀၀၀ ပဲ ပို့ပါမယ်။", true);
+    text = text.slice(0, 60000);
+  }
+  var buttons = document.querySelectorAll("[data-doc-action]");
+  Array.prototype.forEach.call(buttons, function(b){ b.disabled = true; });
+  setStatus("docStatus", spec.label + " လုပ်နေပါတယ်…", true);
+  try{
+    var result = await geminiText(spec.build(text),
+      "You are a careful Myanmar document editor. Preserve meaning and facts exactly; never invent content.");
+    $("docResult").value = result;
+    setStatus("docStatus", spec.label + " ပြီးပါပြီ ✓ ရလဒ်ကို ပြင်ပြီး .txt/.md/print ထုတ်လို့ရပါတယ်။", true);
+  }catch(e){
+    setStatus("docStatus", e.message || "မအောင်မြင်ပါ။", false);
+    if(!getKey()) openSettings();
+  }finally{
+    Array.prototype.forEach.call(buttons, function(b){ b.disabled = false; });
+  }
+}
+
+/* ---------- prompt library ---------- */
+function renderPrompts(){
+  var wrap = $("promptList");
+  if(!wrap) return;
+  if(!state.prompts.length){
+    wrap.innerHTML = '<p class="empty-note">Prompt မသိမ်းရသေးပါ — အပေါ်မှာ ရေးပြီး သိမ်းပါ။</p>';
+    return;
+  }
+  wrap.innerHTML = state.prompts.map(function(p){
+    return '<div class="list-card"><div class="grow"><div class="t">' + esc(p.title) + "</div>" +
+      '<div class="d">' + esc(p.text) + "</div>" +
+      '<div class="btn-row" style="margin-top:9px">' +
+      '<button class="btn small primary" type="button" data-prompt-use="' + esc(p.id) + '">💬 Chat ထဲ ထည့်ရန်</button>' +
+      '<button class="btn small" type="button" data-prompt-edit="' + esc(p.id) + '">✏️ ပြင်ရန်</button>' +
+      '<button class="btn small danger" type="button" data-prompt-del="' + esc(p.id) + '">ဖျက်ရန်</button>' +
+      "</div></div></div>";
+  }).join("");
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-prompt-use]"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = state.prompts.find(function(x){ return x.id === btn.getAttribute("data-prompt-use"); });
+      if(!p) return;
+      showChatView(); renderAll();
+      var input = $("input");
+      input.value = input.value ? input.value.replace(/\s*$/, "\n") + p.text : p.text;
+      autoGrow(); input.focus();
+      toast("Prompt ထည့်ပြီးပါပြီ — စစ်ပြီး ပို့ပါ");
+    });
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-prompt-edit]"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = state.prompts.find(function(x){ return x.id === btn.getAttribute("data-prompt-edit"); });
+      if(!p) return;
+      editingPromptId = p.id;
+      $("promptTitle").value = p.title;
+      $("promptText").value = p.text;
+      $("promptSaveBtn").textContent = "💾 ပြင်ဆင်ချက် သိမ်းရန်";
+      $("promptTitle").focus();
+    });
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-prompt-del]"), function(btn){
+    btn.addEventListener("click", function(){
+      state.prompts = state.prompts.filter(function(x){
+        return x.id !== btn.getAttribute("data-prompt-del");
+      });
+      saveState(); renderPrompts();
+      toast("Prompt ဖျက်ပြီးပါပြီ");
+    });
+  });
+}
+function savePromptFromForm(){
+  var text = $("promptText").value.trim().slice(0, 4000);
+  var title = $("promptTitle").value.trim().slice(0, 80) || text.slice(0, 40);
+  if(!text){ setStatus("promptStatus", "Prompt စာသား ထည့်ပါ။", false); return; }
+  if(editingPromptId){
+    var p = state.prompts.find(function(x){ return x.id === editingPromptId; });
+    if(p){ p.title = title; p.text = text; p.updatedAt = Date.now(); }
+    toast("Prompt ပြင်ပြီးပါပြီ ✓");
+  } else {
+    state.prompts.unshift({ id:uid(), title:title, text:text, updatedAt:Date.now() });
+    toast("Prompt သိမ်းပြီးပါပြီ ✓");
+  }
+  editingPromptId = null;
+  $("promptTitle").value = ""; $("promptText").value = "";
+  $("promptSaveBtn").textContent = "💾 Prompt သိမ်းရန်";
+  saveState(); renderPrompts();
+  setStatus("promptStatus", "သိမ်းပြီးပါပြီ ✓", true);
+}
+
+/* ---------- memory facts + auto-memory ---------- */
+function mergeFacts(chat, newFacts){
+  var before = chat.facts.length;
+  chat.facts = cleanFacts(chat.facts.concat(newFacts || []));
+  return chat.facts.length - before;
+}
+function renderFacts(){
+  var chat = activeChat();
+  var nameEl = $("memoryChatName");
+  if(nameEl) nameEl.textContent = "လက်ရှိ chat: " + chat.title +
+    " · မှတ်ထားတဲ့ အချက် " + chat.facts.length + " ခု";
+  var toggle = $("autoMemoryToggle");
+  if(toggle) toggle.checked = !!chat.autoMemory;
+  var wrap = $("factList");
+  if(!wrap) return;
+  if(!chat.facts.length){
+    wrap.innerHTML = '<p class="empty-note">အချက် မရှိသေးပါ — အပေါ်မှာ ထည့်ပါ၊ ဒါမှမဟုတ် auto-memory ဖွင့်ထားပါ။</p>';
+    return;
+  }
+  wrap.innerHTML = chat.facts.map(function(f, i){
+    return '<div class="list-card"><div class="grow"><div class="d" style="color:var(--text)">' +
+      esc(f) + "</div></div>" +
+      '<button class="btn small" type="button" data-fact-edit="' + i + '" aria-label="အချက် ပြင်ရန်">✏️ ပြင်ရန်</button>' +
+      '<button class="btn small danger" type="button" data-fact-del="' + i + '">ဖျက်ရန်</button></div>';
+  }).join("");
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-fact-del]"), function(btn){
+    btn.addEventListener("click", function(){
+      chat.facts.splice(+btn.getAttribute("data-fact-del"), 1);
+      saveState(); renderFacts();
+      toast("အချက် ဖျက်ပြီးပါပြီ");
+    });
+  });
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-fact-edit]"), function(btn){
+    btn.addEventListener("click", function(){
+      var idx = +btn.getAttribute("data-fact-edit");
+      openModal({ title:"အချက် ပြင်ရန်", body:"ပြင်ဆင်ချက် ရေးပါ။", input:chat.facts[idx],
+        multiline:true, ok:"သိမ်းမယ်",
+        onOk:function(val){
+          val = (val || "").trim().slice(0, 300);
+          if(!val) return;
+          chat.facts[idx] = val;
+          chat.facts = cleanFacts(chat.facts);
+          saveState(); renderFacts();
+          toast("ပြင်ပြီးပါပြီ ✓");
+        }});
+    });
+  });
+}
+async function extractAutoFacts(chat){
+  try{
+    var recent = chat.messages.filter(function(m){ return !m.error && m.text; }).slice(-8);
+    if(recent.length < 2) return;
+    var transcript = recent.map(function(m){
+      return (m.role === "user" ? "User: " : "Assistant: ") + m.text.slice(0, 800);
+    }).join("\n");
+    var reply = await geminiText(
+      "Extract durable facts about the USER from this conversation (name, place, job, " +
+      "preferences, ongoing projects, family) — only things worth remembering long-term, " +
+      "not one-off questions. Reply with ONLY a JSON array of short strings in the user's " +
+      "language, at most 5 items, or [] if none. Already known: " +
+      JSON.stringify(chat.facts) + "\n\n" + transcript);
+    var match = reply.match(/\[[\s\S]*\]/);
+    if(!match) return;
+    var facts = JSON.parse(match[0]);
+    if(!Array.isArray(facts)) return;
+    var added = mergeFacts(chat, facts.filter(function(f){ return typeof f === "string"; }));
+    if(added > 0){
+      saveState();
+      toast("🧠 Auto-memory: အချက်အသစ် " + added + " ခု မှတ်ထားပါတယ် (🧰 → မှတ်ဉာဏ် မှာ စစ်နိုင်ပါတယ်)");
+      if(currentView === "tools") renderFacts();
+    }
+  }catch(e){ /* auto-memory is best-effort; never break the chat */ }
+}
+
+/* ---------- voice: speech-to-text + read-aloud ---------- */
+var recognition = null;
+function startDictation(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var btn = $("micBtn");
+  if(!SR){
+    toast("ဒီ browser မှာ အသံနဲ့ စာရိုက်တာ (speech-to-text) မရပါ — Chrome မှာ စမ်းကြည့်ပါ။");
+    return;
+  }
+  if(recognition){
+    try{ recognition.stop(); }catch(e){}
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "my-MM";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  var base = $("input").value;
+  btn.classList.add("listening");
+  btn.setAttribute("aria-label", "နားထောင်နေပါတယ် — ရပ်ရန် နှိပ်ပါ");
+  toast("🎙 ပြောပါ… (မြန်မာလို နားထောင်နေပါတယ်)");
+  recognition.onresult = function(event){
+    var text = "";
+    for(var i = 0; i < event.results.length; i++) text += event.results[i][0].transcript;
+    $("input").value = (base ? base.replace(/\s*$/, " ") : "") + text;
+    autoGrow();
+  };
+  recognition.onerror = function(event){
+    var why = event.error === "not-allowed"
+      ? "Microphone ခွင့်ပြုချက် မရပါ — browser ဆက်တင်မှာ mic ခွင့်ပြုပါ။"
+      : event.error === "language-not-supported"
+        ? "မြန်မာ အသံမှတ်သားမှု ဒီ device မှာ မရပါ။"
+        : "အသံ မှတ်လို့ မရပါ (" + event.error + ")။ ထပ်စမ်းပါ။";
+    toast("🎙 " + why);
+  };
+  recognition.onend = function(){
+    recognition = null;
+    btn.classList.remove("listening");
+    btn.setAttribute("aria-label", "အသံနဲ့ စာရိုက်ရန်");
+    $("input").focus();
+  };
+  try{ recognition.start(); }
+  catch(e){
+    recognition = null;
+    btn.classList.remove("listening");
+    toast("🎙 Microphone စလို့ မရပါ။");
+  }
+}
+function speakText(text){
+  if(!("speechSynthesis" in window)){
+    toast("ဒီ browser မှာ အသံဖတ်ပြတာ (text-to-speech) မရပါ။");
+    return;
+  }
+  if(window.speechSynthesis.speaking){
+    window.speechSynthesis.cancel();
+    toast("🔇 အသံဖတ်တာ ရပ်လိုက်ပါပြီ");
+    return;
+  }
+  var clean = String(text || "")
+    .replace(/```[\s\S]*?```/g, " code block ")
+    .replace(/[#>*_`~\[\]()]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, 3000);
+  if(!clean) return;
+  var utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = "my-MM";
+  utter.rate = state.settings.ttsRate || 1;
+  var voices = window.speechSynthesis.getVoices() || [];
+  var myVoice = voices.find(function(v){ return /^my/i.test(v.lang || ""); });
+  if(myVoice) utter.voice = myVoice;
+  else toast("🔊 မြန်မာ voice မတွေ့လို့ device ရဲ့ မူရင်း voice နဲ့ ဖတ်ပြပါမယ်");
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---------- chat tools: quote / edit / export / pin / archive ---------- */
+function setQuote(who, text){
+  pendingQuote = { who:who, text:String(text || "").slice(0, 1000) };
+  $("quoteText").textContent = who + ": " + pendingQuote.text;
+  $("quoteBar").hidden = false;
+  $("input").focus();
+}
+function clearQuote(){
+  pendingQuote = null;
+  var bar = $("quoteBar");
+  if(bar) bar.hidden = true;
+}
+function editUserMessage(idx){
+  var chat = activeChat();
+  var m = chat.messages[idx];
+  if(!m || m.role !== "user") return;
+  if(isGenerating(chat.id)){
+    toast("အဖြေလာနေတုန်းပါ — ရပ်ပြီးမှ ပြင်ပါ။");
+    return;
+  }
+  openModal({ title:"မေးခွန်း ပြင်ရန်",
+    body:"ပြင်ပြီးရင် ဒီမေးခွန်းနောက်က အဖြေတွေကို ဖယ်ပြီး အသစ် ပြန်ဖြေပါမယ်။",
+    input:m.text, multiline:true, ok:"ပြင်ပြီး ပြန်မေးမယ်",
+    onOk:function(val){
+      val = (val || "").trim();
+      if(!val) return;
+      if(!guardCanSend()) return;
+      var gen = reserveGeneration(chat);
+      if(!gen) return;
+      chat.messages = chat.messages.slice(0, idx);
+      chat.messages.push({ role:"user", text:val, ts:Date.now() });
+      chat.updatedAt = Date.now();
+      saveState(); renderAll();
+      runGeneration(chat, gen);
+    }});
+}
+function exportChatMd(chat){
+  var lines = ["# " + chat.title, "",
+    "Exported from AI Studio Demo · " + new Date().toISOString().slice(0, 10), ""];
+  chat.messages.forEach(function(m){
+    var who = m.role === "user" ? "သင်" : (m.speakerName || chat.title);
+    lines.push("## " + who + " · " + new Date(m.ts).toLocaleString(), "");
+    if(m.quote) lines.push("> " + m.quote.replace(/\n/g, "\n> "), "");
+    lines.push(m.error ? "⚠️ " + m.error : m.text, "");
+    if(m.sources && m.sources.length){
+      lines.push("ကိုးကားချက်များ:");
+      m.sources.forEach(function(s){ lines.push("- [" + s.title + "](" + s.uri + ")"); });
+      lines.push("");
+    }
+  });
+  downloadText(lines.join("\n"), safeFilename(chat.title, "chat") + ".md", "text/markdown");
+  toast("Chat ကို .md ဖိုင် ထုတ်ပြီးပါပြီ ✓");
+}
+function togglePinChat(id){
+  var chat = state.chats.find(function(c){ return c.id === id; });
+  if(!chat || chat.id === "nova") return;
+  chat.pinned = !chat.pinned;
+  saveState(); renderChatList();
+  toast(chat.pinned ? "📌 အပေါ်မှာ pin လုပ်ထားပါတယ်" : "Pin ဖြုတ်လိုက်ပါပြီ");
+}
+function toggleArchiveChat(id){
+  var chat = state.chats.find(function(c){ return c.id === id; });
+  if(!chat || chat.id === "nova") return;
+  chat.archived = !chat.archived;
+  if(chat.archived && state.activeId === id){
+    state.activeId = "nova";
+    renderAll();
+  } else renderChatList();
+  saveState();
+  toast(chat.archived ? "🗄 Archive ထဲ ထည့်လိုက်ပါပြီ" : "Archive က ပြန်ထုတ်လိုက်ပါပြီ");
+}
+function contextInfoText(chat){
+  try{
+    var built = buildContents(chat, null);
+    var chars = built.contents.reduce(function(n, c){
+      return n + c.parts.reduce(function(m, p){ return m + (p.text || "").length; }, 0);
+    }, 0) + String(chat.system || "").length +
+      chat.facts.reduce(function(n, f){ return n + f.length; }, 0);
+    var tokens = Math.ceil(chars / 4);
+    var count = chat.messages.filter(function(m){ return !m.error && m.text; }).length;
+    return "Context ~" + tokens.toLocaleString() + " tokens · message " +
+      Math.min(count, MAX_HISTORY_MESSAGES) + "/" + MAX_HISTORY_MESSAGES +
+      (effectiveGrounding(chat) ? " · 🌐 grounding ဖွင့်" : "");
+  }catch(e){ return ""; }
+}
+
+/* ---------- wiring for everything above ---------- */
+function initStudio(){
+  /* sidebar tool buttons */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open-tool]"), function(btn){
+    btn.addEventListener("click", function(){ showToolsView(btn.getAttribute("data-open-tool")); });
+  });
+  $("toolsBackBtn").addEventListener("click", function(){ showChatView(); renderAll(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tool-tab]"), function(btn){
+    btn.addEventListener("click", function(){ switchToolTab(btn.getAttribute("data-tool-tab")); });
+  });
+  $("openRoomBtn").addEventListener("click", function(){ closeSidebar(true); openRoomCreator(); });
+  $("newRoomBtn2").addEventListener("click", openRoomCreator);
+  $("roomCancelBtn").addEventListener("click", function(){ closeOverlay("roomOverlay"); });
+  $("roomCreateBtn").addEventListener("click", createRoom);
+  $("roomOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeOverlay("roomOverlay");
+  });
+
+  /* characters */
+  $("newCharBtn").addEventListener("click", function(){ openCharEditor(null); });
+  $("charCancelBtn").addEventListener("click", function(){ closeOverlay("charOverlay"); });
+  $("charSaveBtn").addEventListener("click", saveCharFromEditor);
+  $("charDeleteBtn").addEventListener("click", function(){
+    if(editingCharId) deleteChar(editingCharId);
+  });
+  $("charExportJsonBtn").addEventListener("click", function(){
+    var c = editingCharId && characterById(editingCharId);
+    if(c) exportCharJson(c);
+  });
+  $("charExportPngBtn").addEventListener("click", function(){
+    var c = editingCharId && characterById(editingCharId);
+    if(c) exportCharPng(c);
+  });
+  $("charOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeOverlay("charOverlay");
+  });
+  $("importCharBtn").addEventListener("click", function(){ $("importCharFile").click(); });
+  $("importCharFile").addEventListener("change", function(){
+    if(this.files && this.files[0]) importCharFile(this.files[0]);
+    this.value = "";
+  });
+
+  /* image */
+  $("imageModelSelect").value = state.settings.imageModel || "gemini-2.5-flash-image";
+  $("imageModelSelect").addEventListener("change", function(){
+    if(validModelName(this.value)){
+      state.settings.imageModel = this.value;
+      saveState();
+    }
+  });
+  $("genImageBtn").addEventListener("click", generateImage);
+
+  /* documents */
+  $("docFile").addEventListener("change", async function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    $("docFileInfo").textContent = "ဖတ်နေပါတယ်: " + file.name + " …";
+    try{
+      var text = await extractDocFile(file);
+      $("docText").value = text;
+      $("docFileInfo").textContent = "✓ " + file.name + " — စာလုံး " +
+        text.length.toLocaleString() + " လုံး ထုတ်ယူပြီးပါပြီ။ အောက်က လုပ်ဆောင်ချက် ရွေးပါ။";
+      setStatus("docStatus", "", true);
+    }catch(e){
+      $("docFileInfo").textContent = "";
+      setStatus("docStatus", e.message || "ဖိုင် ဖတ်လို့ မရပါ။", false);
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-doc-action]"), function(btn){
+    btn.addEventListener("click", function(){ runDocAction(btn.getAttribute("data-doc-action")); });
+  });
+  $("docExportTxt").addEventListener("click", function(){
+    var t = $("docResult").value.trim() || $("docText").value.trim();
+    if(!t){ setStatus("docStatus", "ထုတ်စရာ စာသား မရှိသေးပါ။", false); return; }
+    downloadText(t, docName + "-result.txt");
+    toast(".txt ထုတ်ပြီးပါပြီ ✓");
+  });
+  $("docExportMd").addEventListener("click", function(){
+    var t = $("docResult").value.trim() || $("docText").value.trim();
+    if(!t){ setStatus("docStatus", "ထုတ်စရာ စာသား မရှိသေးပါ။", false); return; }
+    downloadText(t, docName + "-result.md", "text/markdown");
+    toast(".md ထုတ်ပြီးပါပြီ ✓");
+  });
+  $("docPrintBtn").addEventListener("click", function(){
+    var t = $("docResult").value.trim() || $("docText").value.trim();
+    if(!t){ setStatus("docStatus", "Print ထုတ်စရာ စာသား မရှိသေးပါ။", false); return; }
+    /* The sandboxed iframe blocks printing, so hand over a self-contained
+       printable HTML file: open it in a browser, then Print -> Save as PDF. */
+    var html = "<!doctype html><html lang=\"my\"><head><meta charset=\"utf-8\">" +
+      "<title>" + esc(docName) + "</title><style>" +
+      "body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;" +
+      "line-height:1.9;white-space:pre-wrap;word-break:break-word;color:#111}" +
+      "button{font:inherit;padding:10px 18px;border-radius:10px;border:1px solid #999;" +
+      "background:#f3f4f6;cursor:pointer;margin-bottom:20px}" +
+      "@media print{button{display:none}body{margin:0}}</style></head><body>" +
+      "<button>🖨 PDF သိမ်းရန် — browser menu → Print → Save as PDF</button>\n" +
+      esc(t) + "</body></html>";
+    downloadText(html, docName + "-print.html", "text/html");
+    setStatus("docStatus", "Print စာမျက်နှာ (HTML) ထုတ်ပြီးပါပြီ ✓ ဖိုင်ကို browser မှာ ဖွင့်ပြီး Print → Save as PDF ရွေးပါ။", true);
+  });
+  $("docToChatBtn").addEventListener("click", function(){
+    var t = ($("docResult").value.trim() || $("docText").value.trim()).slice(0, 8000);
+    if(!t){ setStatus("docStatus", "Chat ထဲ ပို့စရာ စာသား မရှိသေးပါ။", false); return; }
+    showChatView(); renderAll();
+    $("input").value = t;
+    autoGrow(); $("input").focus();
+    toast("Chat ထဲ ထည့်ပြီးပါပြီ — စစ်ပြီး ပို့ပါ");
+  });
+
+  /* prompts */
+  $("promptSaveBtn").addEventListener("click", savePromptFromForm);
+  $("promptClearBtn").addEventListener("click", function(){
+    editingPromptId = null;
+    $("promptTitle").value = ""; $("promptText").value = "";
+    $("promptSaveBtn").textContent = "💾 Prompt သိမ်းရန်";
+    $("promptTitle").focus();
+  });
+
+  /* memory facts */
+  $("factAddBtn").addEventListener("click", function(){
+    var chat = activeChat();
+    var val = $("factInput").value.trim().slice(0, 300);
+    if(!val) return;
+    if(mergeFacts(chat, [val]) === 0){
+      toast("ဒီအချက် ရှိပြီးသား ဖြစ်နိုင်ပါတယ် (ဒါမှမဟုတ် အချက် ၃၀ ပြည့်နေပါပြီ)");
+      return;
+    }
+    $("factInput").value = "";
+    saveState(); renderFacts();
+    toast("🧠 မှတ်ထားပါပြီ ✓");
+  });
+  $("factInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); $("factAddBtn").click(); }
+  });
+  $("autoMemoryToggle").addEventListener("change", function(){
+    var chat = activeChat();
+    chat.autoMemory = this.checked;
+    saveState();
+    toast(this.checked
+      ? "🧠 Auto-memory ဖွင့်ထားပါတယ် — message ၄ ခုတိုင်း အချက်ထုတ်ပါမယ်"
+      : "Auto-memory ပိတ်ထားပါတယ်");
+  });
+
+  /* chat search + archive */
+  $("chatSearch").addEventListener("input", function(){
+    chatSearch = this.value.trim().toLowerCase();
+    renderChatList();
+  });
+  $("archiveToggle").addEventListener("click", function(){
+    showArchived = !showArchived;
+    renderChatList();
+  });
+  /* delegated chat-list actions (pin / archive / export) */
+  $("chatList").addEventListener("click", function(e){
+    var pin = e.target.closest("[data-pin]");
+    var arch = e.target.closest("[data-archive]");
+    var exp = e.target.closest("[data-exportchat]");
+    if(pin) togglePinChat(pin.getAttribute("data-pin"));
+    else if(arch) toggleArchiveChat(arch.getAttribute("data-archive"));
+    else if(exp){
+      var chat = state.chats.find(function(c){ return c.id === exp.getAttribute("data-exportchat"); });
+      if(chat) exportChatMd(chat);
+    }
+  });
+  /* delegated message actions (quote / edit / speak) */
+  $("msgWrap").addEventListener("click", function(e){
+    var chat = activeChat();
+    var q = e.target.closest("[data-quote]");
+    var ed = e.target.closest("[data-editmsg]");
+    var sp = e.target.closest("[data-speak]");
+    if(q){
+      var m = chat.messages[+q.getAttribute("data-quote")];
+      if(m) setQuote(m.role === "user" ? "သင်" : (m.speakerName || chat.title), m.text);
+    } else if(ed){
+      editUserMessage(+ed.getAttribute("data-editmsg"));
+    } else if(sp){
+      var sm = chat.messages[+sp.getAttribute("data-speak")];
+      if(sm) speakText(sm.text);
+    }
+  });
+  $("quoteCancel").addEventListener("click", clearQuote);
+  $("micBtn").addEventListener("click", startDictation);
+  $("exportChatBtn").addEventListener("click", function(){ exportChatMd(activeChat()); });
+  $("groundingBtn").addEventListener("click", function(){
+    var chat = activeChat();
+    chat.grounding = !effectiveGrounding(chat);
+    saveState(); renderHeader();
+    toast(chat.grounding
+      ? "🌐 ဒီ chat အတွက် web search grounding ဖွင့်ထားပါတယ်"
+      : "🌐 ဒီ chat အတွက် grounding ပိတ်ထားပါတယ်");
+  });
+
+  /* settings: extra keys */
+  $("addKeyBtn").addEventListener("click", function(){
+    var key = $("extraKeyInput").value.trim();
+    if(!key || /\s/.test(key) || key.length < 20){
+      setStatus("keyStatus", "Key ပုံစံ မမှန်သလိုပါ — space မပါဘဲ အပြည့်အစုံ ကူးထည့်ပါ။", false);
+      return;
+    }
+    var keys = getKeys();
+    if(keys.indexOf(key) !== -1){
+      setStatus("keyStatus", "ဒီ key ထည့်ထားပြီးသားပါ။", false);
+      return;
+    }
+    if(keys.length >= MAX_KEYS){
+      setStatus("keyStatus", "Key အများဆုံး " + MAX_KEYS + " ခုပဲ ထားလို့ရပါတယ်။", false);
+      return;
+    }
+    keys.push(key);
+    setKeys(keys);
+    $("extraKeyInput").value = "";
+    $("keyInput").value = keys[0];
+    $("keyMaskedHint").textContent = maskedKeyHint();
+    renderExtraKeys(); renderHeader(); renderMessages(true);
+    setStatus("keyStatus", "Key ထပ်ထည့်ပြီးပါပြီ ✓ စုစုပေါင်း " + keys.length +
+      " ခု — quota (429) ပြည့်ရင် နောက် key ကို အလိုအလျောက် လဲသုံးပါမယ်။", true);
+  });
+  $("ttsRateSelect").addEventListener("change", function(){
+    var v = parseFloat(this.value);
+    if(isFinite(v)){
+      state.settings.ttsRate = Math.min(2, Math.max(0.5, v));
+      saveState();
+      toast("🔊 အသံဖတ်နှုန်း: " + state.settings.ttsRate + "x");
+    }
+  });
+  if("speechSynthesis" in window && window.speechSynthesis.getVoices){
+    window.speechSynthesis.getVoices(); /* warm the voice list */
+  }
 }
 
 /* ---------- wiring ---------- */
@@ -3179,6 +5140,7 @@ document.addEventListener("DOMContentLoaded", function(){
   applyTheme();
   renderPresets();
   initGames();
+  initStudio();
   renderAll();
   syncSidebarAria();
   syncOverlayAria();
@@ -3210,7 +5172,8 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   $("modalCancel").addEventListener("click", closeModal);
   $("modalOk").addEventListener("click", function(){
-    var fn = modalOnOk, val = $("modalInput").value;
+    var fn = modalOnOk,
+        val = modalMultiline ? $("modalTextarea").value : $("modalInput").value;
     closeModal();
     if(fn) fn(val);
   });
@@ -3222,10 +5185,12 @@ document.addEventListener("DOMContentLoaded", function(){
     if(e.key === "Escape"){
       if(overlayStack.length){
         var top = overlayStack[overlayStack.length-1].id;
-        if(top === "modalOverlay") closeModal(); else closeSettings();
+        if(top === "modalOverlay") closeModal();
+        else if(top === "settingsOverlay") closeSettings();
+        else closeOverlay(top);
       } else if(sidebarOpenMobile()){
         closeSidebar();
-      } else if(currentView === "games"){
+      } else if(currentView === "games" || currentView === "tools"){
         showChatView(); renderAll();
       }
     }
@@ -3269,19 +5234,19 @@ document.addEventListener("DOMContentLoaded", function(){
       setStatus("keyStatus", "Key ပုံစံ မမှန်သလိုပါ — space မပါဘဲ အပြည့်အစုံ ကူးထည့်ထားလား စစ်ပါ။", false);
       return;
     }
-    try{ localStorage.setItem(LS_KEY, key); }
-    catch(e){ setStatus("keyStatus", "Browser storage ထဲ သိမ်းလို့ မရပါ။", false); return; }
+    setKeys([key].concat(getKeys().slice(1)));
+    try{ localStorage.setItem(LS_KEY_IDX, "0"); }catch(e){}
     clearModelCache();
     $("keyMaskedHint").textContent = maskedKeyHint();
     setStatus("keyStatus", "Key သိမ်းပြီးပါပြီ ✓ “Key စမ်းရန်” နဲ့ စစ်ကြည့်ပါ။ Shared computer ဆိုရင် သုံးပြီးရင် ဖျက်ပါ။", true);
     renderHeader(); renderMessages(true);
   });
   $("deleteKeyBtn").addEventListener("click", function(){
-    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    setKeys([]);
     clearModelCache();
     $("keyInput").value = "";
     $("keyMaskedHint").textContent = maskedKeyHint();
-    setStatus("keyStatus", "Key ဖျက်ပြီးပါပြီ။ Chat တွေတော့ ကျန်နေပါသေးတယ်။", true);
+    setStatus("keyStatus", "Key အားလုံး ဖျက်ပြီးပါပြီ။ Chat တွေတော့ ကျန်နေပါသေးတယ်။", true);
     renderHeader(); renderMessages(true);
   });
   $("testKeyBtn").addEventListener("click", async function(){
@@ -3391,13 +5356,16 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   $("wipeBtn").addEventListener("click", function(){
     openModal({ title:"Data အကုန် ဖျက်မလား?",
-      body:"API key၊ chat အားလုံး၊ ဆက်တင်တွေနဲ့ ဂိမ်း level တိုးတက်မှုကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။ လိုရင် အရင် Backup ထုတ်ထားပါ။",
+      body:"API key အားလုံး၊ chat အားလုံး၊ character၊ prompt၊ ထုတ်ထားတဲ့ပုံ၊ ဆက်တင်တွေနဲ့ ဂိမ်း level တိုးတက်မှုကို ဒီ browser ကနေ အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါဘူး။ လိုရင် အရင် Backup ထုတ်ထားပါ။",
       ok:"အကုန် ဖျက်မယ်", danger:true,
       onOk:function(){
         stopAllGenerations("discard");
         try{
           localStorage.removeItem(LS_STATE);
           localStorage.removeItem(LS_KEY);
+          localStorage.removeItem(LS_KEYS);
+          localStorage.removeItem(LS_KEY_IDX);
+          localStorage.removeItem(LS_GALLERY);
           localStorage.removeItem(LS_MODEL_CACHE);
           localStorage.removeItem(LS_GAMES);
         }catch(e){}
@@ -3406,7 +5374,8 @@ document.addEventListener("DOMContentLoaded", function(){
         currentModelList = DEFAULT_MODELS.slice();
         applyTheme();
         hideStorageBanner();
-        closeSettings(); renderAll();
+        clearQuote();
+        closeSettings(); renderPresets(); renderAll();
         toast("Data အကုန် ဖျက်ပြီးပါပြီ");
       }});
   });
