@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" id="themeColorMeta" content="#0a0d13" />
+<meta name="theme-color" id="themeColorMeta" content="#0a0c14" />
 <meta name="referrer" content="no-referrer" />
 <!-- CSP: single-file inline app; only Gemini API, Google Fonts and the
      Supabase project (optional account sync) may be contacted. The PWA
@@ -107,7 +107,7 @@ document.documentElement.setAttribute("data-theme",t);}catch(e){document.documen
           deferredPrompt = null;
           refreshInstallUI();
           try{
-            promptEvent.prompt();
+            promptEvent["prompt"]();
             Promise.resolve(promptEvent.userChoice).then(function(choice){
               if(choice && choice.outcome === "accepted"){
                 setStatus("✅ Install လုပ်နေပါပြီ — ပြီးရင် Home Screen မှာ AI Studio icon ပေါ်ပါမယ်။");
@@ -1133,6 +1133,393 @@ input[type=range]{min-height:44px;cursor:pointer}
   .profile-lvl-chip{box-shadow:none}
 }
 
+
+/* ============================================================
+   Design system v3 — premium, calm, phone-first.
+   One palette, squircle avatars, floating bottom nav, clear
+   hierarchy. Overrides earlier layers; themes stay consistent.
+   ============================================================ */
+:root{
+  --bg:#0a0c14; --bg2:#0e111d; --panel:#151a2a; --panel2:#1c2338; --line:#262f4a;
+  --text:#eef1fa; --muted:#a9b4cd; --faint:#8d99b6;
+  --accent:#7c6cff; --accent2:#2dd4bf; --accent-soft:rgba(124,108,255,.16);
+  --user-bubble:#2c2768; --topbar-bg:rgba(10,12,20,.78); --code-bg:#0c0f1a;
+  --grad:linear-gradient(135deg,#7c6cff,#5b8cff);
+  --grad-orb:linear-gradient(140deg,#8b7bff,#5b8cff 55%,#2dd4bf);
+  --shadow-1:0 2px 12px rgba(0,0,0,.30); --shadow-2:0 18px 44px rgba(0,0,0,.48);
+  --r-s:10px; --r-m:14px; --r-l:20px; --r-xl:26px;
+}
+:root[data-theme="light"]{
+  --bg:#f5f6fa; --bg2:#eceef6; --panel:#ffffff; --panel2:#eef0f8; --line:#dde2f0;
+  --text:#141a2e; --muted:#4b5872; --faint:#5f6d8a;
+  --accent:#5a48e0; --accent2:#0a7a6d; --accent-soft:rgba(90,72,224,.11);
+  --user-bubble:#e4e0ff; --topbar-bg:rgba(245,246,250,.82); --code-bg:#eef0f8;
+  --grad:linear-gradient(135deg,#6a55f0,#4f7df5);
+  --shadow-1:0 2px 12px rgba(28,38,80,.09); --shadow-2:0 18px 44px rgba(28,38,80,.18);
+}
+@media(prefers-color-scheme:light){
+  :root[data-theme="system"]{
+    --bg:#f5f6fa; --bg2:#eceef6; --panel:#ffffff; --panel2:#eef0f8; --line:#dde2f0;
+    --text:#141a2e; --muted:#4b5872; --faint:#5f6d8a;
+    --accent:#5a48e0; --accent2:#0a7a6d; --accent-soft:rgba(90,72,224,.11);
+    --user-bubble:#e4e0ff; --topbar-bg:rgba(245,246,250,.82); --code-bg:#eef0f8;
+    --grad:linear-gradient(135deg,#6a55f0,#4f7df5);
+    --shadow-1:0 2px 12px rgba(28,38,80,.09); --shadow-2:0 18px 44px rgba(28,38,80,.18);
+  }
+}
+:root[data-theme="contrast"]{--grad:#ffff00;--grad-orb:#ffff00;--shadow-1:none;--shadow-2:none}
+
+body{font-size:15.5px;line-height:1.72;letter-spacing:.1px}
+#main{background:
+  radial-gradient(720px 420px at 85% -10%,var(--accent-soft),transparent 62%),
+  radial-gradient(560px 380px at -10% 108%,rgba(45,212,191,.08),transparent 60%),
+  var(--bg)}
+:root[data-theme="contrast"] #main{background:#000}
+button{-webkit-tap-highlight-color:transparent}
+.btn{border-radius:13px;min-height:46px;padding:10px 18px;font-weight:650}
+.btn.primary{background:var(--grad);box-shadow:0 8px 22px rgba(108,92,255,.34);border:0;color:#fff}
+:root[data-theme="contrast"] .btn.primary{color:#000;box-shadow:none}
+.icon-btn{width:44px;height:44px;min-height:44px;border-radius:13px}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:hover{background:var(--panel2)}
+.text-in{border-radius:14px;min-height:50px;padding:11px 15px;background:var(--panel)}
+select.text-in{min-height:50px}
+.field label{font-size:14px}
+.field .hint{font-size:12.5px}
+
+/* ---------- sidebar ---------- */
+#sidebar{width:308px;flex-basis:308px;background:linear-gradient(180deg,var(--bg2),var(--bg));box-shadow:none}
+.brand{padding:18px 18px 8px;gap:12px}
+.orb{background:var(--grad-orb);border-radius:13px;width:38px;height:38px;flex-basis:38px;
+  box-shadow:0 8px 20px rgba(108,92,255,.40);font-size:17px}
+.brand h1{font-size:17px;letter-spacing:.2px}
+.brand small{font-size:11.5px;color:var(--faint)}
+.demo-chip{border-radius:999px;padding:1px 8px}
+.new-btn{margin:10px 14px 8px;min-height:52px;border-radius:15px;background:var(--grad);
+  box-shadow:0 10px 24px rgba(108,92,255,.36);font-size:15px}
+.games-btn{margin:2px 14px 8px;min-height:52px;border-radius:15px;justify-content:flex-start;
+  padding:10px 14px;gap:10px;background:linear-gradient(120deg,var(--accent-soft),rgba(45,212,191,.12));
+  border:1px solid var(--line)}
+.games-sub{margin-left:auto;color:var(--faint);font-weight:600;font-size:11.5px;white-space:nowrap}
+.tool-grid{gap:8px;margin:0 14px 6px}
+.tool-btn{min-height:52px;border-radius:15px;justify-content:flex-start;padding:9px 12px;gap:9px;
+  font-size:13.5px;background:var(--panel)}
+.tool-btn:hover,.games-btn:hover{border-color:var(--accent);transform:none}
+.tic{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;
+  background:var(--accent-soft);color:var(--accent)}
+.tic svg{width:18px;height:18px}
+.tool-grid .tool-btn:nth-child(2) .tic{background:rgba(45,212,191,.14);color:var(--accent2)}
+.tool-grid .tool-btn:nth-child(3) .tic{background:rgba(251,191,36,.15);color:#d97706}
+.tool-grid .tool-btn:nth-child(4) .tic{background:rgba(244,114,182,.14);color:#db2777}
+.tool-grid .tool-btn:nth-child(5) .tic{background:rgba(96,165,250,.15);color:#2563eb}
+.tool-grid .tool-btn:nth-child(6) .tic{background:rgba(52,211,153,.15);color:#059669}
+.side-label{padding:16px 18px 6px;font-size:11px;letter-spacing:1.1px;color:var(--faint)}
+#presetList .chat-item,#chatList .chat-item{min-height:60px;border-radius:15px;padding:9px 11px;gap:11px}
+.chat-item .avatar{width:40px;height:40px;flex-basis:40px;border-radius:13px;font-size:15px}
+.chat-item .t{font-size:14.5px;font-weight:650;line-height:1.65}
+.chat-item .s{font-size:12px;line-height:1.65}
+.chat-item.active{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.side-search{padding:2px 14px 8px}
+.side-search input{min-height:46px;border-radius:13px;padding:10px 14px;background:var(--panel)}
+.side-foot{padding:12px 14px calc(12px + var(--bottom-pad));background:linear-gradient(0deg,var(--bg2) 78%,transparent)}
+.profile-btn{min-height:56px;border-radius:15px;padding:10px 12px}
+.profile-btn .pb-avatar{border-radius:12px}
+.key-status{min-height:46px;border-radius:13px;padding:9px 12px}
+.settings-btn{min-height:50px;border-radius:15px}
+
+/* ---------- topbar ---------- */
+#topbar{gap:7px;padding:9px 14px;background:var(--topbar-bg);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid var(--line);box-shadow:none}
+#topAvatar{width:40px;height:40px;flex-basis:40px;border-radius:13px;background:var(--grad-orb)}
+#chatTitle .t{font-size:16.5px;line-height:1.55}
+#chatTitle .s{font-size:12px;line-height:1.6}
+.model-chip{min-height:40px;border-radius:999px;padding:5px 13px;background:var(--panel)}
+#groundingBtn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-radius:13px}
+
+/* ---------- messages ---------- */
+#messages{padding:26px 20px 14px;scroll-behavior:auto}
+.wrap{max-width:780px}
+.msg{gap:13px;margin-bottom:28px}
+.msg .avatar{width:37px;height:37px;flex-basis:37px;border-radius:12px;font-size:13px;box-shadow:var(--shadow-1)}
+.msg .who{font-size:12.5px;margin-bottom:4px}
+.msg.user .bubble{border-radius:20px 20px 7px 20px;padding:12px 17px;max-width:min(88%,620px);
+  background:linear-gradient(140deg,var(--user-bubble),var(--accent-soft));
+  border:1px solid var(--line);line-height:1.8;font-size:15.5px}
+.md{font-size:16px;line-height:1.85}
+.md p{margin-bottom:12px}
+.md h1{font-size:22px}.md h2{font-size:19px}.md h3{font-size:17px}
+.md pre{border-radius:15px;padding:15px 17px}
+.md code{border-radius:6px;padding:1px 6px}
+.md table{border-radius:12px}
+.md th,.md td{padding:8px 13px}
+.md blockquote{border-left:3px solid var(--accent);background:var(--accent-soft);
+  border-radius:0 12px 12px 0;padding:8px 14px}
+.act-btn{min-height:40px;padding:6px 11px;border-radius:999px;font-size:12.5px}
+.act-btn:hover{background:var(--panel2)}
+.date-sep span{border-radius:999px;padding:3px 15px}
+.err-box{border-radius:16px;padding:14px 16px}
+.sources a{min-height:44px}
+
+/* ---------- welcome / first run ---------- */
+.welcome{padding:30px 4px 14px;text-align:center}
+.welcome .orb{width:60px;height:60px;border-radius:19px;font-size:27px;margin:0 auto 18px;
+  box-shadow:0 16px 38px rgba(108,92,255,.42),0 0 0 9px var(--accent-soft)}
+.welcome h2{font-size:27px;line-height:1.5;margin-bottom:10px;letter-spacing:.1px}
+.welcome p{font-size:15px;line-height:1.8;max-width:540px;color:var(--muted)}
+.setup-card{max-width:560px;margin:24px auto 4px;text-align:left;padding:20px 20px 16px;
+  background:linear-gradient(160deg,var(--panel),var(--accent-soft));
+  border:1px solid var(--accent);border-radius:var(--r-l);box-shadow:var(--shadow-2)}
+.setup-progress{background:var(--grad);color:#fff;border:0;font-size:12.5px;padding:3px 14px;margin-bottom:14px}
+:root[data-theme="contrast"] .setup-progress{background:#ffff00;color:#000}
+.setup-card ol{margin:0 0 16px}
+.setup-card ol li{margin:12px 0;padding-left:42px;line-height:1.75;font-size:15px;color:var(--text)}
+.setup-card ol li::before{width:29px;height:29px;background:var(--grad);font-size:14px;top:0}
+.setup-actions{display:flex;gap:10px;flex-wrap:wrap}
+.setup-actions .btn{flex:1 1 190px;display:inline-flex;align-items:center;justify-content:center;
+  min-height:52px;font-size:15px;text-decoration:none;border-radius:14px}
+.setup-get{background:var(--panel);border:1.5px solid var(--accent);color:var(--accent);font-weight:700}
+.setup-note{margin:13px 0 2px;font-size:12.5px;line-height:1.7;color:var(--muted);text-align:left;max-width:none}
+.welcome-label{max-width:680px;margin:28px auto 11px;text-align:left;font-size:12px;font-weight:800;
+  letter-spacing:1px;color:var(--faint)}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:680px;margin:0 auto}
+.starter{min-height:58px;border-radius:16px;padding:12px 16px;text-align:left;font-size:14.5px;
+  line-height:1.65;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow-1);
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.starter::after{content:"›";color:var(--faint);font-size:19px;flex:0 0 auto}
+.starter:hover{border-color:var(--accent);background:var(--accent-soft);transform:none}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:680px;margin:0 auto}
+.preset{display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:16px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow-1);min-height:68px}
+.preset:hover{border-color:var(--accent);transform:none}
+.preset .avatar{width:42px;height:42px;flex:0 0 42px;border-radius:13px;margin:0;font-size:16px}
+.preset-meta{display:block;min-width:0}
+.preset .n{display:block;font-weight:700;font-size:14.5px;line-height:1.55}
+.preset .d{display:block;color:var(--faint);font-size:12px;line-height:1.6}
+.games-cta{display:flex;align-items:center;gap:13px;width:100%;max-width:680px;margin:14px auto 6px;
+  padding:15px 17px;border-radius:16px;text-align:left;min-height:70px;
+  background:linear-gradient(120deg,rgba(45,212,191,.16),var(--accent-soft));
+  border:1px solid var(--line);box-shadow:var(--shadow-1)}
+.games-cta:hover{border-color:var(--accent2)}
+.games-cta-ic{font-size:27px;line-height:1}
+.games-cta-meta{flex:1;min-width:0}
+.games-cta-meta b{display:block;font-size:15.5px;line-height:1.55}
+.games-cta-meta small{display:block;color:var(--muted);font-size:12.5px;line-height:1.6}
+.games-cta-chev{font-size:23px;color:var(--faint)}
+
+/* ---------- composer & banners ---------- */
+#composer{padding:8px 16px calc(12px + var(--bottom-pad))}
+.banner,#noKeyBanner{max-width:780px;margin:0 auto 9px;border-radius:15px;padding:10px 15px;
+  font-size:13.5px;line-height:1.65;box-shadow:none}
+#uxHintBanner{border-radius:15px}
+.composer-in{max-width:780px;border-radius:27px;padding:7px 7px 7px 9px;gap:7px;align-items:flex-end;
+  background:var(--panel);border:1.5px solid var(--line);box-shadow:var(--shadow-2)}
+.composer-in:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow-2)}
+#input{font-size:16px;line-height:1.65;padding:10px 4px;max-height:160px}
+#micBtn{width:46px;height:46px;flex-basis:46px;border-radius:50%;background:transparent;border:0;color:var(--muted)}
+#micBtn svg{width:21px;height:21px}
+#micBtn:hover{background:var(--panel2);color:var(--text)}
+#micBtn.listening{background:var(--danger);color:#fff}
+#sendBtn{width:46px;height:46px;flex-basis:46px;border-radius:50%;background:var(--grad);
+  box-shadow:0 8px 20px rgba(108,92,255,.40)}
+#sendBtn.is-empty{opacity:.35;box-shadow:none;filter:saturate(.35)}
+.composer-note{max-width:780px;margin-top:9px;font-size:11.5px;line-height:1.65;color:var(--faint)}
+.quote-bar{max-width:780px;border-radius:15px}
+#scrollFab{border-radius:50%;background:var(--panel);box-shadow:var(--shadow-2)}
+
+/* ---------- sheets / settings ---------- */
+.overlay{background:rgba(5,7,13,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet{border-radius:26px 26px 0 0;padding:24px 22px calc(22px + var(--bottom-pad));
+  max-width:680px;box-shadow:var(--shadow-2)}
+@media(min-width:700px){.sheet{border-radius:26px}}
+.sheet h2{font-size:21px}
+.sheet .sub{font-size:13.5px;line-height:1.7}
+.settings-search{position:sticky;top:-24px;z-index:2;background:var(--bg2);padding:10px 0 12px;margin-bottom:6px}
+#settingsSearch{min-height:50px;border-radius:14px;background:var(--panel);padding:11px 15px}
+.settings-chips{gap:8px}
+.settings-chips button{min-height:44px;border-radius:999px;padding:8px 16px;background:var(--panel)}
+.ux-group{margin:26px 0 14px;padding-bottom:9px}
+.group-title{font-size:16.5px}
+.group-sub{font-size:13px}
+.toggle-row{border-radius:16px;min-height:64px;padding:13px 15px}
+.privacy{border-radius:16px;padding:14px 16px;line-height:1.75}
+.safety-note{border-radius:14px}
+.slider-val{border-radius:10px}
+.member-check{border-radius:16px}
+.key-chip{border-radius:14px;min-height:50px}
+
+/* ---------- games & tools ---------- */
+#gamesView,#toolsView,#profileView{padding:26px 20px calc(28px + var(--bottom-pad))}
+.games-wrap,.tools-wrap,.profile-wrap{max-width:780px}
+.games-head h2,.tools-head h2{font-size:27px;line-height:1.45;margin-bottom:8px}
+.games-head p,.tools-head p{font-size:14.5px;line-height:1.8;color:var(--muted);max-width:640px}
+.limit-note{border-radius:15px;padding:12px 15px}
+.games-progress{border-radius:var(--r-l);padding:17px 18px;margin-top:18px;box-shadow:var(--shadow-1)}
+.game-tabs,.tool-tabs{gap:9px;margin:20px 0 15px}
+.game-tab{min-height:52px;border-radius:15px;padding:10px 17px;font-size:14px;background:var(--panel)}
+.game-tab[aria-selected="true"]{background:var(--grad);box-shadow:0 8px 20px rgba(108,92,255,.34);border-color:transparent}
+.game-panel,.tool-panel{border-radius:var(--r-l);padding:21px;box-shadow:var(--shadow-1)}
+.game-panel h3,.tool-panel h3{font-size:19px}
+.game-panel .how,.tool-panel .how{font-size:13.5px;line-height:1.75}
+.game-stats span{border-radius:999px;padding:5px 14px;font-size:13px}
+.level-goal{border-radius:14px;padding:11px 15px}
+.level-btn{min-height:52px;border-radius:13px}
+.quiz-q{font-size:18.5px;line-height:1.75}
+.quiz-opt{min-height:58px;border-radius:16px;padding:14px 16px;font-size:15px}
+.choice-btn{min-height:56px;border-radius:16px}
+.mem-card{border-radius:16px}
+#snakeCanvas{border-radius:18px}
+.dpad{gap:8px}
+.dpad button{height:60px;border-radius:16px}
+.typing-target{border-radius:16px;padding:16px 18px}
+#typingInput{border-radius:16px;min-height:62px;padding:13px 15px;font-size:16px}
+.aiq-cat{min-height:46px;border-radius:999px;padding:9px 16px}
+.aiq-diff button{border-radius:15px;min-height:58px}
+.aiq-feedback,.aiq-hint,.aiq-nokey{border-radius:16px;padding:14px 16px}
+.list-card{border-radius:16px;padding:14px 16px}
+.gallery-item{border-radius:16px}
+.empty-note{border-radius:var(--r-l);padding:30px 18px}
+
+/* ---------- profile ---------- */
+.profile-card,.account-card{border-radius:var(--r-l);padding:22px 20px;box-shadow:var(--shadow-1)}
+.profile-card{background:linear-gradient(160deg,var(--panel),var(--accent-soft))}
+.profile-name{font-size:23px}
+.profile-avatar{border-radius:26px}
+.badge-card,.game-prog{border-radius:var(--r-l);box-shadow:var(--shadow-1)}
+.profile-sec-title{font-size:19px}
+
+/* ---------- toast / msg sheet ---------- */
+#toast{border-radius:15px;padding:12px 19px;box-shadow:var(--shadow-2)}
+#msgSheet{border-radius:26px 26px 0 0;padding:12px 18px calc(18px + var(--bottom-pad))}
+.msg-sheet-actions button{border-radius:15px;min-height:56px}
+
+/* ---------- mobile ---------- */
+@media(max-width:820px){
+  #topbar{padding-left:10px;padding-right:10px;gap:5px}
+  #topAvatar{width:38px;height:38px;flex-basis:38px}
+  #chatTitle .t{font-size:16px}
+  #chatTitle .s{font-size:11.5px}
+  .model-chip{display:none}
+  #messages{padding:18px 14px 10px}
+  .msg{gap:10px;margin-bottom:24px}
+  .msg .avatar{width:34px;height:34px;flex-basis:34px;border-radius:11px}
+  .md{font-size:15.8px}
+  .msg.user .bubble{max-width:92%}
+  .msg .actions{opacity:.72}
+  .welcome{padding-top:14px}
+  .welcome .orb{width:54px;height:54px;border-radius:17px;font-size:24px;margin-bottom:14px}
+  .welcome h2{font-size:24px}
+  .welcome p{font-size:14.5px;line-height:1.78}
+  .setup-card{padding:17px 16px 14px;margin-top:19px}
+  .setup-actions .btn{flex:1 1 100%;min-height:54px}
+  .welcome-label{margin-top:24px}
+  .starters{grid-template-columns:1fr}
+  .starter{min-height:54px}
+  .presets{grid-template-columns:1fr 1fr;gap:9px}
+  .preset{flex-direction:column;align-items:flex-start;gap:9px;padding:14px;min-height:0}
+  #composer{padding:7px 11px 9px}
+  body.kb-open #composer{padding-bottom:calc(9px + var(--bottom-pad))}
+  .note-long{display:none}
+  .composer-note{margin-top:7px;font-size:11px}
+  .banner,#noKeyBanner{font-size:13px;padding:9px 13px}
+  #gamesView,#toolsView,#profileView{padding:19px 13px 24px}
+  .games-head h2,.tools-head h2{font-size:24px}
+  .game-tabs,.tool-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .game-tab{padding:9px 6px;font-size:13px;line-height:1.5;min-height:54px}
+  .game-panel,.tool-panel{padding:16px 14px}
+  .sheet{padding:20px 17px calc(20px + var(--bottom-pad))}
+  .settings-search{top:-20px}
+  /* floating pill bottom navigation */
+  #bottomNav{margin:4px 10px calc(9px + var(--bottom-pad));padding:6px;gap:2px;
+    border:1px solid var(--line);border-radius:24px;background:var(--topbar-bg);
+    backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+    box-shadow:var(--shadow-2)}
+  #bottomNav button{min-height:56px;border-radius:18px;padding:6px 1px;gap:2px}
+  #bottomNav .nav-ic{display:grid;place-items:center;line-height:1}
+  #bottomNav .nav-ic svg{width:22px;height:22px}
+  #bottomNav .nav-lb{font-size:10px;font-weight:700;line-height:1.45}
+  #bottomNav button.active{background:var(--accent-soft);color:var(--accent)}
+  #bottomNav button.active .nav-ic{transform:none}
+  #bottomNav button.active::after{display:none}
+  .nav-badge{top:2px;right:calc(50% - 27px)}
+  .nav-dot{top:5px;right:calc(50% - 20px)}
+  #scrollFab{bottom:calc(168px + var(--bottom-pad))}
+  body.kb-open #scrollFab{bottom:calc(104px + var(--bottom-pad))}
+  #toast{bottom:calc(176px + var(--bottom-pad) + var(--vv-offset))}
+}
+@media(max-width:380px){
+  .presets{grid-template-columns:1fr}
+  #bottomNav .nav-lb{font-size:9.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .progress-fill::after{animation:none}
+}
+
+
+/* v3.1 — first-run fits one phone screen; sidebar text never wraps ugly */
+.tool-btn{font-size:13px;padding:8px 10px;gap:8px}
+.tool-btn .tic{width:30px;height:30px;flex-basis:30px}
+.profile-btn .pb-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:820px){
+  .welcome{padding-top:6px}
+  .welcome .orb{width:46px;height:46px;border-radius:15px;font-size:21px;margin-bottom:11px;
+    box-shadow:0 12px 28px rgba(108,92,255,.40),0 0 0 7px var(--accent-soft)}
+  .welcome h2{font-size:22.5px;margin-bottom:7px}
+  .welcome p{font-size:14px;line-height:1.72}
+  .setup-card{margin-top:15px;padding:15px 15px 12px}
+  .setup-progress{margin-bottom:10px}
+  .setup-card ol{margin-bottom:13px}
+  .setup-card ol li{margin:9px 0;font-size:14.5px;line-height:1.68;padding-left:40px}
+  .setup-card ol li::before{width:27px;height:27px}
+  .setup-actions{flex-wrap:nowrap;gap:9px}
+  .setup-actions .btn{flex:1 1 0;min-height:52px;font-size:14px;padding:8px 6px}
+  .setup-note{font-size:12px;margin-top:10px}
+  .banner,#noKeyBanner{padding:8px 13px;font-size:12.5px}
+}
+
+
+/* v3.2 — probe fixes: games progress, profile head, settings lead */
+details.privacy{margin-bottom:18px}
+details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:flex;align-items:center}
+.games-progress{align-items:center}
+#gamesProgressChips{gap:7px}
+#gamesProgressChips span{font-size:12.5px;padding:4px 12px;line-height:1.75}
+@media(max-width:820px){
+  .games-progress{flex-wrap:nowrap;gap:13px;padding:15px 15px}
+  .progress-ring{width:56px;height:56px}
+  .games-head .btn-row .btn,.profile-wrap .btn-row .btn{flex:1 1 42%}
+  .games-head .btn-row .btn.primary{flex:1 1 100%}
+  .profile-top{flex-wrap:nowrap;gap:14px}
+  .profile-avatar{width:72px;height:72px;font-size:36px;border-radius:22px}
+  .profile-id{min-width:0}
+  .profile-name{font-size:20px}
+  .game-tab{font-size:12.5px}
+  .sheet{padding-top:14px}
+  .sheet::before{margin:-2px auto 10px}
+  .settings-search{top:-14px}
+}
+
+
+/* v3.3 — align profile head + games ring to the top on phones */
+@media(max-width:820px){
+  .profile-top{align-items:flex-start}
+  .profile-avatar-wrap{margin-top:5px}
+  .games-progress{align-items:flex-start}
+  .progress-ring{margin-top:36px}
+  .profile-card .btn-row .btn{font-size:14px;padding:10px 10px}
+}
+
+
+/* v3.4 — empty composer is one line; grows only with text */
+#input{height:46px;min-height:46px;padding:10px 4px}
+.composer-in{align-items:flex-end}
+
+
+/* v3.5 — room member rows + sidebar labels */
+.field label.member-check{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px}
+.member-check .avatar{border-radius:12px;width:40px;height:40px;flex-basis:40px}
+.tool-btn{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1144,26 +1531,26 @@ input[type=range]{min-height:44px;cursor:pointer}
       <div class="orb" aria-hidden="true">✦</div>
       <div>
         <h1>AI Studio <span class="demo-chip">DEMO</span></h1>
-        <small>ကိုယ့် key ကိုယ်ထည့်သုံးရတဲ့ demo</small>
+        <small>ကိုယ့် key နဲ့ သုံးရတဲ့ demo</small>
       </div>
     </div>
     <button class="new-btn" id="newChatBtn" type="button">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Chat အသစ်
     </button>
-    <button class="games-btn" id="openGamesBtn" type="button">🎮 ဂိမ်းများ <span style="color:var(--faint);font-weight:400;font-size:12px;white-space:nowrap">(AI Quiz ပါ)</span></button>
+    <button class="games-btn" id="openGamesBtn" type="button"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.9a2.6 2.6 0 0 1-4.5 1.2L15 16H9l-1.7 1.7a2.6 2.6 0 0 1-4.5-1.2l-.7-2.9A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.2" r=".6" fill="currentColor"/><circle cx="18" cy="13.4" r=".6" fill="currentColor"/></svg></span>ဂိမ်းများ <span class="games-sub">AI Quiz ပါ</span></button>
     <div class="tool-grid">
-      <button class="tool-btn" type="button" data-open-tool="image">🎨 ပုံထုတ်ရန်</button>
-      <button class="tool-btn" type="button" data-open-tool="docs">📄 စာရွက်စာတမ်း</button>
-      <button class="tool-btn" type="button" data-open-tool="prompts">📚 Prompt များ</button>
-      <button class="tool-btn" type="button" data-open-tool="memory">🧠 မှတ်ဉာဏ်</button>
-      <button class="tool-btn" type="button" data-open-tool="chars">🎭 Character</button>
-      <button class="tool-btn" type="button" id="openRoomBtn">👥 Room အသစ်</button>
+      <button class="tool-btn" type="button" data-open-tool="image"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 18 4.5-4.5 3 3L16 13l3 3.5"/></svg></span>ပုံထုတ်ရန်</button>
+      <button class="tool-btn" type="button" data-open-tool="docs"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7L19 8v12.5H7Z"/><path d="M14 3.5V8h5M10 13h5M10 16.5h5"/></svg></span>စာရွက်စာတမ်း</button>
+      <button class="tool-btn" type="button" data-open-tool="prompts"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7Z"/><path d="M5 18.5V4.5M19 18H6.5A1.5 1.5 0 0 0 5 19.5"/></svg></span>Prompt များ</button>
+      <button class="tool-btn" type="button" data-open-tool="memory"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4A3 3 0 0 0 6 7c-1.7.4-2.8 1.8-2.8 3.5 0 .5.1 1 .4 1.4A3.4 3.4 0 0 0 6 18.5c.8.5 1.8.6 2.7.3L9.5 20Z"/><path d="M14.5 4A3 3 0 0 1 18 7c1.7.4 2.8 1.8 2.8 3.5 0 .5-.1 1-.4 1.4A3.4 3.4 0 0 1 18 18.5c-.8.5-1.8.6-2.7.3l-.8 1.2Z"/></svg></span>မှတ်ဉာဏ်</button>
+      <button class="tool-btn" type="button" data-open-tool="chars"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8L19 15.5Z"/></svg></span>Character</button>
+      <button class="tool-btn" type="button" id="openRoomBtn"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.6 15.3c1.6.7 2.6 2.2 3 4.2"/></svg></span>Room အသစ်</button>
     </div>
     <div class="side-label">CHARACTER များ</div>
     <div id="presetList" style="padding:0 10px"></div>
     <div class="side-label">CHAT များ</div>
-    <div class="side-search"><input id="chatSearch" type="search" placeholder="🔎 Chat ရှာရန်…" aria-label="Chat ရှာရန်"></div>
+    <div class="side-search"><input id="chatSearch" type="search" placeholder="Chat ရှာရန်…" aria-label="Chat ရှာရန်"></div>
     <button class="archive-toggle" id="archiveToggle" type="button" hidden></button>
     <nav id="chatList" aria-label="သိမ်းထားသော chat များ"></nav>
     <div class="side-foot">
@@ -1188,8 +1575,8 @@ input[type=range]{min-height:44px;cursor:pointer}
       <span id="topAvatar" aria-hidden="true">✦</span>
       <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
       <span class="model-chip" id="modelChip"></span>
-      <button class="icon-btn" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)">🌐</button>
-      <button class="icon-btn" id="exportChatBtn" type="button" aria-label="ဒီ chat ကို .md ဖိုင် ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)">⬇</button>
+      <button class="icon-btn" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></svg></button>
+      <button class="icon-btn" id="exportChatBtn" type="button" aria-label="ဒီ chat ကို .md ဖိုင် ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4.5 19.5h15"/></svg></button>
       <button class="icon-btn" id="clearChatBtn" type="button" aria-label="ဒီ chat က စာတွေ ရှင်းရန်" title="စာတွေ ရှင်းရန်">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
       </button>
@@ -1201,13 +1588,8 @@ input[type=range]{min-height:44px;cursor:pointer}
     <section id="gamesView" hidden aria-label="ဂိမ်းများ">
       <div class="games-wrap">
         <div class="games-head">
-          <h2>🎮 ဂိမ်းများ</h2>
-          <p>API key မလိုတဲ့ mini game ၄ ခုနဲ့ ကိုယ့် Gemini key နဲ့ ဆော့ရတဲ့ <b>🤖 AI Quiz Master</b> ပါပါတယ်။
-          ဂိမ်းတစ်ခုစီမှာ <b>အဆုံးမရှိ Level (∞)</b> ရှိပြီး
-          တစ်ဆင့်ပြီးမှ နောက်တစ်ဆင့် ပွင့်ပါတယ် — Level တက်လေ ခက်လေ ဖြစ်ပြီး Level ၁၀ ခုတိုင်းမှာ 🏅 milestone ရပါမယ်။
-          ရောက်တဲ့ level နဲ့ အကောင်းဆုံးရမှတ်တွေကို ဒီ browser ထဲမှာ
-          သိမ်းထားလို့ ပြန်ဝင်လာရင် ရောက်တဲ့နေရာက ဆက်ဆော့လို့ရပါတယ်။
-          AI Quiz Master နဲ့ AI ဇာတ်လမ်း စွန့်စားခန်းအတွက်တော့ ကိုယ့် Gemini key လိုပါတယ်။</p>
+          <h2>ဂိမ်းများ</h2>
+          <p>Key မလိုတဲ့ mini game ၄ ခုနဲ့ ကိုယ့် key နဲ့ ဆော့ရတဲ့ <b>AI Quiz Master</b> — Level အဆုံးမရှိ (∞)၊ တစ်ဆင့်ပြီးမှ နောက်တစ်ဆင့် ပွင့်ပါတယ်။ တိုးတက်မှုကို သိမ်းထားလို့ ရောက်တဲ့နေရာက ဆက်ဆော့လို့ရပါတယ်။</p>
           <div class="btn-row">
             <button class="btn" id="backToChatBtn" type="button">💬 Chat သို့ ပြန်ရန်</button>
             <button class="btn primary" id="startAdventureBtn" type="button">⚔️ AI ဇာတ်လမ်း စွန့်စားခန်း စရန်</button>
@@ -1358,7 +1740,7 @@ input[type=range]{min-height:44px;cursor:pointer}
         <div class="tools-head">
           <h2>🧰 Studio ကိရိယာများ</h2>
           <p>AI Studio app ထဲက လုပ်ဆောင်ချက်တွေကို ဒီ demo ထဲမှာ ကိုယ့် Gemini key နဲ့ သုံးလို့ရအောင် ထည့်ထားပါတယ် — ပုံထုတ်ခြင်း၊ စာရွက်စာတမ်း၊ prompt library၊ မှတ်ဉာဏ်နဲ့ character စီမံခြင်းပါ။</p>
-          <div class="limit-note">ℹ️ <b>Static demo ကန့်သတ်ချက်</b> — page ပိတ်ထားချိန် အလိုအလျောက် run တဲ့ automation/schedule မရပါ။ History မပျောက်အောင် Profile မှာ account ဝင်ပြီး cloud sync ဖွင့်ထားပါ (API key က Encrypted key sync ဖွင့်ထားမှသာ encrypt ပုံစံနဲ့ ပါပြီး ပုံတွေ မပါပါ) — မဝင်ထားရင် data က ဒီ browser ထဲမှာပဲ ရှိလို့ Backup ပုံမှန် ထုတ်ထားပါ။</div>
+          <div class="limit-note">ℹ️ Page ပိတ်ထားချိန် automation မရပါ။ History မပျောက်အောင် Profile မှာ account ဝင်ပြီး sync ဖွင့်ထားပါ — မဝင်ထားရင် Backup ပုံမှန် ထုတ်ထားပါ။</div>
           <div class="btn-row"><button class="btn" id="toolsBackBtn" type="button">💬 Chat သို့ ပြန်ရန်</button></div>
         </div>
         <div class="tool-tabs" role="tablist" aria-label="ကိရိယာ ရွေးရန်">
@@ -1481,7 +1863,7 @@ input[type=range]{min-height:44px;cursor:pointer}
     <section id="profileView" hidden aria-label="Profile နှင့် level badge များ">
       <div class="profile-wrap">
         <div class="games-head">
-          <h2>👤 Profile</h2>
+          <h2>Profile</h2>
           <p>ဂိမ်း level တွေ ပြီးတိုင်း XP ရပြီး Player Level တက်ပါမယ်။ Level ၁၀ ခုတိုင်းမှာ
           badge အသစ် ရပါမယ် — ကြေး၊ ငွေ၊ ရွှေ၊ စိန် အဆင့်ဆင့် အဆုံးမရှိ တက်သွားပါမယ်။</p>
           <div class="btn-row">
@@ -1684,14 +2066,14 @@ input[type=range]{min-height:44px;cursor:pointer}
 
     <div id="composer">
       <div id="offlineBanner" class="banner" role="alert" hidden>
-        <span>📴 အင်တာနက် မရှိပါ (offline) — chat အဟောင်းတွေ ဖတ်လို့ရပေမဲ့ အဖြေအသစ် ပို့လို့ မရသေးပါ။ Connection ပြန်ရရင် အလိုအလျောက် ပြန်သုံးလို့ရပါမယ်။</span>
+        <span>📴 <b>Offline</b> — chat အဟောင်းတွေ ဖတ်လို့ရပါတယ်၊ အဖြေအသစ် ပို့လို့မရသေးပါ။</span>
       </div>
       <div id="storageBanner" class="banner" role="alert" hidden>
         <span id="storageBannerText">⚠️ Browser storage ပြည့်နေလို့ chat တွေ သိမ်းလို့ မရတော့ပါ။ Backup ထုတ်ပြီး chat အဟောင်းတွေ ဖျက်ပါ။</span>
         <button class="btn small primary" id="storageExportBtn" type="button">Backup ထုတ်ရန်</button>
       </div>
       <div id="noKeyBanner" hidden>
-        <span>⚠️ စသုံးဖို့ ကိုယ့်ရဲ့ Gemini API key အရင်ထည့်ရပါမယ်။ အလကားရပါတယ်။</span>
+        <span>🔑 Gemini API key ထည့်မှ မေးလို့ရပါမယ် — <b>အလကား</b> ရပါတယ်။</span>
         <button class="btn small primary" id="bannerKeyBtn" type="button">Key ထည့်ရန်</button>
       </div>
       <div class="quote-bar" id="quoteBar" hidden>
@@ -1699,13 +2081,13 @@ input[type=range]{min-height:44px;cursor:pointer}
         <button class="btn small" id="quoteCancel" type="button">✕ ကိုးကားချက် ဖယ်ရန်</button>
       </div>
       <div class="composer-in">
-        <button id="micBtn" type="button" aria-label="အသံနဲ့ စာရိုက်ရန်" title="အသံနဲ့ စာရိုက်ရန် (မြန်မာ)">🎙</button>
+        <button id="micBtn" type="button" aria-label="အသံနဲ့ စာရိုက်ရန်" title="အသံနဲ့ စာရိုက်ရန် (မြန်မာ)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
         <textarea id="input" rows="1" placeholder="မေးခွန်းရေးပါ… (မြန်မာလို မေးလို့ရပါတယ်)" aria-label="စာရိုက်ရန်"></textarea>
         <button id="sendBtn" type="button" aria-label="ပို့ရန်">
           <svg id="sendIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
         </button>
       </div>
-      <p class="composer-note">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · ပို့တိုင်း ဒီ chat ရဲ့ နောက်ဆုံး message ၄၀ ခု (စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini ဆီ ပို့ပါတယ် · AI အဖြေတွေ မှားနိုင်လို့ အရေးကြီးတာဆို ပြန်စစ်ပါ<br><span class="ctx-info" id="ctxInfo"></span><span id="charCount" aria-hidden="true"></span></p>
+      <p class="composer-note"><span class="note-long">Enter = ပို့ရန် · Shift+Enter = စာကြောင်းသစ် · </span>AI အဖြေ မှားနိုင်လို့ အရေးကြီးရင် ပြန်စစ်ပါ<br><span class="ctx-info" id="ctxInfo"></span><span id="charCount" aria-hidden="true"></span></p>
     </div>
 
     <button id="scrollFab" type="button" aria-label="အောက်ဆုံးသို့ သွားရန်" hidden>
@@ -1714,13 +2096,13 @@ input[type=range]{min-height:44px;cursor:pointer}
     </button>
 
     <nav id="bottomNav" aria-label="အဓိက မီနူး">
-      <button type="button" data-nav="chat" aria-label="Chat"><span class="nav-ic" aria-hidden="true">💬</span><span class="nav-lb">Chat</span></button>
-      <button type="button" data-nav="chars" aria-label="Character များ"><span class="nav-ic" aria-hidden="true">🎭</span><span class="nav-lb">Char</span></button>
-      <button type="button" data-nav="rooms" aria-label="Room အသစ် (group chat)"><span class="nav-ic" aria-hidden="true">👥</span><span class="nav-lb">Room</span></button>
-      <button type="button" data-nav="games" aria-label="ဂိမ်းများ"><span class="nav-ic" aria-hidden="true">🎮</span><span class="nav-lb">ဂိမ်း</span><span class="nav-badge" id="navGamesBadge" hidden></span></button>
-      <button type="button" data-nav="profile" aria-label="Profile နှင့် level badge များ"><span class="nav-ic" aria-hidden="true">👤</span><span class="nav-lb">Profile</span><span class="nav-badge" id="navProfileBadge">Lv 1</span></button>
-      <button type="button" data-nav="tools" aria-label="Studio ကိရိယာများ"><span class="nav-ic" aria-hidden="true">🧰</span><span class="nav-lb">ကိရိယာ</span></button>
-      <button type="button" data-nav="settings" aria-label="ဆက်တင်များ"><span class="nav-ic" aria-hidden="true">⚙️</span><span class="nav-lb">ဆက်တင်</span><span class="nav-dot" id="navKeyDot" hidden></span></button>
+      <button type="button" data-nav="chat" aria-label="Chat"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><span class="nav-lb">Chat</span></button>
+      <button type="button" data-nav="chars" aria-label="Character များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8L19 15.5Z"/></svg></span><span class="nav-lb">Char</span></button>
+      <button type="button" data-nav="rooms" aria-label="Room အသစ် (group chat)"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.6 15.3c1.6.7 2.6 2.2 3 4.2"/></svg></span><span class="nav-lb">Room</span></button>
+      <button type="button" data-nav="games" aria-label="ဂိမ်းများ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.9a2.6 2.6 0 0 1-4.5 1.2L15 16H9l-1.7 1.7a2.6 2.6 0 0 1-4.5-1.2l-.7-2.9A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.2" r=".6" fill="currentColor"/><circle cx="18" cy="13.4" r=".6" fill="currentColor"/></svg></span><span class="nav-lb">ဂိမ်း</span><span class="nav-badge" id="navGamesBadge" hidden></span></button>
+      <button type="button" data-nav="profile" aria-label="Profile နှင့် level badge များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5"/></svg></span><span class="nav-lb">Profile</span><span class="nav-badge" id="navProfileBadge">Lv 1</span></button>
+      <button type="button" data-nav="tools" aria-label="Studio ကိရိယာများ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span class="nav-lb">ကိရိယာ</span></button>
+      <button type="button" data-nav="settings" aria-label="ဆက်တင်များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><span class="nav-lb">ဆက်တင်</span><span class="nav-dot" id="navKeyDot" hidden></span></button>
     </nav>
   </main>
 </div>
@@ -1738,23 +2120,23 @@ input[type=range]{min-height:44px;cursor:pointer}
 <div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
   <div class="sheet">
     <h2 id="settingsTitle">ဆက်တင်များ</h2>
-    <p class="sub">Key က ဒီ browser ထဲမှာ သိမ်းထားပါတယ်။ Profile မှာ Encrypted key sync ဖွင့်ထားရင်တော့ encrypt လုပ်ထားတဲ့ key ကိုပဲ cloud တင်ပါမယ်။ Chat တွေကလည်း ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud ကိုပါ sync လုပ်ပါတယ်။</p>
+    <p class="sub">Key နဲ့ chat တွေက ဒီ browser ထဲမှာ သိမ်းပါတယ် — account ဝင်ထားရင် cloud sync လည်း ရပါတယ်။</p>
     <div class="settings-search" data-ux-keep="1">
-      <input id="settingsSearch" type="search" placeholder="🔎 ဆက်တင် ရှာရန် (ဥပမာ — temperature, safety, theme)" aria-label="ဆက်တင် ရှာရန်">
+      <input id="settingsSearch" type="search" placeholder="ဆက်တင် ရှာရန် (temperature, safety, theme…)" aria-label="ဆက်တင် ရှာရန်">
       <div class="settings-chips" role="group" aria-label="ဆက်တင် အမျိုးအစားသို့ သွားရန်">
-        <button type="button" data-set-jump="key">🔑 Key</button>
-        <button type="button" data-set-jump="model">🤖 Model</button>
-        <button type="button" data-set-jump="generation">🎚 Generation</button>
-        <button type="button" data-set-jump="safety">🛡 Safety</button>
-        <button type="button" data-set-jump="theme">🎨 Theme</button>
-        <button type="button" data-set-jump="backup">💾 Backup</button>
-        <button type="button" data-set-jump="profile">👤 Profile</button>
+        <button type="button" data-set-jump="key">Key</button>
+        <button type="button" data-set-jump="model">Model</button>
+        <button type="button" data-set-jump="generation">Generation</button>
+        <button type="button" data-set-jump="safety">Safety</button>
+        <button type="button" data-set-jump="theme">Theme</button>
+        <button type="button" data-set-jump="backup">Backup</button>
+        <button type="button" data-set-jump="profile">Profile</button>
       </div>
       <p class="settings-noresult" id="settingsNoResult" hidden>ရှာတွေ့တဲ့ ဆက်တင် မရှိပါ — စာလုံးပေါင်း စစ်ပြီး ထပ်ရှာပါ၊ ဒါမှမဟုတ် အပေါ်က အမျိုးအစားခလုတ်တွေကို သုံးပါ။</p>
     </div>
 
-    <div class="privacy">
-      🔒 <b>Privacy နဲ့ key လုံခြုံရေး</b>
+    <details class="privacy">
+      <summary>🔒 Privacy နဲ့ key လုံခြုံရေး — ဖတ်ရန် နှိပ်ပါ</summary>
       <ul>
         <li>API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာ သိမ်းပါတယ်။ Cloud ကိုတော့ Profile မှာ <b>Encrypted key sync</b> ကို ကိုယ်တိုင် ဖွင့်မှသာ passphrase နဲ့ encrypt လုပ်ထားတဲ့ key ကိုပဲ တင်ပါတယ် — passphrase နဲ့ key အစစ်ကို server က မသိ/မဖတ်နိုင်ပါ။ မဖွင့်ထားရင် key က cloud ကို လုံးဝ မတင်ပါဘူး။ Chat/history ကိုလည်း ပုံမှန်အားဖြင့် ဒီ device ထဲမှာပဲ သိမ်းပြီး Profile မှာ ကိုယ်တိုင် account ဝင်ထားမှသာ ကိုယ့် account ရဲ့ cloud (Supabase) ဆီ sync လုပ်ပါတယ်။</li>
         <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
@@ -1763,7 +2145,7 @@ input[type=range]{min-height:44px;cursor:pointer}
         <li>မေးခွန်းပို့တိုင်း ဒီ chat ရဲ့ သမိုင်း (နောက်ဆုံး message ၄၀ ခု၊ စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini API ဆီ <code>contents</code> အဖြစ် ပို့ပါတယ်။ အရမ်းရှည်လာရင် အဟောင်းဆုံးတွေကို မပို့တော့ဘဲ chat ထဲမှာ အသိပေးပြပါမယ်။</li>
         <li>Tab ကို နောက်ခံပို့ထားလည်း အဖြေ stream ကို မရပ်ပါဘူး — ပြန်ဝင်လာရင် ရပြီးသား အဖြေကို ပြပေးပါမယ်။</li>
       </ul>
-    </div>
+    </details>
 
     <div class="field">
       <label for="keyInput">Gemini API key</label>
@@ -2644,26 +3026,34 @@ function welcomeHtml(chat){
   var hasKey = !!getKey();
   var html = '<div class="welcome"><div class="orb" aria-hidden="true">✦</div>' +
     '<h2>' + (chat.id==="nova" ? "မင်္ဂလာပါ၊ Nova ပါ" : esc(chat.title) + " နဲ့ စကားပြောမယ်") + '</h2>' +
-    '<p>ဒါက AI Studio ရဲ့ public demo ပါ။ ကိုယ့်ရဲ့ Gemini API key ကိုယ်ထည့်သုံးရပြီး ' +
-    'chat တွေက ဒီ browser ထဲမှာ သိမ်းထားပြီး Profile မှာ account ဝင်ထားရင် cloud ကိုပါ sync လုပ်လို့ history မပျောက်ပါဘူး။ မေးတိုင်း chat သမိုင်းကို Gemini ဆီ ပို့ပါတယ်။</p>';
+    '<p>' + (hasKey
+      ? "မေးချင်တာ ရေးလိုက်ပါ — မြန်မာလိုလည်း ရပါတယ်။ အောက်က နမူနာတွေကနေလည်း စလို့ရပါတယ်။"
+      : "ကိုယ့်ရဲ့ Gemini API key ကိုယ်ထည့်သုံးရတဲ့ demo ပါ။ Key က <b>အလကား</b> ရပြီး ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။") + '</p>';
   if(!hasKey){
-    html += '<div class="setup-card"><h3>စသုံးဖို့ အဆင့် ၃ ဆင့်</h3><ol>' +
-      '<li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> မှာ Google account နဲ့ key အလကား ယူပါ</li>' +
-      '<li>ဆက်တင်ထဲမှာ key ကို ကူးထည့်ပြီး သိမ်းပါ (shared computer ဆိုရင် သုံးပြီးရင် key ပြန်ဖျက်ပါ)</li>' +
-      '<li>အောက်မှာ မေးခွန်းရေးပြီး စမေးလို့ရပါပြီ</li></ol>' +
-      '<button class="btn primary" type="button" id="welcomeKeyBtn">Key ထည့်ရန်</button></div>';
+    html += '<div class="setup-card">' +
+      '<span class="setup-progress">စသုံးရန် · အဆင့် ၃ ဆင့်</span>' +
+      '<ol>' +
+      '<li><b>Key အလကား ယူပါ</b> — Google account နဲ့ တစ်ချက်နှိပ်ရုံပါပဲ</li>' +
+      '<li><b>Key ကို ဒီမှာ ကူးထည့်ပြီး သိမ်းပါ</b></li>' +
+      '<li><b>အောက်မှာ မေးခွန်းရေးပြီး စမေးပါ</b></li></ol>' +
+      '<div class="setup-actions">' +
+      '<a class="btn setup-get" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">၁ · Key ယူရန် ↗</a>' +
+      '<button class="btn primary" type="button" id="welcomeKeyBtn">၂ · Key ကူးထည့်ရန်</button>' +
+      '</div>' +
+      '<p class="setup-note">Key မရှိသေးလည်း mini game ၄ ခုကို အလကား ဆော့လို့ရပါတယ်။ Shared computer ဆိုရင် သုံးပြီးရင် key ပြန်ဖျက်ပါ။</p>' +
+      '</div>';
   }
   var starterList = chat.presetId === "adventure" ? ADVENTURE_STARTERS : STARTERS;
-  html += '<div class="starters">' + starterList.map(function(s){
+  html += '<div class="welcome-label">ဒါတွေ မေးကြည့်ပါ</div><div class="starters">' + starterList.map(function(s){
       return '<button class="starter" type="button" data-starter="'+esc(s)+'">'+esc(s)+'</button>';
     }).join("") + '</div>';
-  html += '<div class="presets">' + allCharacters().slice(1).map(function(p){
+  html += '<div class="welcome-label">Character ရွေးရန်</div><div class="presets">' + allCharacters().slice(1).map(function(p){
       return '<button class="preset" type="button" data-preset-card="'+p.id+'">' +
         '<span class="avatar" style="background:'+p.color+'">'+esc(p.initial)+'</span>' +
-        '<span class="n" style="display:block">'+esc(p.name)+'</span>' +
-        '<span class="d" style="display:block">'+esc(p.desc)+'</span></button>';
+        '<span class="preset-meta"><span class="n">'+esc(p.name)+'</span>' +
+        '<span class="d">'+esc(p.desc)+'</span></span></button>';
     }).join("") + '</div>';
-  html += '<div class="starters"><button class="starter" type="button" id="welcomeGamesBtn">🎮 ဂိမ်းများ ဆော့ရန် (AI Quiz Master အပါအဝင်)</button></div></div>';
+  html += '<button class="games-cta" type="button" id="welcomeGamesBtn"><span class="games-cta-ic" aria-hidden="true">🎮</span><span class="games-cta-meta"><b>ဂိမ်းများ ဆော့ရန်</b><small>Mini game ၄ ခု + AI Quiz Master · Level အဆုံးမရှိ</small></span><span class="games-cta-chev" aria-hidden="true">›</span></button></div>';
   return html;
 }
 function msgHtml(chat, m, idx){
@@ -2778,13 +3168,13 @@ function copyText(text){
 function renderHeader(){
   var chat = activeChat();
   if(typeof currentView !== "undefined" && currentView === "games"){
-    $("chatTitleText").textContent = "🎮 ဂိမ်းများ";
+    $("chatTitleText").textContent = "ဂိမ်းများ";
     $("chatTitleSub").textContent = "mini game များ + AI Quiz Master + AI ဇာတ်လမ်း";
   } else if(typeof currentView !== "undefined" && currentView === "profile"){
-    $("chatTitleText").textContent = "👤 Profile";
+    $("chatTitleText").textContent = "Profile";
     $("chatTitleSub").textContent = "Player Level · XP · badge များ";
   } else if(typeof currentView !== "undefined" && currentView === "tools"){
-    $("chatTitleText").textContent = "🧰 Studio ကိရိယာများ";
+    $("chatTitleText").textContent = "Studio ကိရိယာများ";
     $("chatTitleSub").textContent = "ပုံ · စာရွက် · prompt · မှတ်ဉာဏ် · character";
   } else {
     $("chatTitleText").textContent = chat.title;
@@ -2803,7 +3193,7 @@ function renderHeader(){
   var hasKey = !!getKey();
   $("keyDot").className = "dot" + (hasKey ? " ok" : "");
   $("keyStatusText").textContent = hasKey ? "API key ထည့်ထားပြီး ✓" : "API key မထည့်ရသေးပါ";
-  $("noKeyBanner").hidden = hasKey;
+  $("noKeyBanner").hidden = hasKey || !chat.messages.length;
   updateSendButton();
   updateOfflineUI();
 }
@@ -3537,7 +3927,7 @@ function renderLevelUI(){
   var nextMilestone = Math.max(10, Math.ceil((totalDone + 1) / 10) * 10);
   if($("gamesProgressText"))
     $("gamesProgressText").textContent = "စုစုပေါင်း အဆင့် " + totalDone +
-      " ခု ပြီးပါပြီ · အမြင့်ဆုံး Level " + highest + " ရောက်နေပါတယ် (အဆုံးမရှိ ∞)";
+      " ခု ပြီးပါပြီ · အမြင့်ဆုံး Level " + highest + " (∞)";
   if($("gamesProgressFill"))
     $("gamesProgressFill").style.width =
       ((totalDone % 10) / 10 * 100 || (totalDone ? 100 : 0)) + "%";
@@ -3550,12 +3940,12 @@ function renderLevelUI(){
   if($("gamesProgressChips")){
     var chips = GAME_IDS.map(function(game){
       var prog = gameScores.levels[game];
-      return "<span>" + GAME_NAMES[game] + ": Level " + prog.current +
-        " ရောက်နေပါတယ် · " + prog.completed + " ခု ပြီးပြီး" +
+      return "<span>" + GAME_NAMES[game] + " · Lv " + prog.current +
+        " · " + prog.completed + " ပြီး" +
         (prog.completed >= 10
           ? " · 🏅×" + Math.floor(prog.completed / 10) : "") + "</span>";
     });
-    chips.push("<span>⚔️ ဇာတ်လမ်း: အခန်း " + adventureMaxChapter() + " ရောက်နေပါတယ်</span>");
+    chips.push("<span>⚔️ ဇာတ်လမ်း · အခန်း " + adventureMaxChapter() + "</span>");
     $("gamesProgressChips").innerHTML = chips.join("");
   }
 }
@@ -5682,7 +6072,7 @@ function applyTheme(){
      window.matchMedia("(prefers-color-scheme: dark)").matches);
   var meta = $("themeColorMeta");
   if(meta) meta.setAttribute("content",
-    theme === "contrast" ? "#000000" : (dark ? "#0a0d13" : "#f4f6fb"));
+    theme === "contrast" ? "#000000" : (dark ? "#0a0c14" : "#f5f6fa"));
 }
 
 /* ---------- backup ---------- */
@@ -7263,8 +7653,9 @@ function initStudio(){
 /* ---------- wiring ---------- */
 function autoGrow(){
   var ta = $("input");
+  if(!ta.value){ ta.style.height = "46px"; return; }
   ta.style.height = "auto";
-  ta.style.height = Math.min(ta.scrollHeight, 150) + "px";
+  ta.style.height = Math.min(Math.max(ta.scrollHeight, 46), 160) + "px";
 }
 function submitInput(){
   var now = Date.now();
@@ -7858,24 +8249,6 @@ renderMessages = function(keepScroll){
   if(chat.messages.length && (!keepScroll || nearBottomBefore)){
     $("messages").scrollTop = $("messages").scrollHeight;
   }
-  /* onboarding: progress chip + no-key games shortcut */
-  var card = wrap.querySelector(".setup-card");
-  if(card && !card.querySelector(".ux-setup-extra")){
-    var chip = document.createElement("span");
-    chip.className = "setup-progress";
-    chip.textContent = "🚀 စသုံးရန် လမ်းညွှန် — အဆင့် ၃ ဆင့်ပဲ လိုပါတယ်";
-    card.insertBefore(chip, card.firstChild);
-    var extra = document.createElement("div");
-    extra.className = "ux-setup-extra";
-    extra.innerHTML = "<span>Key မထည့်ရသေးလည်း mini game ၄ ခုကို အလကား ဆော့လို့ရပါတယ်။</span>";
-    var gb = document.createElement("button");
-    gb.type = "button";
-    gb.className = "btn";
-    gb.textContent = "🎮 ဂိမ်းများ ဆော့ရန်";
-    gb.addEventListener("click", showGamesView);
-    extra.appendChild(gb);
-    card.appendChild(extra);
-  }
   /* typing elapsed timer */
   var hasTyping = !!wrap.querySelector(".typing-label");
   if(hasTyping && !uxTypingTimer){
@@ -8367,29 +8740,7 @@ openSettings = function(){
     uxSyncNav();
     uxCharCount();
     updateSendButton();
-    /* first-run hint (mobile only, once): dismissible banner, never
-       covering the composer or bottom navigation */
-    try{
-      if(isMobileLayout() && !localStorage.getItem(LS_UX)){
-        localStorage.setItem(LS_UX, "1");
-        var hint = document.createElement("div");
-        hint.className = "banner";
-        hint.id = "uxHintBanner";
-        hint.setAttribute("role", "note");
-        var hintText = document.createElement("span");
-        hintText.textContent = "👋 အောက်ခြေ မီနူးကနေ Chat · Character · Room · ဂိမ်း · Profile · ကိရိယာ · ဆက်တင် ပြောင်းလို့ရပါတယ်။ ဘယ်ဘက်အစွန်းက ပွတ်ဆွဲရင် chat စာရင်း ပွင့်ပါမယ်။";
-        var hintClose = document.createElement("button");
-        hintClose.type = "button";
-        hintClose.className = "btn small primary";
-        hintClose.textContent = "သိပါပြီ";
-        hintClose.setAttribute("aria-label", "လမ်းညွှန် ပိတ်ရန်");
-        hintClose.addEventListener("click", function(){ hint.remove(); });
-        hint.appendChild(hintText);
-        hint.appendChild(hintClose);
-        var composer = $("composer");
-        composer.insertBefore(hint, composer.firstChild);
-      }
-    }catch(e){}
+    /* first-run: setup wizard leads; no hint banner */
     uxPlaceholder();
   });
 })();
