@@ -1921,10 +1921,13 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
           <h3>☁️ Account နှင့် History Sync</h3>
           <p class="how">Account ဝင်ထားရင် chat history၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊
           profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေကို cloud မှာ အလိုအလျောက် သိမ်းပေးပါတယ် —
-          ဖုန်းပြောင်း/ဖျက်မိလည်း ပြန်ဝင်ရင် အကုန်ပြန်ရပါမယ်။ Gemini API key ကိုတော့
-          ပုံမှန်အားဖြင့် cloud မတင်ပါ — အောက်က <b>Encrypted key sync</b> ကို ကိုယ်တိုင်
-          ဖွင့်မှသာ passphrase နဲ့ encrypt လုပ်ထားတဲ့ key ကိုပဲ တင်ပါမယ်။ ပုံတွေကိုတော့
-          cloud မတင်ပါ။ Account မဝင်ဘဲ ဒီ device ထဲမှာပဲ ဆက်သုံးလို့လည်း ရပါတယ်။</p>
+          ဖုန်းပြောင်း/ဖျက်မိလည်း ပြန်ဝင်ရင် အကုန်ပြန်ရပါမယ်။ ပုံမှန်အားဖြင့်
+          cloud sync က plaintext ဖြစ်လို့ <b>Encrypted Sync</b> ကို ဖွင့်ထားရင်
+          ဒေတာအားလုံးကို passphrase နဲ့ encrypt လုပ်ပြီးမှ တင်ပြီး server မှာ
+          ciphertext ပဲ ရှိပါမယ်။ Gemini API key ကိုတော့ ပုံမှန်အားဖြင့် cloud
+          မတင်ပါ — <b>Encrypted key sync</b> ကို ကိုယ်တိုင် ဖွင့်မှသာ encrypt
+          လုပ်ထားတဲ့ key ကိုပဲ တင်ပါမယ်။ ပုံတွေကိုတော့ cloud မတင်ပါ။
+          Account မဝင်ဘဲ ဒီ device ထဲမှာပဲ ဆက်သုံးလို့လည်း ရပါတယ်။</p>
 
           <div id="accountLoggedOut">
             <div class="field">
@@ -1953,6 +1956,100 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
               <button class="btn" id="accountExportBtn" type="button">⬇ Data ထုတ်ရန် (JSON)</button>
               <button class="btn danger" id="accountDeleteCloudBtn" type="button">🗑 Cloud data ဖျက်ရန်</button>
               <button class="btn" id="accountSignOutBtn" type="button">ထွက်ရန်</button>
+            </div>
+
+            <div class="enc-key-box" id="esyncBox">
+              <h4>🔒 Encrypted Sync — ဒေတာအားလုံး <span style="color:var(--faint);font-weight:600;font-size:12.5px">(ရွေးချယ်ခွင့် — ပုံမှန် ပိတ်ထားပါတယ်)</span></h4>
+              <p class="how">ဖွင့်ထားရင် chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊
+              profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင် <b>အားလုံး</b>ကို ကိုယ်ပိုင်
+              passphrase နဲ့ ဒီ device ထဲမှာပဲ encrypt (PBKDF2 600,000 ကြိမ် +
+              AES-GCM-256) လုပ်ပြီးမှ cloud တင်ပါမယ်။ Server မှာ ဖတ်လို့မရတဲ့
+              ciphertext ပဲ ရှိပြီး passphrase ကို server က မသိပါ။
+              Account password နဲ့ မတူတဲ့ passphrase သီးသန့် သုံးပါ။
+              တခြား device တွေမှာလည်း app အသစ်ဖြစ်ပြီး ဒီ passphrase ရိုက်မှ
+              sync ဆက်ဖြစ်ပါမယ် — မရိုက်ရသေးရင် အဲဒီ device က cloud ကို
+              plaintext ပြန်မတင်ဘဲ စောင့်နေပါမယ်။</p>
+              <div class="safety-note">⚠️ <b>Passphrase မေ့သွားရင် cloud ထဲက
+              encrypted data ကို ဘယ်သူမှ ပြန်ယူပေးလို့ မရပါ</b> — server မှာလည်း
+              မရှိပါ။ ဒီ device ထဲက data ကတော့ ဆက်ရှိပါမယ်။ Passphrase ကို
+              လုံခြုံတဲ့နေရာမှာ မှတ်ထားပါ။</div>
+              <p class="enc-key-info" id="esyncInfo" role="status"></p>
+
+              <div id="esyncSetup">
+                <div class="field">
+                  <label for="esyncPassInput">Encrypted Sync passphrase အသစ် (အနည်းဆုံး စာလုံး ၁၀ လုံး)</label>
+                  <input class="text-in" id="esyncPassInput" type="password" autocomplete="off"
+                         placeholder="မှတ်မိလွယ်ပြီး ခန့်မှန်းရခက်တဲ့ စာကြောင်းရှည်">
+                  <p class="enc-strength" id="esyncPassStrength" role="status"></p>
+                  <p class="hint">ဖွင့်လိုက်ရင် cloud ထဲက plaintext data အဟောင်းကို
+                  encrypted ပုံစံနဲ့ အစားထိုးပါမယ် (migration) — local data မပျောက်ပါ။</p>
+                </div>
+                <div class="field">
+                  <label for="esyncPassConfirm">Passphrase ကို ထပ်ရိုက်ပြီး အတည်ပြုရန်</label>
+                  <input class="text-in" id="esyncPassConfirm" type="password" autocomplete="off"
+                         placeholder="အပေါ်က passphrase အတိုင်း ထပ်ရိုက်ပါ">
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="esyncEnableBtn" type="button">🔒 ဒေတာအားလုံး Encrypt လုပ်ပြီး sync ဖွင့်ရန်</button>
+                </div>
+              </div>
+
+              <div id="esyncUnlock" hidden>
+                <div class="field">
+                  <label for="esyncUnlockInput">Encrypted Sync passphrase</label>
+                  <input class="text-in" id="esyncUnlockInput" type="password" autocomplete="off"
+                         placeholder="ဒေတာအားလုံး encrypted sync passphrase">
+                </div>
+                <div class="btn-row">
+                  <button class="btn primary" id="esyncUnlockBtn" type="button">🔓 Unlock လုပ်ပြီး sync လုပ်ရန်</button>
+                  <button class="btn danger" id="esyncForgotBtn" type="button">Passphrase မေ့သွားပြီ</button>
+                </div>
+                <p class="hint">Unlock မလုပ်ရသေးရင် sync ရပ်ထားပြီး cloud ကို
+                ဘာမှ ပြန်မတင်ပါ — local data က ဒီ device ထဲမှာ ဆက်သိမ်းထားပါတယ်။
+                Passphrase မှားရိုက်ရင်လည်း cloud data ကို မဖျက်/မပြောင်းပါ။
+                Page ပိတ်ရင် ပြန် lock ဖြစ်ပါမယ် (passphrase ကို မသိမ်းပါ)။</p>
+              </div>
+
+              <div id="esyncManage" hidden>
+                <div class="btn-row">
+                  <button class="btn" id="esyncChangeToggleBtn" type="button">Passphrase ပြောင်းရန်</button>
+                  <button class="btn" id="esyncLockBtn" type="button">🔒 Lock လုပ်ရန်</button>
+                </div>
+                <div id="esyncChange" hidden>
+                  <div class="field" style="margin-top:14px">
+                    <label for="esyncCurrentInput">Passphrase လက်ရှိ</label>
+                    <input class="text-in" id="esyncCurrentInput" type="password" autocomplete="off"
+                           placeholder="လက်ရှိ passphrase">
+                  </div>
+                  <div class="field">
+                    <label for="esyncNewInput">Passphrase အသစ် (အနည်းဆုံး စာလုံး ၁၀ လုံး)</label>
+                    <input class="text-in" id="esyncNewInput" type="password" autocomplete="off"
+                           placeholder="Passphrase အသစ်">
+                    <p class="enc-strength" id="esyncNewStrength" role="status"></p>
+                  </div>
+                  <div class="field">
+                    <label for="esyncNewConfirm">Passphrase အသစ်ကို ထပ်ရိုက်ပြီး အတည်ပြုရန်</label>
+                    <input class="text-in" id="esyncNewConfirm" type="password" autocomplete="off"
+                           placeholder="Passphrase အသစ်အတိုင်း ထပ်ရိုက်ပါ">
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn primary" id="esyncChangeBtn" type="button">Passphrase ပြောင်းပြီး ပြန် encrypt လုပ်ရန်</button>
+                  </div>
+                  <p class="hint">ပြောင်းပြီးရင် တခြား device တွေမှာ passphrase အသစ် ရိုက်မှ sync ဆက်ဖြစ်ပါမယ်။</p>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="esyncDisableInput">Encrypted Sync ပိတ်ရန် — passphrase လက်ရှိ ရိုက်ပါ</label>
+                  <input class="text-in" id="esyncDisableInput" type="password" autocomplete="off"
+                         placeholder="ပိတ်ဖို့ passphrase အတည်ပြုရန်">
+                  <p class="hint">ပိတ်လိုက်ရင် cloud data ကို plaintext ပုံစံ ပြန်ပြောင်းပြီး
+                  server က ဖတ်လို့ရသွားပါမယ်။ Local data မပျောက်ပါ။</p>
+                </div>
+                <div class="btn-row">
+                  <button class="btn danger" id="esyncDisableBtn" type="button">🗑 Encrypted Sync ပိတ်ပြီး plaintext ပြန်ပြောင်းရန်</button>
+                </div>
+                <p class="hint">Passphrase မေ့သွားရင် အရင် Lock လုပ်ပြီး “Passphrase မေ့သွားပြီ” ကို သုံးပါ — cloud encrypted copy ကို ဖျက်ပြီး အသစ်စရပါမယ်။</p>
+              </div>
+              <p class="status-line" id="esyncStatus" role="status"></p>
             </div>
 
             <div class="enc-key-box" id="encKeyBox">
@@ -2138,7 +2235,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
     <details class="privacy">
       <summary>🔒 Privacy နဲ့ key လုံခြုံရေး — ဖတ်ရန် နှိပ်ပါ</summary>
       <ul>
-        <li>API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာ သိမ်းပါတယ်။ Cloud ကိုတော့ Profile မှာ <b>Encrypted key sync</b> ကို ကိုယ်တိုင် ဖွင့်မှသာ passphrase နဲ့ encrypt လုပ်ထားတဲ့ key ကိုပဲ တင်ပါတယ် — passphrase နဲ့ key အစစ်ကို server က မသိ/မဖတ်နိုင်ပါ။ မဖွင့်ထားရင် key က cloud ကို လုံးဝ မတင်ပါဘူး။ Chat/history ကိုလည်း ပုံမှန်အားဖြင့် ဒီ device ထဲမှာပဲ သိမ်းပြီး Profile မှာ ကိုယ်တိုင် account ဝင်ထားမှသာ ကိုယ့် account ရဲ့ cloud (Supabase) ဆီ sync လုပ်ပါတယ်။</li>
+        <li>API key ကို ဒီ device ရဲ့ browser (localStorage) ထဲမှာ သိမ်းပါတယ်။ Cloud ကိုတော့ Profile မှာ <b>Encrypted key sync</b> ကို ကိုယ်တိုင် ဖွင့်မှသာ passphrase နဲ့ encrypt လုပ်ထားတဲ့ key ကိုပဲ တင်ပါတယ် — passphrase နဲ့ key အစစ်ကို server က မသိ/မဖတ်နိုင်ပါ။ မဖွင့်ထားရင် key က cloud ကို လုံးဝ မတင်ပါဘူး။ Chat/history ကိုလည်း ပုံမှန်အားဖြင့် ဒီ device ထဲမှာပဲ သိမ်းပြီး Profile မှာ ကိုယ်တိုင် account ဝင်ထားမှသာ ကိုယ့် account ရဲ့ cloud (Supabase) ဆီ sync လုပ်ပါတယ်။ ပုံမှန် sync က plaintext ဖြစ်လို့ server က ဖတ်လို့ရပါတယ် — Profile မှာ <b>Encrypted Sync</b> ဖွင့်ထားရင်တော့ ဒေတာအားလုံးကို passphrase နဲ့ encrypt လုပ်ပြီးမှ တင်လို့ server မှာ ciphertext ပဲ ရှိပြီး passphrase မသိဘဲ ဖတ်လို့ မရပါ။ Passphrase မေ့ရင် cloud copy ကို ပြန်ယူလို့ မရပါ။</li>
         <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
         <li><b>Shared / public computer မှာ key မထည့်ပါနဲ့။</b> ထည့်မိရင် သုံးပြီးတာနဲ့ အောက်က “Key ဖျက်ရန်” နဲ့ ဖျက်သွားပါ။</li>
         <li>ပိုစိတ်ချရအောင် Google Cloud Console → APIs &amp; Services → Credentials မှာ key ကို ကန့်သတ်ထားပါ — Application restriction: <b>HTTP referrers</b> မှာ <code>https://hanhtun34.github.io/*</code> ၊ API restriction: <b>Gemini API (Generative Language API) တစ်ခုတည်း</b>။ တခြား domain ကနေ ဖွင့်သုံးရင် အဲဒီ domain ကိုပါ referrer ထဲ ထည့်ရပါမယ်။</li>
@@ -9440,7 +9537,9 @@ function refreshGamePreviews(){
    Gallery images are never uploaded. Gemini API keys are uploaded
    ONLY when the user opts in to encrypted key sync, and then only as
    a PBKDF2 + AES-GCM ciphertext blob (encKeys) — never plaintext,
-   never the passphrase.
+   never the passphrase. With Encrypted Sync enabled the WHOLE
+   payload is a PBKDF2 (600k) + AES-GCM envelope (see esync* below);
+   the server then stores ciphertext only.
    ============================================================ */
 var SUPABASE_URL = "https://byhocfzwlbhzmkusnflx.supabase.co";
 var SUPABASE_KEY = "sb_publishable_TTe0Edac7tcvgn77Kns6Vw_ix7AVHXY";
@@ -9495,6 +9594,7 @@ function syncLoadLocal(){
       if(encBlob && encBlob.updatedAt <= encDeletedAt) encBlob = null;
     }
   }catch(e){}
+  esyncLoadLocal();
 }
 function syncSaveSession(){
   try{
@@ -9528,9 +9628,15 @@ function syncRenderAccount(){
     $("accountSyncInfo").textContent = syncMeta.paused
       ? "⏸ Cloud data ဖျက်ထားလို့ auto-sync ရပ်ထားပါတယ် — ပြန်စချင်ရင် “အခု sync လုပ်ရန်” နှိပ်ပါ။"
       : "☁️ နောက်ဆုံး sync: " + syncTimeText(syncMeta.lastSyncedAt) +
-        " · chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊ profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေ sync ဖြစ်ပါတယ် (API key က Encrypted key sync ဖွင့်ထားမှသာ encrypt ပုံစံနဲ့ ပါပြီး ပုံတွေ မပါပါ)။";
+        " · chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊ profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေ sync ဖြစ်ပါတယ် (" +
+        (esyncEnabled || esyncPending
+          ? (esyncDerivedKey
+              ? "🔒 Encrypted Sync ဖွင့်ထားပြီး server မှာ ciphertext ပဲ ရှိပါတယ်"
+              : "🔒 Encrypted Sync lock ဖြစ်နေလို့ unlock လုပ်မှ sync ဆက်ဖြစ်ပါမယ်")
+          : "plaintext sync — Encrypted Sync ဖွင့်ရင် server မှာ ciphertext ပဲ ရှိပါမယ်") +
+        "၊ API key က Encrypted key sync ဖွင့်ထားမှသာ encrypt ပုံစံနဲ့ ပါပြီး ပုံတွေ မပါပါ)။";
   }
-  encRender();
+  encRender(); esyncRender();
 }
 function syncAuthErrorText(err, status){
   var m = "";
@@ -9588,7 +9694,7 @@ function syncAdoptSession(data){
       : (syncSession ? syncSession.user : { id:"", email:"" })
   };
   syncSaveSession();
-  encCheckOwner();
+  encCheckOwner(); esyncCheckOwner();
   syncRenderAccount();
   return true;
 }
@@ -9607,6 +9713,7 @@ function syncEnsureToken(){
 }
 function syncSessionExpired(){
   encDerivedKey = null; encDerivedSalt = "";
+  esyncDerivedKey = null; esyncPending = null;
   syncSession = null;
   syncSaveSession();
   syncRenderAccount();
@@ -9628,6 +9735,7 @@ function syncBuildPayload(){
            encKeys:(!encOwner || (syncSession && encOwner === syncSession.user.id))
              ? sanitizeEncBlob(encBlob) : null,
            encKeysDeletedAt:encDeletedAt || 0,
+           encSyncDeletedAt:esyncDeletedAt || 0,
            games:gameScores, profile:profileData };
 }
 function mergeById(localArr, cloudArr, pickWinner){
@@ -9741,7 +9849,10 @@ function mergeEncKeys(local, cloud){
   return { encKeys:blob, encKeysDeletedAt:deletedAt };
 }
 function mergePayloads(local, cloud){
-  if(!isObj(cloud) || !Array.isArray(cloud.chats)) return local;
+  /* An encrypted envelope must be decrypted first — never merge it
+     as if it were plaintext (that would drop the cloud copy). */
+  if(!isObj(cloud) || cloud.encSync === 1 || !Array.isArray(cloud.chats))
+    return local;
   var deleted = mergeDeleted(local.deleted, cloud.deleted);
   var chats = mergeById(local.chats, cloud.chats, function(l, c){
     var winner;
@@ -9779,6 +9890,8 @@ function mergePayloads(local, cloud){
   return {
     app:"ai-studio-demo", version:4, updatedAt:Date.now(),
     encKeys:enc.encKeys, encKeysDeletedAt:enc.encKeysDeletedAt,
+    encSyncDeletedAt:Math.max(cleanTs(local.encSyncDeletedAt, 0),
+                              cleanTs(cloud.encSyncDeletedAt, 0)),
     profileUpdatedAt:Math.max(local.profileUpdatedAt || 0, cloud.profileUpdatedAt || 0),
     chats:chats,
     activeId:activeId,
@@ -9840,88 +9953,172 @@ function syncHashOf(text){
   return h.toString(36) + ":" + text.length;
 }
 
-/* ----- core sync: pull -> merge -> apply -> push ----- */
-function syncNow(reason){
-  if(!syncSession) return Promise.resolve(false);
-  encCheckOwner();
-  if(syncBusy){ syncPending = true; return Promise.resolve(false); }
+/* ----- core sync: pull -> (decrypt) -> merge -> apply -> (encrypt) -> push ----- */
+async function syncNow(reason){
+  if(!syncSession) return false;
+  encCheckOwner(); esyncCheckOwner();
+  if(syncBusy){ syncPending = true; return false; }
   if(reason === "manual" && syncMeta.paused){
     syncMeta.paused = false; syncSaveMeta(); syncRenderAccount();
   }
-  if(syncMeta.paused) return Promise.resolve(false);
+  if(syncMeta.paused) return false;
   if(typeof navigator !== "undefined" && navigator.onLine === false){
     syncSetStatus("📴 Offline ဖြစ်နေလို့ sync မလုပ်နိုင်သေးပါ — data က ဒီ device ထဲမှာ သိမ်းထားပြီး အင်တာနက် ပြန်ရရင် အလိုအလျောက် sync လုပ်ပါမယ်။", "err");
-    return Promise.resolve(false);
+    return false;
   }
   if(state.chats.some(function(c){ return isGenerating(c.id); })){
     syncSetStatus("⏳ အဖြေထုတ်နေတုန်းမို့ sync ကို ခဏစောင့်ထားပါတယ်…", "");
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function(){ syncNow("auto"); }, 6000);
-    return Promise.resolve(false);
+    return false;
   }
   syncBusy = true;
   syncSetStatus("☁️ Sync လုပ်နေပါတယ်…", "busy");
   var userId = syncSession.user.id;
-  return syncEnsureToken().then(function(token){
-    return sbFetch("/rest/v1/user_data?select=data,updated_at&user_id=eq." +
-      encodeURIComponent(userId), { token:token }).then(function(r){
-      if(r.status === 401) throw { auth:true };
-      if(!r.ok) throw { http:r.status, data:r.data };
-      var cloud = (Array.isArray(r.data) && r.data[0] && isObj(r.data[0].data))
-        ? r.data[0].data : null;
-      var merged = cloud ? mergePayloads(syncBuildPayload(), cloud)
-                         : syncBuildPayload();
-      if(cloud) syncApplyPayload(merged);
-      var body = { user_id:userId, data:merged,
-                   updated_at:new Date().toISOString() };
-      var text = JSON.stringify(body);
-      if(text.length > SYNC_MAX_BYTES){
-        syncSetStatus("⚠️ Data က အရမ်းကြီးနေလို့ (၉ MB ကျော်) cloud တင်လို့ မရပါ — Backup ထုတ်သိမ်းပြီး chat အဟောင်းတွေ ရှင်းပါ။ Local data က မပျက်ပါဘူး။", "err");
+  var result = false;
+  try{
+    var token = await syncEnsureToken();
+    var cloud = await esyncPullCloud(token, userId);
+    var cloudPayload = null, cloudWasEnvelope = false;
+    var mustPush = false;
+
+    if(esyncIsEnvelope(cloud)){
+      cloudWasEnvelope = true;
+      var env = sanitizeEsyncEnvelope(cloud);
+      if(!env){
+        syncSetStatus("⚠️ Cloud ထဲက encrypted data ပုံစံ မမှန်ပါ — မဖျက်/မပြောင်းဘဲ sync ရပ်ထားပါတယ်။ Local data က ဆက်ရှိပါတယ်။", "err");
         return false;
       }
-      var hash = syncHashOf(JSON.stringify(merged.chats) +
-        JSON.stringify(merged.games) + JSON.stringify(merged.profile) +
-        JSON.stringify(merged.settings) + JSON.stringify(merged.characters) +
-        JSON.stringify(merged.prompts) + JSON.stringify(merged.deleted || {}) +
-        JSON.stringify(merged.encKeys || null) + (merged.encKeysDeletedAt || 0));
-      if(hash === syncLastHash && reason === "auto"){
-        syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
-        syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt), "ok");
-        return true;
+      esyncPending = env;
+      esyncAdoptEnvelopeMeta(env);
+      if(!esyncDerivedKey || esyncSalt !== env.salt){
+        /* Locked (or passphrase changed elsewhere): pause. Never
+           overwrite the envelope with plaintext. */
+        if(esyncDerivedKey && esyncSalt !== env.salt){
+          esyncDerivedKey = null;
+          esyncSalt = env.salt; esyncIter = env.iter;
+          esyncVerifier = env.verifier; esyncSaveLocal();
+        }
+        syncSetStatus("🔒 Encrypted Sync lock ဖြစ်နေလို့ sync ရပ်ထားပါတယ် — Profile မှာ passphrase ရိုက်ပြီး unlock လုပ်ပါ။ Local data က ဒီ device ထဲမှာ ဆက်သိမ်းထားပြီး cloud ကို ဘာမှ ပြန်မတင်ပါ။", "err");
+        esyncSetStatus("🔒 Passphrase ရိုက်ပြီး unlock လုပ်မှ sync ဆက်ဖြစ်ပါမယ်။", "err");
+        esyncMaybePrompt(reason);
+        return false;
       }
-      return sbFetch("/rest/v1/user_data?on_conflict=user_id", {
-        method:"POST", token:token,
-        prefer:"resolution=merge-duplicates,return=minimal",
-        body:body
-      }).then(function(r2){
-        if(r2.status === 401) throw { auth:true };
-        if(!r2.ok) throw { http:r2.status, data:r2.data };
-        syncLastHash = hash;
-        syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
-        syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt) +
-          " · chat " + merged.chats.length + " ခု cloud မှာ သိမ်းထားပါတယ်။", "ok");
-        return true;
-      });
-    });
-  }).catch(function(err){
+      try{
+        cloudPayload = await esyncDecryptWithDerived(
+          esyncDerivedKey, env, userId);
+      }catch(decErr){
+        esyncDerivedKey = null;
+        syncSetStatus("🔒 Cloud encrypted data ကို ဖွင့်လို့ မရပါ — passphrase ပြောင်းထားတာ ဖြစ်နိုင်ပါတယ်။ Profile မှာ passphrase အသစ်နဲ့ unlock လုပ်ပါ။ Cloud data ကို မပြောင်းထားပါ။", "err");
+        esyncMaybePrompt(reason);
+        return false;
+      }
+      esyncPending = null;
+    }else if(cloud){
+      var cloudDeletedAt = cleanTs(cloud.encSyncDeletedAt, 0);
+      if(cloudDeletedAt > 0 && cloudDeletedAt > esyncEnvelopeAt &&
+         (esyncEnabled || esyncPending)){
+        /* Disabled on another device: adopt it, merge plaintext. */
+        esyncDeletedAt = Math.max(esyncDeletedAt, cloudDeletedAt);
+        esyncClearLocal(true);
+        esyncSetStatus("ℹ️ Encrypted Sync ကို တခြား device ကနေ ပိတ်ထားပြီးသားပါ — plaintext sync ပြန်ဖြစ်ပါမယ်။", "ok");
+      }else if(esyncEnabled){
+        /* Encryption is on here but the cloud copy is plaintext
+           (old app version overwrote it, or enable push failed).
+           Merge it, then re-encrypt — never leave it plaintext.
+           Locked devices merge locally but pause before pushing. */
+        cloudPayload = cloud;
+        mustPush = true;
+        if(!esyncDerivedKey){
+          var mergedLocked = mergePayloads(syncBuildPayload(), cloud);
+          syncApplyPayload(mergedLocked);
+          syncSetStatus("🔒 Cloud မှာ plaintext တွေ့လို့ ပေါင်းပြီးပါပြီ — ပြန် encrypt လုပ်ဖို့ Profile မှာ passphrase unlock လုပ်ပါ။ အဲဒီအထိ cloud ကို ဘာမှ ပြန်မတင်ပါ။", "err");
+          esyncMaybePrompt(reason);
+          return false;
+        }
+      }else{
+        cloudPayload = cloud;
+        if(cloudDeletedAt > esyncDeletedAt){
+          esyncDeletedAt = cloudDeletedAt; esyncSaveLocal();
+        }
+      }
+    }else if(esyncEnabled){
+      /* No cloud row (deleted / first sync) but encryption is on. */
+      mustPush = true;
+      if(!esyncDerivedKey){
+        syncSetStatus("🔒 Encrypted Sync lock ဖြစ်နေလို့ sync ရပ်ထားပါတယ် — Profile မှာ passphrase unlock လုပ်မှ encrypted ပုံစံနဲ့ တင်ပါမယ်။ Plaintext မတင်ပါ။", "err");
+        esyncMaybePrompt(reason);
+        return false;
+      }
+    }
+
+    var merged = cloudPayload
+      ? mergePayloads(syncBuildPayload(), cloudPayload)
+      : syncBuildPayload();
+    if(cloudPayload) syncApplyPayload(merged);
+    merged = syncBuildPayload();
+
+    var hash = syncHashOf(JSON.stringify(merged.chats) +
+      JSON.stringify(merged.games) + JSON.stringify(merged.profile) +
+      JSON.stringify(merged.settings) + JSON.stringify(merged.characters) +
+      JSON.stringify(merged.prompts) + JSON.stringify(merged.deleted || {}) +
+      JSON.stringify(merged.encKeys || null) + (merged.encKeysDeletedAt || 0) +
+      (merged.encSyncDeletedAt || 0) + (esyncEnabled ? ":enc" : ":plain"));
+    if(hash === syncLastHash && reason === "auto" && !mustPush &&
+       (cloudWasEnvelope || cloud)){
+      syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
+      syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt), "ok");
+      result = true;
+      return result;
+    }
+
+    if(esyncEnabled){
+      if(!esyncDerivedKey || !esyncSalt || !esyncVerifier){
+        syncSetStatus("🔒 Encrypted Sync lock ဖြစ်နေလို့ sync ရပ်ထားပါတယ် — Profile မှာ passphrase unlock လုပ်ပါ။", "err");
+        esyncMaybePrompt(reason);
+        return false;
+      }
+      var wrapper = await esyncEncryptPayload(esyncDerivedKey, esyncSalt,
+        esyncIter, esyncVerifier, merged, userId);
+      await esyncPushCloud(token, userId, wrapper);
+      esyncEnvelopeAt = wrapper.envelope.updatedAt;
+      esyncPending = null; esyncSaveLocal();
+    }else{
+      await esyncPushCloud(token, userId, merged);
+    }
+    syncLastHash = hash;
+    syncMeta.lastSyncedAt = Date.now(); syncSaveMeta(); syncRenderAccount();
+    syncSetStatus("✅ Sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt) +
+      " · chat " + merged.chats.length + " ခု cloud မှာ " +
+      (esyncEnabled ? "encrypted ပုံစံနဲ့ " : "") + "သိမ်းထားပါတယ်။", "ok");
+    result = true;
+    return result;
+  }catch(err){
     if(err && err.http && err.data && err.data.code === "42501"){
       syncSetStatus("⚠️ Cloud table permission မရှိသေးပါ — Supabase SQL Editor မှာ ဒီ SQL ကို run ပေးပါ: grant select, insert, update, delete on public.user_data to authenticated;", "err");
+      return false;
+    }
+    if(err && err.message === "too-big"){
+      syncSetStatus("⚠️ Data က အရမ်းကြီးနေလို့ (၉ MB ကျော်) cloud တင်လို့ မရပါ — Backup ထုတ်သိမ်းပြီး chat အဟောင်းတွေ ရှင်းပါ။ Local data က မပျက်ပါဘူး။", "err");
       return false;
     }
     if(err && err.auth){ syncSessionExpired(); return false; }
     if(err && err.message === "refresh-failed"){ syncSessionExpired(); return false; }
     syncSetStatus("⚠️ Sync မအောင်မြင်ပါ — အင်တာနက် စစ်ပါ။ Data က ဒီ device ထဲမှာ ဆက်ရှိပြီး နောက်တစ်ခါ အလိုအလျောက် ထပ်ကြိုးစားပါမယ်။", "err");
     return false;
-  }).then(function(result){
+  }finally{
     syncBusy = false;
-    encRender();
+    encRender(); esyncRender();
     if(result) encMaybePromptRestore(reason);
     if(syncPending){ syncPending = false; syncSchedule(); }
-    return result;
-  });
+  }
 }
 function syncSchedule(){
   if(!syncSession || syncSuppress || syncMeta.paused) return;
+  /* Locked encrypted sync: local edits stay local; auto-pulling the
+     envelope again cannot progress until the passphrase is entered
+     (manual sync / unlock still pull fresh state). */
+  if((esyncEnabled || esyncPending) && !esyncDerivedKey) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(function(){ syncNow("auto"); }, 4000);
 }
@@ -10014,6 +10211,8 @@ function syncForgot(){
 function syncSignOut(){
   var token = syncSession && syncSession.access_token;
   encClearLocalMirror();
+  esyncDerivedKey = null; esyncPending = null; esyncPrompted = false;
+  syncLastHash = "";
   syncSession = null;
   syncSaveSession();
   syncRenderAccount();
@@ -10025,7 +10224,7 @@ function syncSignOut(){
 function syncDeleteCloud(){
   openModal({
     title:"Cloud data ဖျက်မလား?",
-    body:"Cloud မှာ သိမ်းထားတဲ့ chat history၊ character၊ profile/badge၊ ဂိမ်း level နဲ့ encrypted API key တွေ အကုန် ဖျက်ပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ်။",
+    body:"Cloud မှာ သိမ်းထားတဲ့ chat history၊ character၊ profile/badge၊ ဂိမ်း level၊ encrypted sync data နဲ့ encrypted API key တွေ အကုန် ဖျက်ပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ် (Encrypted Sync ဖွင့်ထားရင် encrypted ပုံစံနဲ့ပဲ ပြန်တင်ပါမယ်)။",
     ok:"Cloud က ဖျက်မယ်", danger:true,
     onOk:function(){
       syncEnsureToken().then(function(token){
@@ -10037,6 +10236,8 @@ function syncDeleteCloud(){
         encBlob = null; encStale = false;
         encDerivedKey = null; encDerivedSalt = "";
         encDeletedAt = Date.now(); encSaveLocal();
+        esyncPending = null; esyncEnvelopeAt = 0; esyncSaveLocal();
+        syncLastHash = "";
         syncMeta.paused = true; syncMeta.lastSyncedAt = 0;
         syncSaveMeta(); syncRenderAccount();
         syncSetStatus("🗑 Cloud data ဖျက်ပြီးပါပြီ — local data က ဆက်ရှိပါတယ်။", "ok");
@@ -10107,7 +10308,7 @@ function syncHandleHash(){
     if(r.ok && isObj(r.data)){
       syncSession.user = { id:String(r.data.id || ""),
                            email:String(r.data.email || "") };
-      syncSaveSession(); encCheckOwner(); syncRenderAccount();
+      syncSaveSession(); encCheckOwner(); esyncCheckOwner(); syncRenderAccount();
     }
     if(params.type === "recovery"){
       syncRecoveryToken = params.access_token;
@@ -10571,6 +10772,583 @@ window.__encKeyTest = {
   sanitize:sanitizeEncBlob, merge:mergeEncKeys, strength:encStrength
 };
 
+
+/* ============================================================
+   Encrypted Sync — whole-payload encryption (opt-in).
+   When enabled, public.user_data.data holds ONLY an envelope:
+     { app:"ai-studio-demo", encSync:1, v:1, updatedAt,
+       envelope:{ v:1, kdf:"PBKDF2-SHA256", iter:600000,
+                  salt, iv, ct, updatedAt, verifier:{iv,ct} } }
+   ct is AES-GCM-256 over {check, payload} with PBKDF2-HMAC-SHA256
+   (600k, random 16-byte salt, random 12-byte IV per push, AAD bound
+   to this feature + account id). The passphrase and derived key are
+   memory-only. A locked device NEVER pushes plaintext over an
+   envelope: sync pauses until the passphrase is entered. Disabling
+   pushes plaintext carrying encSyncDeletedAt (tombstone) newer than
+   the envelope, so other devices adopt the disabled state instead
+   of re-encrypting. Merge logic is unchanged — it runs on the
+   decrypted payload exactly as it did on plaintext.
+   ============================================================ */
+var LS_ESYNC = "ai-studio-demo-esync-v1";
+var ESYNC_ITERATIONS = 600000;
+var ESYNC_CHECK = "ai-studio-demo-esync-v1";
+var esyncEnabled = false;       /* this device knows sync is encrypted */
+var esyncSalt = "", esyncIter = ESYNC_ITERATIONS, esyncVerifier = null;
+var esyncEnvelopeAt = 0;        /* updatedAt of last known envelope */
+var esyncDeletedAt = 0;         /* disable tombstone */
+var esyncOwner = "";
+var esyncDerivedKey = null;     /* memory only */
+var esyncPending = null;        /* sanitized envelope awaiting unlock */
+var esyncBusy = false, esyncPrompted = false;
+var esyncAttempts = { n:0, lockUntil:0 };
+
+function esyncSaveLocal(){
+  try{
+    localStorage.setItem(LS_ESYNC, JSON.stringify({
+      enabled:!!esyncEnabled, salt:esyncSalt || "", iter:esyncIter,
+      verifier:esyncVerifier, envelopeAt:esyncEnvelopeAt || 0,
+      deletedAt:esyncDeletedAt || 0, owner:esyncOwner || "",
+      attempts:{ n:esyncAttempts.n, lockUntil:esyncAttempts.lockUntil }
+    }));
+  }catch(e){}
+}
+function sanitizeEsyncVerifier(raw){
+  if(!isObj(raw)) return null;
+  var iv = encB64ToBytes(raw.iv), ct = encB64ToBytes(raw.ct);
+  if(!iv || iv.length !== 12) return null;
+  if(!ct || ct.length < 28 || ct.length > 128) return null;
+  return { iv:raw.iv, ct:raw.ct };
+}
+function esyncLoadLocal(){
+  try{
+    var m = JSON.parse(localStorage.getItem(LS_ESYNC) || "null");
+    if(!isObj(m)) return;
+    esyncOwner = typeof m.owner === "string" ? m.owner.slice(0, 80) : "";
+    esyncDeletedAt = cleanTs(m.deletedAt, 0);
+    esyncEnvelopeAt = cleanTs(m.envelopeAt, 0);
+    var salt = encB64ToBytes(m.salt);
+    var iter = Math.floor(Number(m.iter));
+    esyncVerifier = sanitizeEsyncVerifier(m.verifier);
+    if(m.enabled === true && salt && salt.length >= 16 && salt.length <= 32 &&
+       isFinite(iter) && iter >= 100000 && iter <= 2000000 && esyncVerifier){
+      esyncEnabled = true; esyncSalt = m.salt; esyncIter = iter;
+    }
+    if(isObj(m.attempts)){
+      esyncAttempts.n = Math.min(50, Math.max(0, Math.floor(Number(m.attempts.n)) || 0));
+      esyncAttempts.lockUntil = cleanTs(m.attempts.lockUntil, 0);
+    }
+  }catch(e){}
+}
+function esyncClearLocal(keepDeletedAt){
+  esyncEnabled = false; esyncSalt = ""; esyncIter = ESYNC_ITERATIONS;
+  esyncVerifier = null; esyncEnvelopeAt = 0; esyncDerivedKey = null;
+  esyncPending = null; esyncPrompted = false;
+  if(!keepDeletedAt) esyncDeletedAt = 0;
+  esyncSaveLocal();
+}
+function esyncCheckOwner(){
+  if(!syncSession || !syncSession.user || !syncSession.user.id) return;
+  if(esyncOwner && esyncOwner !== syncSession.user.id){
+    esyncClearLocal(false); esyncOwner = syncSession.user.id; esyncSaveLocal();
+    return;
+  }
+  if(esyncOwner !== syncSession.user.id){
+    esyncOwner = syncSession.user.id; esyncSaveLocal();
+  }
+}
+function esyncSetStatus(msg, kind){
+  var el = $("esyncStatus");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "status-line" + (kind ? " " + kind : "");
+}
+function esyncIsEnvelope(raw){
+  return isObj(raw) && raw.app === "ai-studio-demo" &&
+         raw.encSync === 1 && isObj(raw.envelope);
+}
+/* Untrusted-input gate: bounds stop a tampered envelope from making
+   decrypt hang the phone or exhaust memory. ct cap matches the
+   9 MB body cap (base64 inflates by ~4/3). */
+function sanitizeEsyncEnvelope(raw){
+  if(!esyncIsEnvelope(raw)) return null;
+  var e = raw.envelope;
+  if(e.v !== 1 || e.kdf !== "PBKDF2-SHA256") return null;
+  var iter = Math.floor(Number(e.iter));
+  if(!isFinite(iter) || iter < 100000 || iter > 2000000) return null;
+  var salt = encB64ToBytes(e.salt), iv = encB64ToBytes(e.iv);
+  if(!salt || salt.length < 16 || salt.length > 32) return null;
+  if(!iv || iv.length !== 12) return null;
+  if(typeof e.ct !== "string" || e.ct.length < 40 ||
+     e.ct.length > 12 * 1024 * 1024 || e.ct.length % 4 !== 0 ||
+     !/^[A-Za-z0-9+/]+={0,2}$/.test(e.ct)) return null;
+  var updatedAt = cleanTs(e.updatedAt, 0);
+  if(!updatedAt) return null;
+  var verifier = sanitizeEsyncVerifier(e.verifier);
+  if(!verifier) return null;
+  return { v:1, kdf:"PBKDF2-SHA256", iter:iter, salt:e.salt, iv:e.iv,
+           ct:e.ct, updatedAt:updatedAt, verifier:verifier };
+}
+function esyncAad(userId, kind){
+  return new TextEncoder().encode(
+    "ai-studio-demo-esync-v1:" + kind + ":" + String(userId || ""));
+}
+function esyncMakeVerifier(derived, userId){
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt(
+    { name:"AES-GCM", iv:iv, additionalData:esyncAad(userId, "verifier") },
+    derived, new TextEncoder().encode(ESYNC_CHECK)).then(function(buf){
+    return { iv:encBytesToB64(iv), ct:encBytesToB64(new Uint8Array(buf)) };
+  });
+}
+function esyncVerifyDerived(derived, verifier, userId){
+  var clean = sanitizeEsyncVerifier(verifier);
+  if(!clean) return Promise.resolve(false);
+  return crypto.subtle.decrypt(
+    { name:"AES-GCM", iv:encB64ToBytes(clean.iv),
+      additionalData:esyncAad(userId, "verifier") },
+    derived, encB64ToBytes(clean.ct)).then(function(buf){
+    return new TextDecoder().decode(buf) === ESYNC_CHECK;
+  }, function(){ return false; });
+}
+function esyncEncryptPayload(derived, saltB64, iter, verifier, payload, userId){
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var plain = new TextEncoder().encode(JSON.stringify(
+    { check:ESYNC_CHECK, payload:payload }));
+  return crypto.subtle.encrypt(
+    { name:"AES-GCM", iv:iv, additionalData:esyncAad(userId, "payload") },
+    derived, plain).then(function(buf){
+    var now = Date.now();
+    return { app:"ai-studio-demo", encSync:1, v:1, updatedAt:now,
+      envelope:{ v:1, kdf:"PBKDF2-SHA256", iter:iter, salt:saltB64,
+        iv:encBytesToB64(iv), ct:encBytesToB64(new Uint8Array(buf)),
+        updatedAt:now, verifier:verifier } };
+  });
+}
+function esyncDecryptWithDerived(derived, envelope, userId){
+  return crypto.subtle.decrypt(
+    { name:"AES-GCM", iv:encB64ToBytes(envelope.iv),
+      additionalData:esyncAad(userId, "payload") },
+    derived, encB64ToBytes(envelope.ct)).then(function(buf){
+    var data = JSON.parse(new TextDecoder().decode(buf));
+    if(!isObj(data) || data.check !== ESYNC_CHECK ||
+       !isObj(data.payload) || !Array.isArray(data.payload.chats))
+      throw new Error("bad-plain");
+    return data.payload;
+  });
+}
+function esyncRateWaitSeconds(){
+  var ms = esyncAttempts.lockUntil - Date.now();
+  return ms > 0 ? Math.ceil(ms / 1000) : 0;
+}
+function esyncNoteFailure(){
+  esyncAttempts.n++;
+  if(esyncAttempts.n >= 3){
+    var secs = Math.min(300, 30 * Math.pow(2, esyncAttempts.n - 3));
+    esyncAttempts.lockUntil = Date.now() + secs * 1000;
+  }
+  esyncSaveLocal();
+}
+function esyncNoteSuccess(){
+  esyncAttempts = { n:0, lockUntil:0 }; esyncSaveLocal();
+}
+function esyncWrongPassError(){
+  var wait = esyncRateWaitSeconds();
+  return new Error("Passphrase မှားနေပါတယ် ဒါမှမဟုတ် cloud data ပျက်နေပါတယ် — " +
+    "cloud data ကို မပြောင်းထားပါ။ ပြန်စစ်ပြီး ထပ်ကြိုးစားပါ။" +
+    (wait ? " ကြိုးစားမှု များလို့ " + wait + " စက္ကန့် စောင့်ရပါမယ်။" : ""));
+}
+/* Derive + decrypt an envelope with a typed passphrase (rate-limited). */
+function esyncDecryptWithPass(pass, envelope, userId){
+  var wait = esyncRateWaitSeconds();
+  if(wait) return Promise.reject(new Error(
+    "ကြိုးစားမှု များသွားလို့ " + wait + " စက္ကန့် စောင့်ပြီးမှ ထပ်ကြိုးစားပါ။"));
+  return encDerive(pass, encB64ToBytes(envelope.salt), envelope.iter)
+    .then(function(derived){
+      return esyncDecryptWithDerived(derived, envelope, userId)
+        .then(function(payload){
+          esyncNoteSuccess();
+          return { payload:payload, derived:derived };
+        });
+    }).catch(function(err){
+      if(err && /စောင့်ပြီးမှ/.test(err.message || "")) throw err;
+      esyncNoteFailure();
+      throw esyncWrongPassError();
+    });
+}
+/* Verify a typed passphrase against the local verifier mirror (used
+   when the cloud copy is plaintext/missing but this device knows
+   encryption was on — a typo must not silently become the new
+   passphrase). Rate-limited the same way. */
+function esyncVerifyPass(pass, userId){
+  var wait = esyncRateWaitSeconds();
+  if(wait) return Promise.reject(new Error(
+    "ကြိုးစားမှု များသွားလို့ " + wait + " စက္ကန့် စောင့်ပြီးမှ ထပ်ကြိုးစားပါ။"));
+  return encDerive(pass, encB64ToBytes(esyncSalt), esyncIter)
+    .then(function(derived){
+      return esyncVerifyDerived(derived, esyncVerifier, userId)
+        .then(function(ok){
+          if(!ok){ esyncNoteFailure(); throw esyncWrongPassError(); }
+          esyncNoteSuccess();
+          return derived;
+        });
+    });
+}
+function esyncAdoptEnvelopeMeta(envelope){
+  esyncEnabled = true; esyncDeletedAt = 0;
+  esyncSalt = envelope.salt; esyncIter = envelope.iter;
+  esyncVerifier = envelope.verifier;
+  esyncEnvelopeAt = Math.max(esyncEnvelopeAt, envelope.updatedAt);
+  esyncSaveLocal();
+}
+function esyncRender(){
+  var info = $("esyncInfo");
+  if(!info) return;
+  var setup = $("esyncSetup"), unlock = $("esyncUnlock"),
+      manage = $("esyncManage");
+  if(!encAvailable()){
+    info.textContent = "⚠️ ဒီ browser/လိပ်စာမှာ WebCrypto မရလို့ Encrypted Sync သုံးလို့ မရပါ — https လိပ်စာကနေ ဖွင့်ပါ။";
+    setup.hidden = true; unlock.hidden = true; manage.hidden = true;
+    return;
+  }
+  var locked = (esyncEnabled || !!esyncPending) && !esyncDerivedKey;
+  if(esyncDerivedKey){
+    info.textContent = "✅ ဖွင့်ထားပြီး 🔓 Unlock ထားပါတယ် — server မှာ ciphertext ပဲ ရှိပြီး sync အလိုအလျောက် ဖြစ်ပါမယ်။ Page ပိတ်ရင် ပြန် lock ဖြစ်ပါမယ်။" +
+      (esyncEnvelopeAt ? " နောက်ဆုံး encrypted update: " + syncTimeText(esyncEnvelopeAt) + "။" : "");
+  }else if(locked){
+    info.textContent = "🔒 Encrypted Sync ဖွင့်ထားပြီး Lock ဖြစ်နေပါတယ် — passphrase ရိုက်ပြီး unlock လုပ်မှ sync ဆက်ဖြစ်ပါမယ်။ အဲဒီအထိ cloud ကို ဘာမှ ပြန်မတင်ဘဲ local data က ဒီ device ထဲမှာ ဆက်သိမ်းထားပါတယ်။";
+  }else{
+    info.textContent = "⏸ ပိတ်ထားပါတယ် — အခု cloud sync က plaintext ပုံစံ ဖြစ်နေပါတယ်။ ဖွင့်လိုက်ရင် ဒေတာအားလုံး encrypt လုပ်ပြီးမှ တင်ပါမယ်။";
+  }
+  setup.hidden = esyncEnabled || !!esyncPending;
+  unlock.hidden = !locked;
+  manage.hidden = !esyncDerivedKey;
+  ["esyncEnableBtn","esyncUnlockBtn","esyncForgotBtn","esyncChangeBtn",
+   "esyncChangeToggleBtn","esyncLockBtn","esyncDisableBtn"].forEach(function(id){
+    var b = $(id); if(b) b.disabled = esyncBusy;
+  });
+}
+function esyncMaybePrompt(reason){
+  if(esyncPrompted || !syncSession) return;
+  if(reason !== "login" && reason !== "start" && reason !== "manual") return;
+  esyncPrompted = true;
+  showProfileView();
+  toast("🔒 Encrypted Sync lock ဖြစ်နေပါတယ် — passphrase ရိုက်ပြီး unlock လုပ်ပါ");
+  setTimeout(function(){
+    var input = $("esyncUnlockInput"), box = $("esyncBox");
+    if(box && box.scrollIntoView) box.scrollIntoView({ block:"center" });
+    if(input) input.focus();
+  }, 400);
+}
+/* Shared cloud pull/push for the esync actions. */
+function esyncPullCloud(token, userId){
+  return sbFetch("/rest/v1/user_data?select=data,updated_at&user_id=eq." +
+    encodeURIComponent(userId), { token:token }).then(function(r){
+    if(r.status === 401) throw { auth:true };
+    if(!r.ok) throw { http:r.status, data:r.data };
+    return (Array.isArray(r.data) && r.data[0] && isObj(r.data[0].data))
+      ? r.data[0].data : null;
+  });
+}
+function esyncPushCloud(token, userId, data){
+  var body = { user_id:userId, data:data,
+               updated_at:new Date().toISOString() };
+  if(JSON.stringify(body).length > SYNC_MAX_BYTES)
+    return Promise.reject(new Error("too-big"));
+  return sbFetch("/rest/v1/user_data?on_conflict=user_id", {
+    method:"POST", token:token,
+    prefer:"resolution=merge-duplicates,return=minimal", body:body
+  }).then(function(r){
+    if(r.status === 401) throw { auth:true };
+    if(!r.ok) throw { http:r.status, data:r.data };
+    return true;
+  });
+}
+function esyncActionError(e, fallback){
+  if(e && e.auth){ syncSessionExpired(); return; }
+  if(e && e.message === "too-big"){
+    esyncSetStatus("⚠️ Data က အရမ်းကြီးနေလို့ cloud တင်လို့ မရပါ — Backup ထုတ်သိမ်းပြီး chat အဟောင်းတွေ ရှင်းပါ။ Local data က မပျက်ပါဘူး။", "err");
+    return;
+  }
+  esyncSetStatus("⚠️ " + (e && e.message && /[က-႟]/.test(e.message)
+    ? e.message : fallback), "err");
+}
+async function esyncEnable(){
+  if(esyncBusy) return;
+  if(syncBusy){ esyncSetStatus("Sync လုပ်နေတုန်းမို့ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။", "err"); return; }
+  if(!syncSession){ esyncSetStatus("အရင် account ဝင်ပါ။", "err"); return; }
+  if(!encAvailable()){
+    esyncSetStatus("⚠️ WebCrypto မရလို့ သုံးလို့ မရပါ — https လိပ်စာကနေ ဖွင့်ပါ။", "err");
+    return;
+  }
+  esyncCheckOwner();
+  var pass = $("esyncPassInput").value || "";
+  var err = encValidateNewPassphrase(pass, $("esyncPassConfirm").value || "");
+  if(err){ esyncSetStatus(err, "err"); return; }
+  esyncBusy = true; syncBusy = true; esyncRender();
+  esyncSetStatus("Cloud data ကို စစ်ပြီး encrypt လုပ်နေပါတယ်… (စက္ကန့်အနည်းငယ် ကြာနိုင်ပါတယ်)", "busy");
+  var userId = syncSession.user.id;
+  try{
+    var token = await syncEnsureToken();
+    var cloud = await esyncPullCloud(token, userId);
+    if(esyncIsEnvelope(cloud)){
+      var env = sanitizeEsyncEnvelope(cloud);
+      if(env){ esyncPending = env; esyncAdoptEnvelopeMeta(env); }
+      esyncSetStatus("⚠️ Encrypted Sync က တခြား device ကနေ ဖွင့်ထားပြီးသားပါ — အသစ်မဖွင့်ဘဲ အောက်မှာ အဲဒီ passphrase နဲ့ unlock လုပ်ပါ။", "err");
+      return;
+    }
+    var merged = cloud ? mergePayloads(syncBuildPayload(), cloud)
+                       : syncBuildPayload();
+    if(cloud) syncApplyPayload(merged);
+    merged = syncBuildPayload();
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var saltB64 = encBytesToB64(salt);
+    var derived = await encDerive(pass, salt, ESYNC_ITERATIONS);
+    var verifier = await esyncMakeVerifier(derived, userId);
+    /* Adopt locally before pushing: if the push fails, the next sync
+       re-encrypts instead of falling back to plaintext. */
+    esyncEnabled = true; esyncSalt = saltB64; esyncIter = ESYNC_ITERATIONS;
+    esyncVerifier = verifier; esyncDerivedKey = derived; esyncPending = null;
+    esyncDeletedAt = 0;
+    esyncPrompted = true; esyncSaveLocal();
+    var wrapper = await esyncEncryptPayload(derived, saltB64,
+      ESYNC_ITERATIONS, verifier, merged, userId);
+    esyncEnvelopeAt = wrapper.envelope.updatedAt; esyncSaveLocal();
+    await esyncPushCloud(token, userId, wrapper);
+    var back = await esyncPullCloud(token, userId);
+    var backEnv = sanitizeEsyncEnvelope(back);
+    if(!backEnv || backEnv.ct !== wrapper.envelope.ct)
+      throw new Error("verify-failed");
+    syncMeta.paused = false; syncMeta.lastSyncedAt = Date.now();
+    syncSaveMeta(); syncRenderAccount();
+    $("esyncPassInput").value = ""; $("esyncPassConfirm").value = "";
+    encStrengthRender("esyncPassInput", "esyncPassStrength");
+    esyncSetStatus("✅ Encrypted Sync ဖွင့်ပြီးပါပြီ — cloud ထဲက plaintext ကို ciphertext နဲ့ အစားထိုးပြီးပါပြီ။ တခြား device တွေမှာ passphrase ရိုက်ပြီး unlock လုပ်ပါ။", "ok");
+    syncSetStatus("🔒 Encrypted sync ပြီးပါပြီ — " + syncTimeText(syncMeta.lastSyncedAt), "ok");
+    toast("🔒 Encrypted Sync ဖွင့်ပြီးပါပြီ");
+  }catch(e){
+    esyncActionError(e, "Encrypted Sync ဖွင့်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။ Local data က မပျက်ပါဘူး။");
+  }finally{ esyncBusy = false; syncBusy = false; esyncRender(); syncRenderAccount();
+    if(syncPending){ syncPending = false; syncSchedule(); } }
+}
+async function esyncUnlock(){
+  if(esyncBusy) return;
+  if(syncBusy){ esyncSetStatus("Sync လုပ်နေတုန်းမို့ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။", "err"); return; }
+  if(!syncSession){ esyncSetStatus("အရင် account ဝင်ပါ။", "err"); return; }
+  var pass = $("esyncUnlockInput").value || "";
+  if(!pass){ esyncSetStatus("Passphrase အရင် ရိုက်ပါ။", "err"); return; }
+  esyncBusy = true; esyncRender();
+  esyncSetStatus("Passphrase စစ်နေပါတယ်…", "busy");
+  var userId = syncSession.user.id;
+  try{
+    var token = await syncEnsureToken();
+    var cloud = await esyncPullCloud(token, userId);
+    if(esyncIsEnvelope(cloud)){
+      var env = sanitizeEsyncEnvelope(cloud);
+      if(!env) throw new Error("⚠️ Cloud ထဲက encrypted data ပုံစံ မမှန်ပါ — မဖျက်ဘဲ ရပ်ထားပါတယ်။");
+      var result = await esyncDecryptWithPass(pass, env, userId);
+      esyncAdoptEnvelopeMeta(env);
+      esyncDerivedKey = result.derived; esyncPending = null;
+      esyncPrompted = true; esyncSaveLocal();
+    }else{
+      var cloudDeletedAt = cleanTs(cloud && cloud.encSyncDeletedAt, 0);
+      if(cloudDeletedAt > esyncEnvelopeAt && cloudDeletedAt > 0){
+        esyncDeletedAt = cloudDeletedAt; esyncClearLocal(true);
+        esyncSetStatus("ℹ️ Encrypted Sync ကို တခြား device ကနေ ပိတ်ထားပြီးသားပါ — plaintext sync ပြန်ဖြစ်ပါမယ်။", "ok");
+        $("esyncUnlockInput").value = "";
+        esyncBusy = false; esyncRender(); syncRenderAccount();
+        syncNow("manual");
+        return;
+      }
+      if(!esyncEnabled || !esyncSalt || !esyncVerifier)
+        throw new Error("⚠️ Cloud မှာ encrypted data မရှိသေးပါ — အရင် Encrypted Sync ဖွင့်ပါ။");
+      esyncDerivedKey = await esyncVerifyPass(pass, userId);
+      esyncPending = null; esyncPrompted = true;
+    }
+    $("esyncUnlockInput").value = "";
+    esyncSetStatus("✅ Unlock ပြီးပါပြီ — sync လုပ်နေပါတယ်…", "ok");
+    toast("🔓 Encrypted Sync unlock ပြီးပါပြီ");
+    esyncBusy = false; esyncRender(); syncRenderAccount();
+    syncNow("manual");
+    return;
+  }catch(e){
+    esyncActionError(e, "Unlock လုပ်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။");
+  }finally{ esyncBusy = false; esyncRender(); }
+}
+async function esyncChange(){
+  if(esyncBusy || !esyncEnabled) return;
+  if(syncBusy){ esyncSetStatus("Sync လုပ်နေတုန်းမို့ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။", "err"); return; }
+  if(!syncSession){ esyncSetStatus("အရင် account ဝင်ပါ။", "err"); return; }
+  var current = $("esyncCurrentInput").value || "";
+  var next = $("esyncNewInput").value || "";
+  var err = encValidateNewPassphrase(next, $("esyncNewConfirm").value || "");
+  if(err){ esyncSetStatus(err, "err"); return; }
+  if(next === current){
+    esyncSetStatus("Passphrase အသစ်က လက်ရှိနဲ့ တူနေပါတယ် — တခြားတစ်ခု ရွေးပါ။", "err");
+    return;
+  }
+  esyncBusy = true; syncBusy = true; esyncRender();
+  esyncSetStatus("Passphrase လက်ရှိကို စစ်ပြီး ပြန် encrypt လုပ်နေပါတယ်…", "busy");
+  var userId = syncSession.user.id;
+  try{
+    var token = await syncEnsureToken();
+    var cloud = await esyncPullCloud(token, userId);
+    var merged;
+    if(esyncIsEnvelope(cloud)){
+      var env = sanitizeEsyncEnvelope(cloud);
+      if(!env) throw new Error("⚠️ Cloud ထဲက encrypted data ပုံစံ မမှန်ပါ — မပြောင်းဘဲ ရပ်ထားပါတယ်။");
+      var result = await esyncDecryptWithPass(current, env, userId);
+      merged = mergePayloads(syncBuildPayload(), result.payload);
+      syncApplyPayload(merged);
+    }else{
+      await esyncVerifyPass(current, userId);
+      merged = cloud ? mergePayloads(syncBuildPayload(), cloud)
+                     : syncBuildPayload();
+      if(cloud) syncApplyPayload(merged);
+    }
+    merged = syncBuildPayload();
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var saltB64 = encBytesToB64(salt);
+    var derived = await encDerive(next, salt, ESYNC_ITERATIONS);
+    var verifier = await esyncMakeVerifier(derived, userId);
+    var wrapper = await esyncEncryptPayload(derived, saltB64,
+      ESYNC_ITERATIONS, verifier, merged, userId);
+    await esyncPushCloud(token, userId, wrapper);
+    var backEnv = sanitizeEsyncEnvelope(await esyncPullCloud(token, userId));
+    if(!backEnv || backEnv.ct !== wrapper.envelope.ct)
+      throw new Error("verify-failed");
+    esyncEnabled = true; esyncSalt = saltB64; esyncIter = ESYNC_ITERATIONS;
+    esyncVerifier = verifier; esyncDerivedKey = derived; esyncPending = null;
+    esyncEnvelopeAt = wrapper.envelope.updatedAt; esyncSaveLocal();
+    syncMeta.lastSyncedAt = Date.now(); syncSaveMeta();
+    $("esyncCurrentInput").value = ""; $("esyncNewInput").value = "";
+    $("esyncNewConfirm").value = ""; $("esyncChange").hidden = true;
+    encStrengthRender("esyncNewInput", "esyncNewStrength");
+    esyncSetStatus("✅ Passphrase ပြောင်းပြီး ပြန် encrypt လုပ်ပြီးပါပြီ — အဟောင်းနဲ့ ဖွင့်လို့ မရတော့ပါ။ တခြား device တွေမှာ passphrase အသစ် ရိုက်ပါ။", "ok");
+    toast("🔐 Encrypted Sync passphrase ပြောင်းပြီးပါပြီ");
+  }catch(e){
+    esyncActionError(e, "Passphrase ပြောင်းလို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။");
+  }finally{ esyncBusy = false; syncBusy = false; esyncRender(); syncRenderAccount();
+    if(syncPending){ syncPending = false; syncSchedule(); } }
+}
+function esyncDisable(){
+  if(esyncBusy || !esyncEnabled) return;
+  if(syncBusy){ esyncSetStatus("Sync လုပ်နေတုန်းမို့ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။", "err"); return; }
+  var pass = $("esyncDisableInput").value || "";
+  if(!pass){
+    esyncSetStatus("ပိတ်ဖို့ passphrase လက်ရှိ အရင် ရိုက်ပါ။", "err"); return;
+  }
+  openModal({
+    title:"Encrypted Sync ပိတ်မလား?",
+    body:"Cloud data ကို plaintext ပုံစံ ပြန်ပြောင်းပါမယ် — server က chat နဲ့ data တွေကို ဖတ်လို့ရသွားပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ နောက်မှ passphrase အသစ်နဲ့ ပြန်ဖွင့်လို့ရပါတယ်။",
+    ok:"ပိတ်ပြီး plaintext ပြန်ပြောင်းမယ်", danger:true,
+    onOk:function(){ esyncDisableConfirmed(pass); }
+  });
+}
+async function esyncDisableConfirmed(pass){
+  if(esyncBusy || syncBusy) return;
+  esyncBusy = true; syncBusy = true; esyncRender();
+  esyncSetStatus("Passphrase စစ်ပြီး plaintext ပြန်ပြောင်းနေပါတယ်…", "busy");
+  var userId = syncSession.user.id;
+  try{
+    var token = await syncEnsureToken();
+    var cloud = await esyncPullCloud(token, userId);
+    var merged, envAt = esyncEnvelopeAt;
+    if(esyncIsEnvelope(cloud)){
+      var env = sanitizeEsyncEnvelope(cloud);
+      if(!env) throw new Error("⚠️ Cloud ထဲက encrypted data ပုံစံ မမှန်ပါ — မပြောင်းဘဲ ရပ်ထားပါတယ်။");
+      envAt = Math.max(envAt, env.updatedAt);
+      var result = await esyncDecryptWithPass(pass, env, userId);
+      merged = mergePayloads(syncBuildPayload(), result.payload);
+      syncApplyPayload(merged);
+    }else{
+      await esyncVerifyPass(pass, userId);
+      merged = cloud ? mergePayloads(syncBuildPayload(), cloud)
+                     : syncBuildPayload();
+      if(cloud) syncApplyPayload(merged);
+    }
+    merged = syncBuildPayload();
+    /* Tombstone must beat the envelope on every device, even with
+       clock skew between devices. */
+    merged.encSyncDeletedAt = Math.max(Date.now(), envAt + 1);
+    await esyncPushCloud(token, userId, merged);
+    var back = await esyncPullCloud(token, userId);
+    if(esyncIsEnvelope(back) ||
+       cleanTs(back && back.encSyncDeletedAt, 0) < merged.encSyncDeletedAt)
+      throw new Error("verify-failed");
+    esyncDeletedAt = merged.encSyncDeletedAt;
+    esyncClearLocal(true);
+    syncMeta.paused = false; syncMeta.lastSyncedAt = Date.now();
+    syncSaveMeta();
+    $("esyncDisableInput").value = "";
+    esyncSetStatus("🗑 Encrypted Sync ပိတ်ပြီးပါပြီ — cloud data က plaintext ပြန်ဖြစ်သွားပါပြီ။", "ok");
+    toast("Encrypted Sync ပိတ်ပြီးပါပြီ");
+  }catch(e){
+    esyncActionError(e, "Encrypted Sync ပိတ်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။ Encrypted data က ဆက်ရှိပါတယ်။");
+  }finally{ esyncBusy = false; syncBusy = false; esyncRender(); syncRenderAccount();
+    if(syncPending){ syncPending = false; syncSchedule(); } }
+}
+function esyncLock(){
+  esyncDerivedKey = null;
+  esyncRender(); syncRenderAccount();
+  esyncSetStatus("🔒 Lock လုပ်ပြီးပါပြီ — passphrase ပြန်ရိုက်ပြီး unlock လုပ်မှ sync ဆက်ဖြစ်ပါမယ်။", "ok");
+}
+function esyncForgot(){
+  if(esyncBusy) return;
+  if(syncBusy){ esyncSetStatus("Sync လုပ်နေတုန်းမို့ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။", "err"); return; }
+  openModal({
+    title:"Passphrase မေ့သွားပြီလား?",
+    body:"Cloud ထဲက encrypted data ကို passphrase မရှိဘဲ ပြန်ယူလို့ မရပါ။ ဆက်လုပ်ရင် cloud ထဲက encrypted copy ကို ဖျက်ပါမယ် — ဒီ device ထဲက data က ဆက်ရှိပြီး တခြား device မှာပဲ ရှိတဲ့ data ကတော့ ပျောက်ပါမယ်။ ဖျက်ပြီးရင် sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” (plaintext) ဒါမှမဟုတ် passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်တာကို ကိုယ်တိုင် ရွေးရပါမယ်။",
+    ok:"Cloud encrypted copy ဖျက်မယ်", danger:true,
+    onOk:function(){ esyncForgotConfirmed(); }
+  });
+}
+async function esyncForgotConfirmed(){
+  if(esyncBusy || syncBusy || !syncSession) return;
+  esyncBusy = true; syncBusy = true; esyncRender();
+  esyncSetStatus("Cloud encrypted copy ကို ဖျက်နေပါတယ်…", "busy");
+  try{
+    var token = await syncEnsureToken();
+    var r = await sbFetch("/rest/v1/user_data?user_id=eq." +
+      encodeURIComponent(syncSession.user.id),
+      { method:"DELETE", token:token, prefer:"return=minimal" });
+    if(r.status === 401) throw { auth:true };
+    if(!r.ok) throw { http:r.status, data:r.data };
+    esyncDeletedAt = Date.now();
+    esyncClearLocal(true);
+    encBlob = null; encStale = false;
+    encDerivedKey = null; encDerivedSalt = "";
+    encDeletedAt = Date.now(); encSaveLocal();
+    syncMeta.paused = true; syncMeta.lastSyncedAt = 0; syncSaveMeta();
+    esyncSetStatus("🗑 Cloud encrypted copy ဖျက်ပြီးပါပြီ — local data က ဆက်ရှိပါတယ်။ အခု “အခု sync လုပ်ရန်” နဲ့ plaintext တင်မလား၊ passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်မလား ရွေးပါ။", "ok");
+    toast("Cloud encrypted copy ဖျက်ပြီးပါပြီ");
+  }catch(e){
+    esyncActionError(e, "Cloud copy ဖျက်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။");
+  }finally{ esyncBusy = false; syncBusy = false; esyncRender(); syncRenderAccount();
+    if(syncPending){ syncPending = false; syncSchedule(); } }
+}
+/* Test hook (same pattern as __encKeyTest): pure crypto helpers so
+   roundtrip, wrong-passphrase, tamper and sanitize can be verified
+   headlessly with dummy data. */
+window.__esyncTest = {
+  encrypt:async function(pass, payload, userId){
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var saltB64 = encBytesToB64(salt);
+    var derived = await encDerive(pass, salt, ESYNC_ITERATIONS);
+    var verifier = await esyncMakeVerifier(derived, userId || "test-user");
+    return esyncEncryptPayload(derived, saltB64, ESYNC_ITERATIONS,
+                               verifier, payload, userId || "test-user");
+  },
+  decrypt:async function(pass, wrapper, userId){
+    var env = sanitizeEsyncEnvelope(wrapper);
+    if(!env) throw new Error("bad-envelope");
+    var derived = await encDerive(pass, encB64ToBytes(env.salt), env.iter);
+    return esyncDecryptWithDerived(derived, env, userId || "test-user");
+  },
+  sanitize:sanitizeEsyncEnvelope, isEnvelope:esyncIsEnvelope,
+  iterations:ESYNC_ITERATIONS
+};
+
+
 (function initAccountSync(){
   syncLoadLocal();
   syncRenderAccount();
@@ -10587,6 +11365,32 @@ window.__encKeyTest = {
   $("accountResetBtn").addEventListener("click", syncResetPassword);
   $("accountPasswordInput").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); syncSignIn(); }
+  });
+  $("esyncEnableBtn").addEventListener("click", esyncEnable);
+  $("esyncUnlockBtn").addEventListener("click", esyncUnlock);
+  $("esyncForgotBtn").addEventListener("click", esyncForgot);
+  $("esyncChangeBtn").addEventListener("click", esyncChange);
+  $("esyncDisableBtn").addEventListener("click", esyncDisable);
+  $("esyncLockBtn").addEventListener("click", esyncLock);
+  $("esyncChangeToggleBtn").addEventListener("click", function(){
+    var box = $("esyncChange");
+    box.hidden = !box.hidden;
+    if(!box.hidden) $("esyncCurrentInput").focus();
+  });
+  $("esyncPassInput").addEventListener("input", function(){
+    encStrengthRender("esyncPassInput", "esyncPassStrength");
+  });
+  $("esyncNewInput").addEventListener("input", function(){
+    encStrengthRender("esyncNewInput", "esyncNewStrength");
+  });
+  $("esyncPassConfirm").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); esyncEnable(); }
+  });
+  $("esyncUnlockInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); esyncUnlock(); }
+  });
+  $("esyncNewConfirm").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); esyncChange(); }
   });
   $("encEnableBtn").addEventListener("click", encEnable);
   $("encRestoreBtn").addEventListener("click", encRestore);
@@ -10653,6 +11457,7 @@ window.__encKeyTest = {
   /* Settings "wipe everything" also drops the local session. */
   window.__syncSignOutLocal = function(){
     encClearLocalMirror();
+    esyncClearLocal(false); esyncOwner = ""; esyncSaveLocal();
     syncSession = null; syncLastHash = "";
     syncMeta = { lastSyncedAt:0, profileUpdatedAt:0, paused:false };
     syncSaveSession(); syncSaveMeta(); syncRenderAccount();
