@@ -1062,6 +1062,16 @@ input[type=range]{min-height:44px;cursor:pointer}
 .avatar-pick button{width:48px;height:48px;min-height:48px;border-radius:50%;font-size:23px;
   background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center}
 .avatar-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.profile-avatar{overflow:hidden;cursor:pointer}
+.profile-avatar img,.profile-btn .pb-avatar img,.msg .avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.profile-btn .pb-avatar{overflow:hidden}
+.msg .avatar{overflow:hidden}
+.profile-photo-btn{position:absolute;right:-2px;top:-8px;width:34px;height:34px;min-height:34px;border-radius:50%;
+  border:2px solid var(--panel);background:var(--accent);color:#fff;font-size:15px;display:grid;place-items:center;
+  box-shadow:var(--shadow-1);z-index:2}
+.profile-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.profile-edit-jump{min-height:38px;padding:5px 13px;font-size:13px}
+.profile-edit h3{margin:0 0 14px;font-size:16.5px}
 .color-pick{display:flex;flex-wrap:wrap;gap:8px}
 .color-pick button{width:44px;height:44px;min-height:44px;border-radius:50%;
   border:3px solid var(--line)}
@@ -1917,11 +1927,17 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
         <div class="profile-card" aria-label="ကိုယ်ပိုင် profile ကတ်">
           <div class="profile-top">
             <div class="profile-avatar-wrap">
-              <div class="profile-avatar" id="profileAvatar" aria-hidden="true">🦁</div>
+              <div class="profile-avatar" id="profileAvatar" role="button" tabindex="0"
+                   aria-label="Profile ပုံ ပြောင်းရန် နှိပ်ပါ" title="ပုံ ပြောင်းရန် နှိပ်ပါ">🦁</div>
+              <button class="profile-photo-btn" id="profilePhotoBtnQuick" type="button"
+                      aria-label="Profile ပုံ ရွေးရန်" title="Profile ပုံ ရွေးရန်">📷</button>
               <span class="profile-lvl-chip" id="profileLvlChip">Lv 1</span>
             </div>
             <div class="profile-id">
-              <div class="profile-name" id="profileNameText">ကစားသမား</div>
+              <div class="profile-name-row">
+                <div class="profile-name" id="profileNameText">ကစားသမား</div>
+                <button class="btn small profile-edit-jump" id="profileEditJump" type="button">✏️ နာမည်/ပုံ ပြင်ရန်</button>
+              </div>
               <div class="profile-title" id="profileTitleText"></div>
               <div class="profile-xp">
                 <div class="xp-row"><span id="profileXpText">XP 0</span><span id="profileXpNext"></span></div>
@@ -1953,18 +1969,29 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
           </div>
           <p class="status-line" id="profileStatus" role="status"></p>
 
-          <div class="profile-edit">
+          <div class="profile-edit" id="profileEdit">
+            <h3>✏️ Profile ပြင်ရန်</h3>
             <div class="field">
-              <label for="profileNameInput">နာမည် (profile မှာ ပြမည့်နာမည်)</label>
+              <label>Profile ပုံ (ကိုယ့်ပုံ တင်ရန်)</label>
+              <div class="btn-row">
+                <button class="btn primary" id="profilePhotoPickBtn" type="button">📷 ပုံရွေးရန်</button>
+                <button class="btn" id="profilePhotoRemoveBtn" type="button" hidden>🗑 ပုံဖြုတ်ရန်</button>
+              </div>
+              <input id="profilePhotoInput" type="file" accept="image/*" hidden
+                     aria-label="Profile ပုံ ရွေးရန်">
+              <p class="hint">Gallery/camera က ပုံရွေးပါ — အလယ်ကို အလိုအလျောက် ဖြတ်ပြီး သေးအောင် ချုံ့သိမ်းပေးပါတယ်။ ပုံမထားရင် အောက်က emoji avatar ကို ပြပါမယ်။</p>
+            </div>
+            <div class="field">
+              <label for="profileNameInput">နာမည် (profile နဲ့ chat မှာ ပြမည့်နာမည်)</label>
               <div class="key-row">
                 <input class="text-in" id="profileNameInput" type="text" maxlength="40"
                        placeholder="ဥပမာ — မောင်မောင်" autocomplete="off">
                 <button class="btn primary" id="profileNameSave" type="button">သိမ်းရန်</button>
               </div>
-              <p class="hint">နာမည်နဲ့ avatar ကို ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud ကိုလည်း sync လုပ်ပေးပါတယ်။ Backup ထုတ်ရင်လည်း profile၊ badge နဲ့ ဂိမ်း level တွေ ပါသွားပါမယ်။</p>
+              <p class="hint">နာမည်၊ ပုံနဲ့ avatar ကို ဒီ browser ထဲမှာ သိမ်းပြီး account ဝင်ထားရင် cloud ကိုလည်း sync လုပ်ပေးပါတယ်။ Backup ထုတ်ရင်လည်း profile၊ badge နဲ့ ဂိမ်း level တွေ ပါသွားပါမယ်။</p>
             </div>
             <div class="field">
-              <label>Avatar ရွေးရန်</label>
+              <label>Emoji avatar ရွေးရန် (ရွေးရင် တင်ထားတဲ့ပုံ ဖြုတ်ပါမယ်)</label>
               <div class="avatar-pick" id="profileAvatarPick" role="group" aria-label="Avatar ပုံ ရွေးရန်"></div>
             </div>
             <div class="field" style="margin-bottom:0">
@@ -1983,7 +2010,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
           ဒေတာအားလုံးကို passphrase နဲ့ encrypt လုပ်ပြီးမှ တင်ပြီး server မှာ
           ciphertext ပဲ ရှိပါမယ်။ Gemini API key ကိုတော့ ပုံမှန်အားဖြင့် cloud
           မတင်ပါ — <b>Encrypted key sync</b> ကို ကိုယ်တိုင် ဖွင့်မှသာ encrypt
-          လုပ်ထားတဲ့ key ကိုပဲ တင်ပါမယ်။ ပုံတွေကိုတော့ cloud မတင်ပါ။
+          လုပ်ထားတဲ့ key ကိုပဲ တင်ပါမယ်။ ထုတ်ထားတဲ့ပုံ/gallery ပုံတွေကို cloud မတင်ပါ — profile ပုံသေးသေးလေးကတော့ profile နဲ့အတူ sync ပါပါမယ်။
           Account မဝင်ဘဲ ဒီ device ထဲမှာပဲ ဆက်သုံးလို့လည်း ရပါတယ်။</p>
 
           <div id="accountLoggedOut">
@@ -3256,9 +3283,12 @@ function welcomeHtml(chat){
 }
 function msgHtml(chat, m, idx){
   var isUser = m.role === "user";
-  var who = isUser ? "သင်" : (m.speakerName || chat.title);
+  var prof = (typeof profileData !== "undefined" && profileData) ? profileData : null;
+  var who = isUser ? (prof && prof.name ? prof.name : "သင်") : (m.speakerName || chat.title);
   var avatar = isUser
-    ? '<span class="avatar" style="background:linear-gradient(135deg,#334155,#64748b)">သင်</span>'
+    ? (prof && prof.photo
+        ? '<span class="avatar"><img src="'+esc(prof.photo)+'" alt=""></span>'
+        : '<span class="avatar" style="background:'+esc(prof ? prof.color : "linear-gradient(135deg,#334155,#64748b)")+'">'+esc(prof ? prof.avatar : "သင်")+'</span>')
     : '<span class="avatar" style="background:'+esc(m.speakerColor || chat.color)+'">'+esc(m.speakerInitial || chat.initial)+'</span>';
   var quoteHtml = m.quote ? '<div class="quote">' + esc(m.quote) + '</div>' : "";
   var body;
@@ -9719,7 +9749,7 @@ var PROFILE_GROUPS = [
     sub:"XP စုပြီး Player Level တက်တိုင်း ရမယ့် badge များပါ။" }
 ];
 function defaultProfile(){
-  return { name:"ကစားသမား", avatar:"🦁",
+  return { name:"ကစားသမား", avatar:"🦁", photo:"",
            color:(typeof COLOR_CHOICES !== "undefined" && COLOR_CHOICES[0])
              ? COLOR_CHOICES[0].value : "linear-gradient(135deg,#7c6cff,#2dd4bf)",
            badges:{}, playDays:[], bestStreak:0, createdAt:Date.now(),
@@ -9731,6 +9761,9 @@ function sanitizeProfile(raw){
   if(typeof raw.name === "string" && raw.name.trim())
     out.name = raw.name.trim().slice(0, 40);
   if(PROFILE_AVATARS.indexOf(raw.avatar) !== -1) out.avatar = raw.avatar;
+  if(typeof raw.photo === "string" && raw.photo.length <= 400000 &&
+     /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw.photo))
+    out.photo = raw.photo;
   if(typeof COLOR_CHOICES !== "undefined" &&
      COLOR_CHOICES.some(function(c){ return c.value === raw.color; }))
     out.color = raw.color;
@@ -9774,6 +9807,28 @@ var profileData = (function(){
 })();
 function saveProfile(){
   try{ localStorage.setItem(LS_PROFILE, JSON.stringify(profileData)); }catch(e){}
+}
+function stampProfileEdit(){
+  if(typeof syncMeta !== "undefined" && syncMeta){
+    syncMeta.profileUpdatedAt = Date.now();
+    if(typeof syncSaveMeta === "function") syncSaveMeta();
+  }
+}
+function paintProfileAvatar(el){
+  if(!el) return;
+  if(profileData.photo){
+    el.innerHTML = '<img src="' + esc(profileData.photo) + '" alt="">';
+    el.style.background = "transparent";
+  } else {
+    el.textContent = profileData.avatar;
+    el.style.background = profileData.color;
+  }
+}
+function refreshUserIdentity(){
+  updateProfileChips();
+  if(typeof renderMessages === "function" &&
+     (typeof currentView === "undefined" || currentView === "chat"))
+    renderMessages(true);
 }
 function currentProfileStats(){
   var completed = {};
@@ -9819,7 +9874,7 @@ function updateProfileChips(){
   var navBadge = $("navProfileBadge");
   if(navBadge) navBadge.textContent = "Lv " + stats.playerLevel;
   var pbAvatar = $("pbAvatar"), pbName = $("pbName"), pbSub = $("pbSub"), pbLvl = $("pbLvl");
-  if(pbAvatar){ pbAvatar.textContent = profileData.avatar; pbAvatar.style.background = profileData.color; }
+  if(pbAvatar) paintProfileAvatar(pbAvatar);
   if(pbName) pbName.textContent = profileData.name;
   if(pbSub){
     var earned = badgeCatalog(stats).filter(function(b){ return b.earned; }).length;
@@ -9846,9 +9901,9 @@ function renderProfile(){
   var earnedCount = catalog.filter(function(b){ return b.earned; }).length;
   var streak = streakFromDays(profileData.playDays, profileDateKey(), profileData.restDays);
 
-  var avatarEl = $("profileAvatar");
-  avatarEl.textContent = profileData.avatar;
-  avatarEl.style.background = profileData.color;
+  paintProfileAvatar($("profileAvatar"));
+  var rmBtn = $("profilePhotoRemoveBtn");
+  if(rmBtn) rmBtn.hidden = !profileData.photo;
   $("profileLvlChip").textContent = "Lv " + stats.playerLevel;
   $("profileNameText").textContent = profileData.name;
   $("profileTitleText").textContent = playerTitle(stats.playerLevel);
@@ -9993,7 +10048,7 @@ function profileShareText(){
   ];
   return lines.join("\n");
 }
-function drawProfileCard(){
+function drawProfileCard(photoImg){
   var stats = currentProfileStats();
   var catalog = badgeCatalog(stats);
   var earned = catalog.filter(function(b){ return b.earned; });
@@ -10017,8 +10072,15 @@ function drawProfileCard(){
   ctx.beginPath(); ctx.arc(W / 2, 225, 128, 0, Math.PI * 2);
   ctx.fillStyle = ag; ctx.fill();
   ctx.lineWidth = 6; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.stroke();
-  ctx.font = "128px " + FONT;
-  ctx.fillText(profileData.avatar, W / 2, 272);
+  if(photoImg){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(W / 2, 225, 122, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(photoImg, W / 2 - 122, 103, 244, 244);
+    ctx.restore();
+  } else {
+    ctx.font = "128px " + FONT;
+    ctx.fillText(profileData.avatar, W / 2, 272);
+  }
   /* level chip */
   var chipText = "Lv " + stats.playerLevel;
   ctx.font = "800 44px " + FONT;
@@ -10095,9 +10157,16 @@ function drawProfileCard(){
   return canvas;
 }
 function profileCardBlob(callback){
-  try{
-    drawProfileCard().toBlob(function(blob){ callback(blob); }, "image/png");
-  }catch(e){ callback(null); }
+  function make(img){
+    try{ drawProfileCard(img).toBlob(function(blob){ callback(blob); }, "image/png"); }
+    catch(e){ callback(null); }
+  }
+  if(profileData.photo){
+    var img = new Image();
+    img.onload = function(){ make(img); };
+    img.onerror = function(){ make(null); };
+    img.src = profileData.photo;
+  } else make(null);
 }
 function shareProfileCard(){
   setStatus("profileStatus", "Profile card ပုံ ထုတ်နေပါတယ်…", true);
@@ -10228,7 +10297,8 @@ function refreshGamePreviews(){
   function saveName(){
     var v = $("profileNameInput").value.trim().slice(0, 40);
     if(!v){ toast("နာမည် ထည့်ပါ။"); return; }
-    profileData.name = v; saveProfile(); renderProfile();
+    profileData.name = v; stampProfileEdit(); saveProfile(); renderProfile();
+    refreshUserIdentity();
     toast("Profile နာမည် သိမ်းပြီးပါပြီ ✓");
   }
   $("profileNameSave").addEventListener("click", saveName);
@@ -10239,13 +10309,66 @@ function refreshGamePreviews(){
     var btn = e.target.closest("[data-profile-avatar]");
     if(!btn) return;
     profileData.avatar = btn.getAttribute("data-profile-avatar");
-    saveProfile(); renderProfile();
+    profileData.photo = "";
+    stampProfileEdit(); saveProfile(); renderProfile(); refreshUserIdentity();
   });
   $("profileColorPick").addEventListener("click", function(e){
     var btn = e.target.closest("[data-profile-color]");
     if(!btn) return;
     profileData.color = btn.getAttribute("data-profile-color");
-    saveProfile(); renderProfile();
+    stampProfileEdit(); saveProfile(); renderProfile(); refreshUserIdentity();
+  });
+  /* ----- profile photo: pick, center-crop, shrink, save ----- */
+  var photoInput = $("profilePhotoInput");
+  function openPhotoPicker(){ if(photoInput) photoInput.click(); }
+  $("profilePhotoPickBtn").addEventListener("click", openPhotoPicker);
+  $("profilePhotoBtnQuick").addEventListener("click", openPhotoPicker);
+  $("profileAvatar").addEventListener("click", openPhotoPicker);
+  $("profileAvatar").addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openPhotoPicker(); }
+  });
+  $("profileEditJump").addEventListener("click", function(){
+    var box = $("profileEdit");
+    if(box) box.scrollIntoView({ behavior:"smooth", block:"start" });
+    setTimeout(function(){ $("profileNameInput").focus(); }, 350);
+  });
+  $("profilePhotoRemoveBtn").addEventListener("click", function(){
+    profileData.photo = "";
+    stampProfileEdit(); saveProfile(); renderProfile(); refreshUserIdentity();
+    toast("Profile ပုံ ဖြုတ်ပြီးပါပြီ — emoji avatar ပြပါမယ် ✓");
+  });
+  photoInput.addEventListener("change", function(){
+    var file = photoInput.files && photoInput.files[0];
+    photoInput.value = "";
+    if(!file) return;
+    if(file.type.indexOf("image/") !== 0){
+      toast("ပုံဖိုင် ရွေးပါ။"); return;
+    }
+    if(file.size > 15 * 1024 * 1024){
+      toast("ပုံက 15 MB ထက် ကြီးနေပါတယ် — ပုံသေးတာ ရွေးပါ။"); return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      try{
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        if(!side) throw new Error("bad image");
+        var canvas = document.createElement("canvas");
+        canvas.width = 256; canvas.height = 256;
+        canvas.getContext("2d").drawImage(img,
+          (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2,
+          side, side, 0, 0, 256, 256);
+        profileData.photo = canvas.toDataURL("image/jpeg", 0.85);
+        stampProfileEdit(); saveProfile(); renderProfile(); refreshUserIdentity();
+        toast("Profile ပုံ သိမ်းပြီးပါပြီ ✓");
+      }catch(e){ toast("ဒီပုံကို ဖတ်လို့ မရပါ — တခြားပုံ စမ်းကြည့်ပါ။"); }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast("ဒီပုံကို ဖတ်လို့ မရပါ — တခြားပုံ စမ်းကြည့်ပါ။");
+    };
+    img.src = url;
   });
   $("profileGameProg").addEventListener("click", function(e){
     var btn = e.target.closest("[data-profile-play]");
@@ -10274,7 +10397,7 @@ function refreshGamePreviews(){
    Optional: the app works fully offline/local without an account.
    Only the publishable (anon) key ships in the client; row-level
    security on public.user_data restricts each user to their own row.
-   Gallery images are never uploaded. Gemini API keys are uploaded
+   Gallery/generated images are never uploaded; the small profile photo syncs with the profile. Gemini API keys are uploaded
    ONLY when the user opts in to encrypted key sync, and then only as
    a PBKDF2 + AES-GCM ciphertext blob (encKeys) — never plaintext,
    never the passphrase. With Encrypted Sync enabled the WHOLE
@@ -10555,7 +10678,7 @@ function mergeProfile(localP, cloudP, localTs, cloudTs){
   });
   restDays.sort();
   return sanitizeProfile({
-    name: winner.name, avatar: winner.avatar, color: winner.color,
+    name: winner.name, avatar: winner.avatar, photo: winner.photo, color: winner.color,
     badges: badges, playDays: playDays.slice(-400),
     streakOn: winner.streakOn, restDays: restDays.slice(-400),
     goalLevels: winner.goalLevels,
@@ -12208,7 +12331,7 @@ window.__esyncTest = {
   });
 
   /* Profile identity edits stamp their time so the newer side wins. */
-  ["profileNameSave","profileAvatarPick","profileColorPick"].forEach(function(id){
+  ["profileNameSave","profileAvatarPick","profileColorPick","profilePhotoRemoveBtn"].forEach(function(id){
     var el = $(id);
     if(el) el.addEventListener("click", function(){
       syncMeta.profileUpdatedAt = Date.now(); syncSaveMeta();
