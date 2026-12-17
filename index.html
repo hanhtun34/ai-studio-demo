@@ -2240,7 +2240,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
         <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
         <li><b>Shared / public computer မှာ key မထည့်ပါနဲ့။</b> ထည့်မိရင် သုံးပြီးတာနဲ့ အောက်က “Key ဖျက်ရန်” နဲ့ ဖျက်သွားပါ။</li>
         <li>ပိုစိတ်ချရအောင် Google Cloud Console → APIs &amp; Services → Credentials မှာ key ကို ကန့်သတ်ထားပါ — Application restriction: <b>HTTP referrers</b> မှာ <code>https://hanhtun34.github.io/*</code> ၊ API restriction: <b>Gemini API (Generative Language API) တစ်ခုတည်း</b>။ တခြား domain ကနေ ဖွင့်သုံးရင် အဲဒီ domain ကိုပါ referrer ထဲ ထည့်ရပါမယ်။</li>
-        <li>မေးခွန်းပို့တိုင်း ဒီ chat ရဲ့ သမိုင်း (နောက်ဆုံး message ၄၀ ခု၊ စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini API ဆီ <code>contents</code> အဖြစ် ပို့ပါတယ်။ အရမ်းရှည်လာရင် အဟောင်းဆုံးတွေကို မပို့တော့ဘဲ chat ထဲမှာ အသိပေးပြပါမယ်။ Decision 2 router ဖွင့်ထားရင် နောက်ဆုံးမေးခွန်းစာသားကိုပဲ Decisions API ဆီ ထပ်ပို့ပြီး ဘယ် model သုံးမလဲ ရွေးခိုင်းပါတယ် (ဆက်တင် → Model မှာ ပိတ်လို့ရပါတယ်)။</li>
+        <li>မေးခွန်းပို့တိုင်း ဒီ chat ရဲ့ သမိုင်း (နောက်ဆုံး message ၄၀ ခု၊ စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini API ဆီ <code>contents</code> အဖြစ် ပို့ပါတယ်။ အရမ်းရှည်လာရင် အဟောင်းဆုံးတွေကို မပို့တော့ဘဲ chat ထဲမှာ အသိပေးပြပါမယ်။ Decision 2 router ဖွင့်ထားရင် နောက်ဆုံးမေးခွန်းနဲ့ အရင်အပြန်အလှန် စာတိုအကျဉ်းကိုပဲ (chat သမိုင်း အပြည့်မဟုတ်ပါ) Decisions API ဆီ ထပ်ပို့ပြီး ဘယ် model သုံးမလဲ၊ Web search လိုမလို ရွေးခိုင်းပါတယ် (ဆက်တင် → Model မှာ ပိတ်လို့ရပါတယ်)။</li>
         <li>Tab ကို နောက်ခံပို့ထားလည်း အဖြေ stream ကို မရပ်ပါဘူး — ပြန်ဝင်လာရင် ရပြီးသား အဖြေကို ပြပေးပါမယ်။</li>
       </ul>
     </details>
@@ -2301,7 +2301,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
     <label class="toggle-row">
       <span class="grow">
         <span class="t">🧭 Gemini Decision 2 router (Auto model)</span><br>
-        <span class="d">မေးခွန်းပို့တိုင်း Decision 2 က အရင်စစ်ပြီး လွယ်ရင် Flash-Lite၊ ပုံမှန်ဆို Flash၊ ခက်ရင် Pro ဆီ လွှဲပေးပါမယ်။ နောက်ဆုံးသတင်း/ဈေးနှုန်းလို လက်ရှိအချက်အလက် လိုရင် Web search ကိုပါ အလိုအလျောက် ဖွင့်ပေးပါမယ်။ Router ဆီ နောက်ဆုံးမေးခွန်းစာသားကိုပဲ ပို့ပြီး (chat သမိုင်း မပို့ပါ)၊ မရရင်/မသေချာရင် အပေါ်မှာ ရွေးထားတဲ့ model ကိုပဲ သုံးပါမယ်။ အဖြေအောက်မှာ ဘယ် model သုံးလိုက်လဲ ပြပေးပါမယ်။</span>
+        <span class="d">မေးခွန်းပို့တိုင်း Decision 2 က အရင်စစ်ပြီး လွယ်ရင် Flash-Lite၊ ပုံမှန်ဆို Flash၊ ခက်ရင် Pro ဆီ လွှဲပေးပါမယ်။ နောက်ဆုံးသတင်း/ဈေးနှုန်းလို လက်ရှိအချက်အလက် လိုရင် Web search ကိုပါ အလိုအလျောက် ဖွင့်ပေးပါမယ်။ Router ဆီ နောက်ဆုံးမေးခွန်းနဲ့ အရင်အပြန်အလှန် စာတိုအကျဉ်းကိုပဲ ပို့လို့ follow-up မေးခွန်းတွေလည်း အကြောင်းအရာအတိုင်း route ရပါမယ်။ Router မရရင် ခဏ cooldown ထားပြီး (မေးခွန်းတိုင်း ထပ်မခေါ်ပါ) အရင် route / ရွေးထားတဲ့ model နဲ့ ဆက်ဖြေကာ လက်ရှိအချက်လိုနိုင်ရင် Web search ကိုပါ fallback အနေနဲ့ ဖွင့်ပေးပါမယ်။ အဖြေအောက်မှာ ဘယ် model သုံးလိုက်လဲ ပြပေးပါမယ်။</span>
       </span>
       <input type="checkbox" id="decisionRouterToggle">
       <span class="switch" aria-hidden="true"></span>
@@ -2663,7 +2663,7 @@ function sanitizeMessage(m){
   if(typeof m.speakerColor === "string")
     out.speakerColor = cleanColor(m.speakerColor, COLOR_CHOICES[0].value);
   if(typeof m.quote === "string" && m.quote) out.quote = m.quote.slice(0, 1000);
-  if(typeof m.route === "string" && m.route) out.route = m.route.slice(0, 300);
+  if(typeof m.route === "string" && m.route) out.route = m.route.slice(0, 600);
   if(Array.isArray(m.sources)){
     var srcs = [];
     m.sources.slice(0, 20).forEach(function(s){
@@ -2674,6 +2674,17 @@ function sanitizeMessage(m){
     if(srcs.length) out.sources = srcs;
   }
   return out;
+}
+/* Per-chat sticky Decision 2 route; ROUTE_TIERS is defined later in the
+   file, so the tier names are listed literally here. */
+function cleanRouteSticky(v){
+  if(!isObj(v)) return null;
+  if(["fast", "standard", "deep"].indexOf(v.choice) === -1) return null;
+  var ts = cleanTs(v.ts, 0);
+  if(!ts) return null;
+  return { choice:v.choice,
+           model:validModelName(v.model) ? v.model : "",
+           search:v.search === true, ts:ts };
 }
 function sanitizeChat(c, seenIds){
   if(!isObj(c)) return null;
@@ -2708,6 +2719,7 @@ function sanitizeChat(c, seenIds){
       facts:cleanFacts(c.facts),
       autoMemory:c.autoMemory === true,
       grounding:c.grounding === true ? true : (c.grounding === false ? false : null),
+      routeSticky:cleanRouteSticky(c.routeSticky),
       createdAt:cleanTs(c.createdAt, now),
       updatedAt:cleanTs(c.updatedAt, now),
       contextTrimmed:(isFinite(Number(c.contextTrimmed)) && Number(c.contextTrimmed) > 0)
@@ -2812,7 +2824,7 @@ function novaChat(){
   var p = PRESETS[0];
   return { id:"nova", title:"Nova", presetId:"nova", system:p.system, initial:p.initial,
            color:p.color, pinned:true, archived:false, kind:"chat", memberIds:[],
-           facts:[], autoMemory:false, grounding:null,
+           facts:[], autoMemory:false, grounding:null, routeSticky:null,
            createdAt:Date.now(), updatedAt:Date.now(),
            contextTrimmed:0, chapter:0, messages:[] };
 }
@@ -3092,7 +3104,7 @@ function newChat(preset){
   var p = preset || PRESETS[0];
   var chat = { id:uid(), title:p.id==="nova" ? "Chat အသစ်" : p.name, presetId:p.id,
     system:p.system, initial:p.initial, color:p.color, pinned:false, archived:false,
-    kind:"chat", memberIds:[], facts:[], autoMemory:false, grounding:null,
+    kind:"chat", memberIds:[], facts:[], autoMemory:false, grounding:null, routeSticky:null,
     createdAt:Date.now(), updatedAt:Date.now(), contextTrimmed:0, chapter:0,
     messages:p.greeting ? [{ role:"assistant", text:p.greeting, ts:Date.now() }] : [] };
   state.chats.push(chat); state.activeId = chat.id;
@@ -3496,22 +3508,71 @@ function buildSafetySettings(){
 /* ---------- Gemini Decision 2 router ----------
    Decision 2 is NOT a chat model: it answers typed questions with calibrated
    probabilities via POST /v1beta/decisions (model in the body, not the URL).
-   Before each reply we ask two questions about the latest user message only
-   (never the chat history): which tier fits (choice) and whether live web
-   search is needed (noul). Any failure, timeout or low confidence falls back
-   to the model the user picked in Settings — routing must never block a reply. */
+   Before each reply we ask two questions about the latest user message, with
+   a short excerpt of the previous exchange as context so follow-ups ("ဒါဆို
+   ဘယ်လိုလုပ်ရမလဲ", "မနက်ဖြန်ရော") route like the topic they continue:
+   which tier fits (choice) and whether live web search is needed (noul).
+   Routing must never block a reply, so three fallbacks guard it:
+   1. Failure cooldown — after a router failure we stop calling it for a
+      while (60s doubling to 10 min; 404/401/403 = 10 min, 429 = 5 min)
+      instead of paying a timeout/quota hit on every message.
+   2. Sticky route — the last confident route is kept per chat (6 h); a
+      short follow-up reuses it when the router is down, cooling down, or
+      unsure, instead of dropping to the Settings model mid-topic.
+   3. Search fallback — if the router fails / is unsure / omits the search
+      answer, current-information wording (ဒီနေ့ ရွှေဈေး, weather, news…)
+      or a sticky search route still turns web search on. A per-chat
+      explicit search-off is always respected. */
 var DECISION_MODEL = "gemini-decision-2";
 var DECISION_TIMEOUT_MS = 6000;
+var DECISION_COOLDOWN_BASE_MS = 60000;
+var DECISION_COOLDOWN_MAX_MS = 600000;
+var DECISION_STICKY_TTL_MS = 6 * 60 * 60 * 1000;
 var ROUTE_TIERS = {
   fast:     { model:"gemini-2.5-flash-lite", label:"လွယ်တဲ့မေးခွန်း" },
   standard: { model:"gemini-2.5-flash",      label:"ပုံမှန်မေးခွန်း" },
   deep:     { model:"gemini-2.5-pro",        label:"ခက်တဲ့မေးခွန်း" }
 };
 var decisionRouterWarned = false;
+var decisionCooldownUntil = 0;
+var decisionFailStreak = 0;
+var decisionLastError = "";
+function resetDecisionCooldown(){
+  decisionCooldownUntil = 0;
+  decisionFailStreak = 0;
+  decisionLastError = "";
+  decisionRouterWarned = false;
+}
+function noteDecisionSuccess(){ resetDecisionCooldown(); }
+function decisionCooldownRemainingMs(){
+  return Math.max(0, decisionCooldownUntil - Date.now());
+}
+function formatCooldown(ms){
+  var sec = Math.ceil(ms / 1000);
+  if(sec < 60) return sec + " စက္ကန့်";
+  return Math.ceil(sec / 60) + " မိနစ်";
+}
+/* Record a router failure and arm the cooldown; returns its length in ms.
+   Permanent-looking failures (model/key not usable) cool down longest so a
+   broken setup costs one failed call per 10 minutes, not one per message. */
+function noteDecisionFailure(err){
+  decisionFailStreak++;
+  decisionLastError = (err && err.message) ? String(err.message) : "";
+  var status = err && err.status;
+  var ms;
+  if(status === 404 || status === 401 || status === 403) ms = DECISION_COOLDOWN_MAX_MS;
+  else if(status === 429) ms = 5 * 60 * 1000;
+  else ms = Math.min(DECISION_COOLDOWN_MAX_MS,
+    DECISION_COOLDOWN_BASE_MS * Math.pow(2, decisionFailStreak - 1));
+  decisionCooldownUntil = Date.now() + ms;
+  return ms;
+}
 function decisionQuestions(){
   return {
     route: { type:"choice",
-      instructions:"Which model tier should answer this user message?",
+      instructions:"The input may contain a short previous exchange followed " +
+        "by 'Latest user message:'. Which model tier should answer the " +
+        "latest user message, in that context?",
       criteria:{
         fast:"Greeting, thanks, short factual question, simple translation, " +
              "or a brief rewrite that a small fast model answers well.",
@@ -3522,9 +3583,10 @@ function decisionQuestions(){
              "that needs the strongest model."
       } },
     needs_search: { type:"noul",
-      instructions:"Does answering correctly require up-to-date information " +
-                   "from the web (today's news, current prices, weather, " +
-                   "recent events, live schedules)?",
+      instructions:"Does answering the latest user message correctly, in " +
+                   "the context of any previous exchange shown, require " +
+                   "up-to-date information from the web (today's news, " +
+                   "current prices, weather, recent events, live schedules)?",
       criteria:{
         true_description:"The answer depends on current or very recent facts.",
         false_description:"Timeless knowledge, opinion, creative writing, " +
@@ -3548,6 +3610,116 @@ function parseDecisionAnswers(answers){
   if(confidence === null) return null;
   var searchP = isObj(answers.needs_search) ? clampProb(answers.needs_search.noul) : null;
   return { choice:choice, confidence:confidence, searchP:searchP };
+}
+/* Current-information wording, used only as a search fallback when the
+   router is unavailable/unsure or its search answer is missing/ambiguous.
+   "strong" alone turns search on; "any" only breaks a near-tie (searchP
+   >= 0.5) so everyday mentions of ဈေး/price do not burn grounding quota. */
+function heuristicNeedsSearch(text){
+  var t = String(text || "").toLowerCase();
+  var strong = /(ဒီနေ့|ယနေ့|အခုဈေး|အခုနှုန်း|အခုဘယ်လောက်|လက်ရှိ|နောက်ဆုံး|ဒီရက်ပိုင်း|မနေ့က|မနက်ဖြန်|ရွှေဈေး|ဒေါ်လာဈေး|ငွေလဲနှုန်း|မိုးလေဝသ|ရာသီဥတု|သတင်း|today|latest|current|breaking|weather|gold price|exchange rate|stock price|live score)/.test(t);
+  var any = strong ||
+    /(ဈေးနှုန်း|ဈေး|ရလဒ်|အချိန်ဇယား|price|news|score|schedule|recent)/.test(t);
+  return { strong:strong, any:any };
+}
+/* A short message that only makes sense continuing the previous topic.
+   Greetings/thanks/acks are excluded so they never inherit a deep route. */
+function isFollowUpMessage(text){
+  var t = String(text || "").trim();
+  if(!t || t.length > 160) return false;
+  var low = t.toLowerCase();
+  if(/^(မင်္ဂလာပါ|ဟယ်လို|hello|hi|hey|ကျေးဇူးတင်ပါတယ်|ကျေးဇူး|thanks|thank you|ဟုတ်ကဲ့|ok|okay)[\s!.။]*$/.test(low))
+    return false;
+  if(/(ဆက်ပြော|ဆက်ရေး|ဆက်ရှင်း|အဲဒါ|အဲ့ဒါ|အဲဒီ|အဲ့ဒီ|ဒါဆို|ဒါကို|ဒီဟာ|ဘာလို့|ဘယ်လိုလုပ်ရမလဲ|နောက်တစ်ခု|ထပ်ရှင်း|ထပ်ပြော|ရော[?？\s]*$|continue|go on|what about|how about|and then|explain (that|it|more)|\bwhy\b)/.test(low))
+    return true;
+  return t.length <= 28 && /[?？]$/.test(t); /* e.g. "ဘယ်လောက်လဲ?" */
+}
+function freshStickyRoute(chat){
+  var s = chat && chat.routeSticky;
+  if(!isObj(s) || !ROUTE_TIERS[s.choice]) return null;
+  var ts = Number(s.ts) || 0;
+  if(!ts || Date.now() - ts > DECISION_STICKY_TTL_MS) return null;
+  return { choice:s.choice,
+           model:validModelName(s.model) ? s.model : ROUTE_TIERS[s.choice].model,
+           search:s.search === true, ts:ts };
+}
+function rememberStickyRoute(chat, choice, model, search){
+  if(!chat || !ROUTE_TIERS[choice]) return;
+  chat.routeSticky = { choice:choice, model:model, search:!!search, ts:Date.now() };
+}
+/* Decide web search from every signal we have, strongest first. A per-chat
+   explicit search-off (chat.grounding === false) always wins. Sticky search
+   only carries over when allowed (router down/unsure, or no search answer),
+   never against a confident "no search needed". */
+function resolveRouteSearch(chat, text, searchP, sticky, followUp, allowSticky){
+  var h = heuristicNeedsSearch(text);
+  var search = false, via = null;
+  if(searchP !== null && searchP !== undefined && searchP >= 0.7){
+    search = true; via = "decision";
+  } else if(h.strong){
+    search = true; via = "heuristic";
+  } else if(searchP !== null && searchP !== undefined && searchP >= 0.5 && h.any){
+    search = true; via = "decision+heuristic";
+  } else if(allowSticky && sticky && sticky.search && followUp){
+    search = true; via = "sticky";
+  }
+  if(chat && chat.grounding === false)
+    return { search:false, via:null, suppressed:search };
+  return { search:search, via:via, suppressed:false };
+}
+function routeSearchSuffix(s){
+  if(s.suppressed) return " · 🌐 ဒီ chat မှာ search ပိတ်ထားလို့ မဖွင့်ပါ";
+  if(!s.search) return "";
+  if(s.via === "sticky")
+    return " · 🌐 အရင် route အတိုင်း Web search ဖွင့်ထားပါတယ်";
+  if(s.via === "heuristic" || s.via === "decision+heuristic")
+    return " · 🌐 လက်ရှိအချက်အလက် လိုနိုင်လို့ Web search ဖွင့်ထားပါတယ် (search fallback)";
+  return " · 🌐 Web search ဖွင့်ထားပါတယ်";
+}
+/* Route used whenever the router cannot decide (failure, cooldown, low
+   confidence): a follow-up keeps the sticky tier, anything else uses the
+   Settings model; search still comes from the fallback signals above. */
+function routerFallbackRoute(chat, text, reason, searchP){
+  var sticky = freshStickyRoute(chat);
+  var followUp = isFollowUpMessage(text);
+  var s = resolveRouteSearch(chat, text, searchP, sticky, followUp, true);
+  var useSticky = !!(sticky && followUp);
+  var model = state.settings.model, choice = null;
+  if(useSticky){
+    choice = sticky.choice;
+    model = sticky.model;
+    if(chat.presetId === "adventure" && choice === "fast")
+      model = ROUTE_TIERS.standard.model;
+    rememberStickyRoute(chat, choice, model, s.search); /* keep the chain fresh */
+  }
+  return { model:model, search:s.search, choice:choice, sticky:useSticky,
+    note:reason +
+      (useSticky
+        ? " · follow-up မို့ အရင် route (" + model + ") ဆက်သုံးထားပါတယ်"
+        : " · ရွေးထားတဲ့ model (" + model + ") သုံးထားပါတယ်") +
+      routeSearchSuffix(s) };
+}
+/* Router input: latest message plus a short excerpt of the previous
+   exchange (never the full history), so follow-ups classify in context. */
+function decisionInput(chat, lastUser){
+  var current = (lastUser.quote
+      ? "Quoted: " + String(lastUser.quote).slice(0, 500) + "\n" : "") +
+    String(lastUser.text || "").slice(0, 2500);
+  var idx = chat.messages.indexOf(lastUser);
+  var priorUser = null, priorAssistant = null;
+  for(var i = idx - 1; i >= 0; i--){
+    var m = chat.messages[i];
+    if(!m || !m.text || m.error) continue;
+    if(!priorAssistant && m.role === "assistant") priorAssistant = m;
+    else if(m.role === "user"){ priorUser = m; break; }
+  }
+  if(!priorUser) return current.slice(0, 4000);
+  var parts = ["Previous user message: " + String(priorUser.text).slice(0, 700)];
+  if(priorAssistant)
+    parts.push("Previous assistant reply (excerpt): " +
+      String(priorAssistant.text).slice(0, 700));
+  parts.push("Latest user message: " + current);
+  return parts.join("\n\n").slice(0, 4000);
 }
 async function callDecision(key, text, gen){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -3607,46 +3779,61 @@ async function decisionRoute(chat, gen){
     }
   }
   if(!lastUser) return fallback;
-  var text = lastUser.text.slice(0, 4000);
+  var text = lastUser.text;
+  /* Failure cooldown: do not pay another timeout/quota hit on every message
+     while the router is known-broken; sticky/search fallbacks still apply. */
+  var coolingMs = decisionCooldownRemainingMs();
+  if(coolingMs > 0){
+    return routerFallbackRoute(chat, text,
+      "🧭 Decision 2 router cooldown ထဲမှာမို့ (" + formatCooldown(coolingMs) +
+      " ကျန်) router ကို မခေါ်ပါ", null);
+  }
+  var input = decisionInput(chat, lastUser);
   var parsed = null, lastErr = null;
-  for(var attempt = 0; attempt < getKeys().length; attempt++){
-    try{ parsed = await callDecision(getKey(), text, gen); break; }
+  var keyCount = Math.max(1, getKeys().length);
+  for(var attempt = 0; attempt < keyCount; attempt++){
+    try{ parsed = await callDecision(getKey(), input, gen); break; }
     catch(e){
       if(e && (e.stopped || e.discarded)) throw e;
       lastErr = e;
-      if(e && e.status === 429 && rotateKey()) continue; /* quota: next key */
+      /* Quota, or this key/project cannot use Decision 2: another key may. */
+      var rotatable = e && [429, 404, 401, 403].indexOf(e.status) !== -1;
+      if(rotatable && attempt < keyCount - 1 && rotateKey()) continue;
       break;
     }
   }
   if(!parsed){
+    var cooldownMs = noteDecisionFailure(lastErr);
     if(!decisionRouterWarned){
       decisionRouterWarned = true;
-      toast("🧭 Decision 2 router မရပါ — ရွေးထားတဲ့ model နဲ့ပဲ ဆက်ဖြေပါမယ်။ " +
+      toast("🧭 Decision 2 router မရပါ — " + formatCooldown(cooldownMs) +
+            " cooldown ထားပြီး ရွေးထားတဲ့ model / အရင် route နဲ့ ဆက်ဖြေပါမယ်။ " +
             "ဆက်တင် → Model မှာ router စမ်းလို့ရပါတယ်။");
     }
-    fallback.note = "🧭 Decision 2 router မရလို့ ရွေးထားတဲ့ model (" +
-      state.settings.model + ") သုံးထားပါတယ်" +
-      (lastErr && lastErr.message ? " — " + lastErr.message : "");
-    return fallback;
+    return routerFallbackRoute(chat, text,
+      "🧭 Decision 2 router မရပါ" +
+      (lastErr && lastErr.message
+        ? " (" + String(lastErr.message).slice(0, 160) + ")" : "") +
+      " — " + formatCooldown(cooldownMs) + " cooldown ထားပါတယ်", null);
   }
+  noteDecisionSuccess();
   var pct = Math.round(parsed.confidence * 100);
-  var search = parsed.searchP !== null && parsed.searchP >= 0.7;
   if(parsed.confidence < 0.4){
-    fallback.search = search;
-    fallback.choice = parsed.choice;
-    fallback.note = "🧭 Decision 2 မသေချာလို့ (" + pct + "%) ရွေးထားတဲ့ model (" +
-      state.settings.model + ") သုံးထားပါတယ်" +
-      (search ? " · 🌐 Web search ဖွင့်ထားပါတယ်" : "");
-    return fallback;
+    return routerFallbackRoute(chat, text,
+      "🧭 Decision 2 မသေချာပါ (" + pct + "%)", parsed.searchP);
   }
   var tier = ROUTE_TIERS[parsed.choice];
   var model = tier.model;
   /* Story chapters read badly on the lite tier: never downgrade adventure. */
   if(chat.presetId === "adventure" && parsed.choice === "fast")
     model = ROUTE_TIERS.standard.model;
-  return { model:model, search:search, choice:parsed.choice,
+  var sticky = freshStickyRoute(chat);
+  var s = resolveRouteSearch(chat, text, parsed.searchP, sticky,
+    isFollowUpMessage(text), parsed.searchP === null);
+  rememberStickyRoute(chat, parsed.choice, model, s.search);
+  return { model:model, search:s.search, choice:parsed.choice,
     note:"🧭 Decision 2 → " + model + " · " + tier.label + " (" + pct + "%)" +
-      (search ? " · 🌐 Web search ဖွင့်ထားပါတယ်" : "") };
+      routeSearchSuffix(s) };
 }
 
 async function streamReply(chat, assistantMsg, gen, systemOverride, attempt, route){
@@ -3691,8 +3878,11 @@ async function streamReply(chat, assistantMsg, gen, systemOverride, attempt, rou
   };
   var safetySettings = buildSafetySettings();
   if(safetySettings.length) body.safetySettings = safetySettings;
-  if(effectiveGrounding(chat) || (route && route.search))
-    body.tools = [{ google_search:{} }];
+  /* Search on when grounding or the router asks for it — but never against
+     a per-chat explicit search-off, and not after a search-tool fallback. */
+  var searchOn = !(route && route.noSearch) && chat.grounding !== false &&
+    (effectiveGrounding(chat) || !!(route && route.search));
+  if(searchOn) body.tools = [{ google_search:{} }];
 
   var connectTimer = setTimeout(function(){
     gen.stopReason = gen.stopReason || "timeout";
@@ -3741,16 +3931,37 @@ async function streamReply(chat, assistantMsg, gen, systemOverride, attempt, rou
       toast("🔑 Quota ပြည့်လို့ နောက် key နဲ့ လဲပြီး ပြန်စမ်းနေပါတယ်…");
       return streamReply(chat, assistantMsg, gen, systemOverride, (attempt || 0) + 1, route);
     }
-    /* Routed model unavailable (404) or Pro quota exhausted (429): retry once
-       with the model the user picked instead of failing the reply. */
+    /* Search fallback: this model/key rejects the google_search tool (400).
+       Retry once on the same model without search instead of failing. */
+    if(searchOn && route && !route.searchFellBack && resp.status === 400 &&
+       /google_search|grounding|search[ _-]?tool|tool[^.]*not supported|unsupported[^.]*tool/i.test(apiMsg)){
+      var noSearchRoute = { model:modelToUse, search:false, choice:route.choice,
+        sticky:route.sticky, fellBack:route.fellBack, noSearch:true,
+        searchFellBack:true,
+        note:(route.note ? route.note + " · " : "🧭 ") +
+          "🌐 Web search tool ကို ဒီ model က လက်မခံလို့ (400) search မပါဘဲ ပြန်စမ်းထားပါတယ်" };
+      gen.route = noSearchRoute;
+      assistantMsg.route = noSearchRoute.note;
+      toast("🌐 Web search မရလို့ search မပါဘဲ ပြန်စမ်းနေပါတယ်…");
+      return streamReply(chat, assistantMsg, gen, systemOverride, attempt, noSearchRoute);
+    }
+    /* Routed model unavailable (404), its quota exhausted (429, any tier,
+       after key rotation), or a server error (5xx): retry once with the
+       model the user picked, keeping search on, instead of failing. */
     if(route && !route.fellBack && route.model !== state.settings.model &&
-       (resp.status === 404 || (resp.status === 429 && route.choice === "deep"))){
+       (resp.status === 404 || resp.status === 429 || resp.status >= 500)){
       var fbRoute = { model:state.settings.model, search:route.search,
-        choice:route.choice, fellBack:true,
+        choice:route.choice, sticky:route.sticky, fellBack:true,
+        noSearch:route.noSearch, searchFellBack:route.searchFellBack,
         note:"🧭 Decision 2 ရွေးတဲ့ " + route.model + " မရလို့ (" + resp.status +
-          ") ရွေးထားတဲ့ model (" + state.settings.model + ") နဲ့ ပြန်စမ်းထားပါတယ်" };
+          ") ရွေးထားတဲ့ model (" + state.settings.model + ") နဲ့ ပြန်စမ်းထားပါတယ်" +
+          (route.search && !route.noSearch
+            ? " · 🌐 Web search ဆက်ဖွင့်ထားပါတယ်" : "") };
       gen.route = fbRoute;
       assistantMsg.route = fbRoute.note;
+      /* Do not keep pointing the sticky route at a model that just failed. */
+      if(chat.routeSticky && chat.routeSticky.model === route.model)
+        chat.routeSticky.model = state.settings.model;
       toast("🧭 " + route.model + " မရလို့ " + state.settings.model + " နဲ့ ပြန်စမ်းနေပါတယ်…");
       return streamReply(chat, assistantMsg, gen, systemOverride, attempt, fbRoute);
     }
@@ -6618,6 +6829,7 @@ function renderExtraKeys(){
       var ks = getKeys();
       ks.splice(+btn.getAttribute("data-del-key"), 1);
       setKeys(ks);
+      resetDecisionCooldown();
       try{ localStorage.setItem(LS_KEY_IDX, "0"); }catch(e){}
       clearModelCache();
       $("keyInput").value = ks[0] || "";
@@ -6960,7 +7172,7 @@ function createRoom(){
   var title = $("roomName").value.trim().slice(0, 60) || names.join(" + ");
   var chat = { id:uid(), title:title, presetId:"nova", kind:"room", memberIds:ids,
     system:"", initial:"👥", color:"linear-gradient(135deg,#0ea5e9,#10b981)",
-    pinned:false, archived:false, facts:[], autoMemory:false, grounding:null,
+    pinned:false, archived:false, facts:[], autoMemory:false, grounding:null, routeSticky:null,
     createdAt:Date.now(), updatedAt:Date.now(), contextTrimmed:0, chapter:0,
     messages:[{ role:"assistant", ts:Date.now(),
       text:"👥 **" + title + "** room စပါပြီ — " + names.join("၊ ") +
@@ -7933,6 +8145,7 @@ function initStudio(){
     }
     keys.push(key);
     setKeys(keys);
+    resetDecisionCooldown(); /* new key may reach the router */
     $("extraKeyInput").value = "";
     $("keyInput").value = keys[0];
     $("keyMaskedHint").textContent = maskedKeyHint();
@@ -8080,6 +8293,7 @@ document.addEventListener("DOMContentLoaded", function(){
       return;
     }
     setKeys([key].concat(getKeys().slice(1)));
+    resetDecisionCooldown(); /* new key may reach the router */
     try{ localStorage.setItem(LS_KEY_IDX, "0"); }catch(e){}
     clearModelCache();
     $("keyMaskedHint").textContent = maskedKeyHint();
@@ -8088,6 +8302,7 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   $("deleteKeyBtn").addEventListener("click", function(){
     setKeys([]);
+    resetDecisionCooldown();
     clearModelCache();
     $("keyInput").value = "";
     $("keyMaskedHint").textContent = maskedKeyHint();
@@ -8186,7 +8401,7 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   $("decisionRouterToggle").addEventListener("change", function(){
     state.settings.decisionRouter = this.checked;
-    decisionRouterWarned = false;
+    resetDecisionCooldown(); /* explicit toggle: try the router again */
     saveState(); renderHeader();
     toast(this.checked
       ? "🧭 Decision 2 router ဖွင့်ထားပါတယ် — မေးခွန်းအလိုက် model အလိုအလျောက် ရွေးပေးပါမယ်"
@@ -8195,11 +8410,16 @@ document.addEventListener("DOMContentLoaded", function(){
   $("testRouterBtn").addEventListener("click", async function(){
     var key = $("keyInput").value.trim() || getKey();
     if(!key){ setStatus("routerStatus", "Router စမ်းဖို့ API key အရင် ထည့်ပါ။", false); return; }
+    /* Manual test always runs, even during a failure cooldown. Only a
+       saved key's result arms/clears the cooldown — testing an unsaved
+       key must not poison routing for the key actually in use. */
+    var isSavedKey = key === getKey();
     this.disabled = true;
     setStatus("routerStatus", "Decision 2 ကို နမူနာမေးခွန်းနဲ့ စမ်းနေပါတယ်…", true);
     try{
       var parsed = await callDecision(key,
         "မြန်မာနိုင်ငံရဲ့ ဒီနေ့ ရွှေဈေး ဘယ်လောက်ရှိလဲ", null);
+      if(isSavedKey) noteDecisionSuccess();
       var tier = ROUTE_TIERS[parsed.choice];
       setStatus("routerStatus",
         "Decision 2 router အလုပ်လုပ်ပါတယ် ✓ နမူနာမေးခွန်း (ဒီနေ့ ရွှေဈေး) → " +
@@ -8209,9 +8429,15 @@ document.addEventListener("DOMContentLoaded", function(){
           ? " · Web search လိုနိုင်ခြေ " + Math.round(parsed.searchP * 100) + "%" : ""),
         true);
     }catch(e){
+      var cooldownNote = "";
+      if(isSavedKey)
+        cooldownNote = " " + formatCooldown(noteDecisionFailure(e)) +
+          " cooldown ထားလိုက်ပါတယ် — အဲဒီအတွင်း router ကို ထပ်မခေါ်ဘဲ" +
+          " အရင် route / ရွေးထားတဲ့ model နဲ့ ဖြေပါမယ်။";
       setStatus("routerStatus",
         "Decision 2 router စမ်းလို့ မရပါ — " + (e && e.message || e) +
-        " Router ဖွင့်ထားလည်း အဖြေတွေက ရွေးထားတဲ့ model နဲ့ ဆက်လာပါမယ်။", false);
+        cooldownNote +
+        " Router ဖွင့်ထားလည်း အဖြေတွေက ဆက်လာပါမယ်။", false);
     }finally{ this.disabled = false; }
   });
   $("themeSelect").addEventListener("change", function(){
