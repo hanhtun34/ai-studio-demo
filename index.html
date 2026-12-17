@@ -348,6 +348,7 @@ a{color:var(--accent2)}
 @media(min-width:700px){.overlay{align-items:center;padding:22px}.sheet{border-radius:22px}}
 .sheet h2{margin:0 0 4px;font-size:19px}
 .sheet .sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+#modalBody{white-space:pre-line;line-height:1.75}
 .field{margin-bottom:16px}
 .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
 .field .hint{color:var(--faint);font-size:12.5px;margin-top:5px;line-height:1.65}
@@ -1946,7 +1947,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
               <button class="btn" id="accountSignUpBtn" type="button">✨ Account အသစ် ဖွင့်ရန်</button>
               <button class="btn" id="accountForgotBtn" type="button">Password မေ့သွားလား</button>
             </div>
-            <p class="hint">Account အသစ်ဖွင့်ပြီးတာနဲ့ တန်းဝင်လို့ရပါတယ် — email အတည်ပြုစာ စောင့်စရာ မလိုပါ။ Password မေ့ရင် “Password မေ့သွားလား” ကနေ email နဲ့ ပြန်သတ်မှတ်လို့ရပါတယ်။</p>
+            <p class="hint">Account အသစ်ဖွင့်ရင် ပုံမှန်အားဖြင့် တန်းဝင်လို့ရပေမယ့် server setting ပေါ် မူတည်ပြီး email အတည်ပြုလင့်ခ်ကို နှိပ်ပြီးမှ ဝင်လို့ရတာလည်း ဖြစ်နိုင်ပါတယ် — “အတည်ပြုစာ ပို့လိုက်ပါပြီ” လို့ ပြရင် inbox (spam အပါအဝင်) ကို စစ်ပြီး လင့်ခ်ကို နှိပ်ပါ။ Password မေ့ရင် “Password မေ့သွားလား” ကနေ email နဲ့ ပြန်သတ်မှတ်လို့ရပါတယ်။</p>
           </div>
 
           <div id="accountLoggedIn" hidden>
@@ -2048,7 +2049,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
                 <div class="btn-row">
                   <button class="btn danger" id="esyncDisableBtn" type="button">🗑 Encrypted Sync ပိတ်ပြီး plaintext ပြန်ပြောင်းရန်</button>
                 </div>
-                <p class="hint">Passphrase မေ့သွားရင် အရင် Lock လုပ်ပြီး “Passphrase မေ့သွားပြီ” ကို သုံးပါ — cloud encrypted copy ကို ဖျက်ပြီး အသစ်စရပါမယ်။</p>
+                <p class="hint">Passphrase မေ့သွားရင် အရင် Lock လုပ်ပြီး “Passphrase မေ့သွားပြီ” ကို သုံးပါ — cloud ထဲက encrypted data တစ်ခုလုံး (chat၊ character၊ prompt၊ ဆက်တင်၊ ဂိမ်း၊ profile အကုန်) ကို ဖျက်ပြီး အသစ်စရမှာမို့ အရင် Backup ထုတ်ထားပါ။</p>
               </div>
               <p class="status-line" id="esyncStatus" role="status"></p>
             </div>
@@ -2457,6 +2458,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
     </div>
     <div class="btn-row">
       <span class="spacer"></span>
+      <button class="btn" id="modalAlt" type="button" hidden></button>
       <button class="btn" id="modalCancel" type="button">မလုပ်တော့ဘူး</button>
       <button class="btn primary" id="modalOk" type="button">လုပ်မယ်</button>
     </div>
@@ -6499,6 +6501,7 @@ function trapTab(e){
 
 /* ---------- modal ---------- */
 var modalOnOk = null;
+var modalOnAlt = null;
 var modalMultiline = false;
 function openModal(opts){
   $("modalTitle").textContent = opts.title;
@@ -6516,13 +6519,28 @@ function openModal(opts){
   ok.textContent = opts.ok || "လုပ်မယ်";
   ok.className = "btn " + (opts.danger ? "danger" : "primary");
   modalOnOk = opts.onOk;
-  openOverlay("modalOverlay",
-    opts.input != null ? (modalMultiline ? $("modalTextarea") : $("modalInput")) : ok);
+  /* Optional third choice (e.g. replace / add-as-new / skip) and a
+     custom cancel label. Hidden again on every open without them. */
+  var alt = $("modalAlt");
+  alt.hidden = !opts.alt;
+  alt.textContent = opts.alt || "";
+  alt.className = "btn" + (opts.altDanger ? " danger" : "");
+  modalOnAlt = opts.onAlt || null;
+  $("modalCancel").textContent = opts.cancel || "မလုပ်တော့ဘူး";
+  var focusEl = ok;
+  if(opts.input != null)
+    focusEl = modalMultiline ? $("modalTextarea") : $("modalInput");
+  else if(opts.focus === "cancel") focusEl = $("modalCancel");
+  else if(opts.focus === "alt" && opts.alt) focusEl = alt;
+  openOverlay("modalOverlay", focusEl);
 }
 function closeModal(){
   closeOverlay("modalOverlay");
   modalOnOk = null;
+  modalOnAlt = null;
   modalMultiline = false;
+  $("modalAlt").hidden = true;
+  $("modalCancel").textContent = "မလုပ်တော့ဘူး";
   $("modalInput").value = "";
   $("modalTextarea").value = "";
 }
@@ -7115,6 +7133,16 @@ function charFromCardData(data){
     updatedAt:Date.now()
   };
 }
+function charNameKey(name){
+  return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+function finishCharImport(c, replaced){
+  saveState(); renderPresets(); renderCharList(); renderAll();
+  setStatus("charStatus", replaced
+    ? "Character “" + c.name + "” ကို card အသစ်နဲ့ အစားထိုးပြီးပါပြီ ✓"
+    : "Character “" + c.name + "” ထည့်ပြီးပါပြီ ✓ Chat စလို့ရပါပြီ။", true);
+  toast(replaced ? "Character အစားထိုးပြီးပါပြီ ✓" : "Character ထည့်ပြီးပါပြီ ✓");
+}
 function importCharFile(file){
   if(file.size > 5 * 1024 * 1024){
     setStatus("charStatus", "ဖိုင် အရမ်းကြီးပါတယ် (၅ MB ကျော်)။", false); return;
@@ -7134,10 +7162,72 @@ function importCharFile(file){
       setStatus("charStatus", "ဒီဖိုင်ထဲမှာ character card data မတွေ့ပါ — JSON card ဒါမှမဟုတ် ဒီ app က ထုတ်တဲ့ PNG card ဖြစ်ရပါမယ်။", false);
       return;
     }
-    state.characters.push(c);
-    saveState(); renderPresets(); renderCharList();
-    setStatus("charStatus", "Character “" + c.name + "” ထည့်ပြီးပါပြီ ✓ Chat စလို့ရပါပြီ။", true);
-    toast("Character ထည့်ပြီးပါပြီ ✓");
+    /* Duplicate guard: re-importing the same card used to silently
+       create another same-name character. Ask instead. */
+    var key = charNameKey(c.name);
+    var sameCustom = state.characters.filter(function(x){
+      return charNameKey(x.name) === key;
+    });
+    var samePreset = PRESETS.some(function(x){
+      return charNameKey(x.name) === key;
+    });
+    if(!sameCustom.length && !samePreset){
+      state.characters.push(c);
+      finishCharImport(c, false);
+      return;
+    }
+    if(!sameCustom.length){
+      openModal({
+        title:"အမည်တူ character ရှိပြီးသားပါ",
+        body:"“" + c.name + "” ဆိုတဲ့ အမည်နဲ့ app ထဲမှာ character ရှိပြီးသားပါ (ဒီ character ကို အစားထိုးလို့ မရပါ)။\n" +
+          "အသစ်တစ်ခု ထပ်ထည့်ရင် အမည်တူ character နှစ်ခု ဖြစ်သွားပါမယ်။",
+        ok:"အသစ်အဖြစ် ထပ်ထည့်မယ်", cancel:"ကျော်မယ် (မထည့်ဘူး)",
+        focus:"cancel",
+        onOk:function(){
+          state.characters.push(c);
+          finishCharImport(c, false);
+        }
+      });
+      return;
+    }
+    var target = sameCustom.slice().sort(function(a, b){
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    })[0];
+    var identical = target.system === c.system &&
+      (target.desc || "") === (c.desc || "") &&
+      (target.greeting || "") === (c.greeting || "") &&
+      target.initial === c.initial && target.color === c.color;
+    openModal({
+      title:"အမည်တူ character ရှိပြီးသားပါ",
+      body:"“" + c.name + "” ဆိုတဲ့ အမည်နဲ့ character " + sameCustom.length +
+        " ခု ရှိပြီးသားပါ။" +
+        (identical
+          ? "\nဒီ card က ရှိပြီးသား character နဲ့ အထဲက အကြောင်းအရာပါ လုံးဝတူနေပါတယ် — ထပ်ထည့်ရင် duplicate ဖြစ်သွားပါမယ်။"
+          : "\nဒီ card ရဲ့ အကြောင်းအရာက ရှိပြီးသားနဲ့ မတူပါ။") +
+        "\n• အစားထိုးမယ် — နောက်ဆုံး ပြင်ထားတဲ့ အမည်တူ character ကို ဒီ card နဲ့ အစားထိုးပါမယ် (chat/room ချိတ်ဆက်မှု ဆက်ရှိပါမယ်)" +
+        (sameCustom.length > 1 ? "၊ ကျန်တဲ့ အမည်တူတွေကတော့ ဆက်ရှိပါမယ်" : "") +
+        "။\n• ထပ်ထည့်မယ် — အမည်တူ character အသစ် တစ်ခု ထပ်ဖြစ်ပါမယ်။\n• ကျော်မယ် — ဘာမှ မပြောင်းပါ။",
+      ok:"အစားထိုးမယ်", alt:"အသစ်အဖြစ် ထပ်ထည့်မယ်",
+      cancel:"ကျော်မယ် (မထည့်ဘူး)", focus:"cancel",
+      onOk:function(){
+        /* Keep the existing id so chats/rooms stay linked. */
+        target.name = c.name; target.desc = c.desc;
+        target.initial = c.initial; target.color = c.color;
+        target.system = c.system; target.greeting = c.greeting;
+        target.updatedAt = Date.now();
+        state.chats.forEach(function(chat){
+          if(chat.presetId === target.id){
+            chat.system = target.system; chat.initial = target.initial;
+            chat.color = target.color;
+          }
+        });
+        finishCharImport(target, true);
+      },
+      onAlt:function(){
+        state.characters.push(c);
+        finishCharImport(c, false);
+      }
+    });
   }).catch(function(){
     setStatus("charStatus", "ဖိုင် ဖတ်လို့ မရပါ။", false);
   });
@@ -8229,6 +8319,11 @@ document.addEventListener("DOMContentLoaded", function(){
     if(e.target === this) closeModal();
   });
   $("modalCancel").addEventListener("click", closeModal);
+  $("modalAlt").addEventListener("click", function(){
+    var fn = modalOnAlt;
+    closeModal();
+    if(fn) fn();
+  });
   $("modalOk").addEventListener("click", function(){
     var fn = modalOnOk,
         val = modalMultiline ? $("modalTextarea").value : $("modalInput").value;
@@ -10088,7 +10183,7 @@ function syncRenderAccount(){
   if(logged){
     $("accountEmail").textContent = (syncSession.user && syncSession.user.email) || "";
     $("accountSyncInfo").textContent = syncMeta.paused
-      ? "⏸ Cloud data ဖျက်ထားလို့ auto-sync ရပ်ထားပါတယ် — ပြန်စချင်ရင် “အခု sync လုပ်ရန်” နှိပ်ပါ။"
+      ? "⏸ Cloud data ဖျက်/reset လုပ်ထားလို့ auto-sync ရပ်ထားပါတယ် — plaintext နဲ့ ပြန်စချင်ရင် “အခု sync လုပ်ရန်” နှိပ်ပါ၊ encrypted နဲ့ ပြန်စချင်ရင် အောက်မှာ passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်ပါ။"
       : "☁️ နောက်ဆုံး sync: " + syncTimeText(syncMeta.lastSyncedAt) +
         " · chat၊ character၊ room၊ prompt၊ မှတ်ဉာဏ်၊ profile/badge၊ ဂိမ်း level နဲ့ ဆက်တင်တွေ sync ဖြစ်ပါတယ် (" +
         (esyncEnabled || esyncPending
@@ -10626,8 +10721,8 @@ function syncSignUp(){
       syncSetStatus("ဒီ email နဲ့ account ရှိပြီးသားပါ — “ဝင်ရန်” နဲ့ ဝင်ပါ။", "err");
       return;
     }
-    syncSetStatus("📧 အတည်ပြုစာ ပို့လိုက်ပါပြီ — " + cred.email +
-      " ရဲ့ inbox (spam အပါအဝင်) ထဲက လင့်ခ်ကို နှိပ်ပြီး ပြန်လာဝင်ပါ။ အတည်ပြုပြီးမှ ဝင်လို့ရပါမယ်။", "ok");
+    syncSetStatus("📧 Server setting ကြောင့် email အတည်ပြုဖို့ လိုပါတယ် — အတည်ပြုစာကို " + cred.email +
+      " ဆီ ပို့လိုက်ပါပြီ။ Inbox (spam အပါအဝင်) ထဲက လင့်ခ်ကို နှိပ်ပြီး ပြန်လာဝင်ပါ။ အတည်ပြုပြီးမှ ဝင်လို့ရပါမယ်။", "ok");
   }).catch(function(){
     syncBusyButtons(false);
     syncSetStatus("⚠️ အင်တာနက် မရပါ — connection စစ်ပြီး ထပ်ကြိုးစားပါ။", "err");
@@ -10686,8 +10781,8 @@ function syncSignOut(){
 function syncDeleteCloud(){
   openModal({
     title:"Cloud data ဖျက်မလား?",
-    body:"Cloud မှာ သိမ်းထားတဲ့ chat history၊ character၊ profile/badge၊ ဂိမ်း level၊ encrypted sync data နဲ့ encrypted API key တွေ အကုန် ဖျက်ပါမယ်။ ဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ် (Encrypted Sync ဖွင့်ထားရင် encrypted ပုံစံနဲ့ပဲ ပြန်တင်ပါမယ်)။",
-    ok:"Cloud က ဖျက်မယ်", danger:true,
+    body:"Cloud row တစ်ခုလုံးကို ဖျက်ပါမယ် — အဲဒီထဲမှာ chat history၊ character/room၊ prompt၊ မှတ်ဉာဏ်၊ ဆက်တင်၊ profile/badge၊ ဂိမ်း level၊ encrypted sync data နဲ့ encrypted API key copy အကုန် ပါပါတယ်။ တခြား device မှာပဲ ရှိပြီး ဒီ device မှာ မရှိတဲ့ data ဆိုရင် ပြန်ယူလို့ မရတော့ပါ။\nဒီ device ထဲက data က မပျက်ပါဘူး။ ဖျက်ပြီးရင် auto-sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” နှိပ်မှ ပြန်တင်ပါမယ် (Encrypted Sync ဖွင့်ထားရင် encrypted ပုံစံနဲ့ပဲ ပြန်တင်ပါမယ်)။",
+    ok:"Cloud data အကုန် ဖျက်မယ်", danger:true, focus:"cancel",
     onOk:function(){
       syncEnsureToken().then(function(token){
         return sbFetch("/rest/v1/user_data?user_id=eq." +
@@ -11758,33 +11853,71 @@ function esyncForgot(){
   if(esyncBusy) return;
   if(syncBusy){ esyncSetStatus("Sync လုပ်နေတုန်းမို့ ခဏစောင့်ပြီး ထပ်နှိပ်ပါ။", "err"); return; }
   openModal({
-    title:"Passphrase မေ့သွားပြီလား?",
-    body:"Cloud ထဲက encrypted data ကို passphrase မရှိဘဲ ပြန်ယူလို့ မရပါ။ ဆက်လုပ်ရင် cloud ထဲက encrypted copy ကို ဖျက်ပါမယ် — ဒီ device ထဲက data က ဆက်ရှိပြီး တခြား device မှာပဲ ရှိတဲ့ data ကတော့ ပျောက်ပါမယ်။ ဖျက်ပြီးရင် sync ရပ်ထားပြီး “အခု sync လုပ်ရန်” (plaintext) ဒါမှမဟုတ် passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်တာကို ကိုယ်တိုင် ရွေးရပါမယ်။",
-    ok:"Cloud encrypted copy ဖျက်မယ်", danger:true,
-    onOk:function(){ esyncForgotConfirmed(); }
+    title:"⚠️ Encrypted Sync reset လုပ်မလား?",
+    body:"Cloud ထဲက encrypted data ကို passphrase မရှိဘဲ ပြန်ယူလို့ မရပါ။\n" +
+      "အရေးကြီးတာ — cloud မှာ row တစ်ခုတည်းပဲ ရှိပြီး အဲဒီထဲမှာ chat history၊ character/room၊ prompt၊ မှတ်ဉာဏ်၊ ဆက်တင်၊ ဂိမ်း level၊ profile/badge နဲ့ encrypted API key copy အကုန်လုံးကို encrypted ပုံစံတစ်ခုတည်းအဖြစ် သိမ်းထားတာပါ။ ဒါကြောင့် reset လုပ်ရင် အဲဒီ encrypted data တစ်ခုလုံး ပျက်ပါမယ် — တစ်ခုချင်း ရွေးဖျက်လို့ မရပါ။\n" +
+      "• ဒီ device ထဲက data ကတော့ မပျက်ပါ။\n" +
+      "• ဒီ device မှာ မရှိဘဲ cloud encrypted ထဲမှာပဲ ရှိတဲ့ data (တခြား device က တင်ထားတာတွေ) အကုန် ပျောက်ပြီး ပြန်ယူလို့ မရတော့ပါ။\n" +
+      "• Reset ပြီးရင် sync ရပ်ထားပါမယ် — “အခု sync လုပ်ရန်” (plaintext) ဒါမှမဟုတ် passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်တာကို ကိုယ်တိုင် ရွေးရပါမယ်။ တခြား device တွေ ပြန်ဖွင့်ရင်လည်း Encrypted Sync ပိတ်သွားပြီး အဲဒီ device ရဲ့ local data က plaintext sync ပြန်ဖြစ်နိုင်ပါတယ်။\n" +
+      "မလုပ်ခင် Backup အရင် ထုတ်ထားတာ အကောင်းဆုံးပါ။",
+    ok:"Encrypted cloud data အကုန် ဖျက်ပြီး reset လုပ်မယ်", danger:true,
+    alt:"⬇ အရင် Backup ထုတ်မယ်", cancel:"မလုပ်တော့ဘူး", focus:"cancel",
+    onOk:function(){ esyncForgotConfirmed(); },
+    onAlt:function(){ doExportBackup(); esyncForgot(); }
   });
 }
 async function esyncForgotConfirmed(){
   if(esyncBusy || syncBusy || !syncSession) return;
   esyncBusy = true; syncBusy = true; esyncRender();
-  esyncSetStatus("Cloud encrypted copy ကို ဖျက်နေပါတယ်…", "busy");
+  esyncSetStatus("Cloud ထဲက data ပုံစံကို အရင် စစ်နေပါတယ်…", "busy");
+  var userId = syncSession.user.id;
   try{
     var token = await syncEnsureToken();
-    var r = await sbFetch("/rest/v1/user_data?user_id=eq." +
-      encodeURIComponent(syncSession.user.id),
-      { method:"DELETE", token:token, prefer:"return=minimal" });
-    if(r.status === 401) throw { auth:true };
-    if(!r.ok) throw { http:r.status, data:r.data };
-    esyncDeletedAt = Date.now();
+    var cloud = await esyncPullCloud(token, userId);
+    /* Safety gate: only an encrypted envelope (or no row at all) may
+       be reset. A plaintext row holds readable chats/settings/etc. —
+       deleting it here would wipe far more than the modal promised,
+       so refuse and change nothing. */
+    if(cloud && !esyncIsEnvelope(cloud)){
+      esyncSetStatus("⚠️ Cloud ထဲက data က encrypted မဟုတ်ဘဲ plaintext ဖြစ်နေလို့ reset မလုပ်ဘဲ ရပ်ထားပါတယ် — ဘာမှ မဖျက်ထားပါ။ “အခု sync လုပ်ရန်” နှိပ်ပြီး sync အရင် လုပ်ပါ၊ Encrypted Sync ပိတ်ချင်ရင် passphrase နဲ့ unlock လုပ်ပြီး ပိတ်ပါ။", "err");
+      return;
+    }
+    var envAt = 0;
+    if(cloud){
+      var env = sanitizeEsyncEnvelope(cloud);
+      envAt = env ? env.updatedAt
+                  : cleanTs(cloud.envelope && cloud.envelope.updatedAt, 0);
+    }
+    /* Replace ONLY the envelope with an empty tombstone marker
+       instead of deleting the whole user_data row: no plaintext is
+       uploaded, the tombstone tells other devices encryption was
+       reset, and the local encrypted-API-key mirror (separate
+       passphrase) is preserved for the next sync. */
+    var tombstoneAt = Math.max(Date.now(), envAt + 1);
+    var marker = { app:"ai-studio-demo", version:4, updatedAt:tombstoneAt,
+      profileUpdatedAt:0, chats:[], activeId:"nova",
+      settings:defaultSettings(), characters:[], prompts:[],
+      deleted:{ chats:{}, characters:{}, prompts:{} },
+      encKeys:null, encKeysDeletedAt:0,
+      encSyncDeletedAt:tombstoneAt,
+      games:cleanGameScores(null), profile:sanitizeProfile(null) };
+    esyncSetStatus("Cloud encrypted data ကို ဖျက်နေပါတယ်…", "busy");
+    await esyncPushCloud(token, userId, marker);
+    var back = await esyncPullCloud(token, userId);
+    if(!back || esyncIsEnvelope(back) ||
+       cleanTs(back.encSyncDeletedAt, 0) <
+         Math.min(tombstoneAt, Date.now() + 86400000))
+      throw new Error("verify-failed");
+    esyncDeletedAt = tombstoneAt;
     esyncClearLocal(true);
-    encBlob = null; encStale = false;
-    encDerivedKey = null; encDerivedSalt = "";
-    encDeletedAt = Date.now(); encSaveLocal();
+    syncLastHash = "";
     syncMeta.paused = true; syncMeta.lastSyncedAt = 0; syncSaveMeta();
-    esyncSetStatus("🗑 Cloud encrypted copy ဖျက်ပြီးပါပြီ — local data က ဆက်ရှိပါတယ်။ အခု “အခု sync လုပ်ရန်” နဲ့ plaintext တင်မလား၊ passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်မလား ရွေးပါ။", "ok");
-    toast("Cloud encrypted copy ဖျက်ပြီးပါပြီ");
+    esyncSetStatus("🗑 Encrypted cloud data (chat၊ character၊ prompt၊ ဆက်တင်၊ ဂိမ်း၊ profile အကုန်) ဖျက်ပြီးပါပြီ — ဒီ device ထဲက local data က ဆက်ရှိပါတယ်" +
+      (encBlob ? "၊ encrypted API key copy ကလည်း သူ့ passphrase သီးသန့်နဲ့ ဆက်ရှိပါတယ်" : "") +
+      "။ အခု “အခု sync လုပ်ရန်” နဲ့ plaintext တင်မလား၊ passphrase အသစ်နဲ့ Encrypted Sync ပြန်ဖွင့်မလား ရွေးပါ။", "ok");
+    toast("Encrypted Sync reset ပြီးပါပြီ");
   }catch(e){
-    esyncActionError(e, "Cloud copy ဖျက်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။");
+    esyncActionError(e, "Reset လုပ်လို့ မရပါ — အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။ Cloud data ကို မပြောင်းထားပါ။");
   }finally{ esyncBusy = false; syncBusy = false; esyncRender(); syncRenderAccount();
     if(syncPending){ syncPending = false; syncSchedule(); } }
 }
