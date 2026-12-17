@@ -1522,6 +1522,45 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
 .member-check .avatar{border-radius:12px;width:40px;height:40px;flex-basis:40px}
 .tool-btn{white-space:nowrap}
 
+
+/* v3.6 — free-games first, sidebar search on top, 5-item bottom nav,
+   gentle streak options, labelled topbar icons, compact games head */
+.games-cta.primary-cta{background:linear-gradient(120deg,var(--accent),#5b8cff);
+  border-color:transparent;color:#fff;margin-top:16px;min-height:76px}
+.games-cta.primary-cta .games-cta-meta b{font-size:17px;color:#fff}
+.games-cta.primary-cta .games-cta-meta small{color:rgba(255,255,255,.88)}
+.games-cta.primary-cta .games-cta-chev{color:#fff}
+.side-label-btn{display:flex;align-items:center;justify-content:space-between;width:100%;
+  text-align:left;min-height:44px;background:none;border:0;cursor:pointer}
+.side-label-btn .side-chev{font-size:15px;color:var(--faint);transition:transform .16s var(--ease)}
+.side-label-btn[aria-expanded="false"] .side-chev{transform:rotate(-90deg)}
+.side-foot{background:var(--bg2)}
+.icon-btn .ic-lb{display:none}
+#moreSheetScrim{position:fixed;inset:0;background:rgba(4,6,12,.55);z-index:80}
+#moreSheet{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--bottom-pad));z-index:81;
+  background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:14px 16px;
+  box-shadow:var(--shadow-2)}
+.streak-opts{margin-top:16px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:var(--r-m);padding:14px 16px}
+.streak-opts h3{margin:0 0 4px;font-size:15px}
+.streak-opts p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.7}
+.streak-opts .btn-row{margin-bottom:8px}
+.streak-opts .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+@media(max-width:820px){
+  #bottomNav .nav-lb{font-size:11px}
+  .icon-btn.has-lb{width:auto;min-width:44px;padding:4px 6px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:0}
+  .icon-btn.has-lb svg{width:19px;height:19px}
+  .icon-btn .ic-lb{display:block;font-size:10px;font-weight:700;line-height:1.5}
+  .games-wrap{display:flex;flex-direction:column}
+  .games-head{order:1}.game-tabs{order:2}.game-panel{order:3}.games-progress{order:4}
+  .games-head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;margin-bottom:10px}
+  .game-tabs{margin:12px 0 12px}
+  #gamesProgressChips{display:none}
+  .games-progress{margin-top:14px;padding:12px 14px}
+}
+@media(max-width:380px){#bottomNav .nav-lb{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -1549,10 +1588,11 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
       <button class="tool-btn" type="button" data-open-tool="chars"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8L19 15.5Z"/></svg></span>Character</button>
       <button class="tool-btn" type="button" id="openRoomBtn"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.6 15.3c1.6.7 2.6 2.2 3 4.2"/></svg></span>Room အသစ်</button>
     </div>
-    <div class="side-label">CHARACTER များ</div>
-    <div id="presetList" style="padding:0 10px"></div>
     <div class="side-label">CHAT များ</div>
     <div class="side-search"><input id="chatSearch" type="search" placeholder="Chat ရှာရန်…" aria-label="Chat ရှာရန်"></div>
+    <button class="side-label side-label-btn" id="presetToggle" type="button"
+      aria-expanded="true" aria-controls="presetList"><span>CHARACTER များ</span><span class="side-chev" aria-hidden="true">▾</span></button>
+    <div id="presetList" style="padding:0 10px"></div>
     <button class="archive-toggle" id="archiveToggle" type="button" hidden></button>
     <nav id="chatList" aria-label="သိမ်းထားသော chat များ"></nav>
     <div class="side-foot">
@@ -1577,10 +1617,10 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
       <span id="topAvatar" aria-hidden="true">✦</span>
       <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
       <span class="model-chip" id="modelChip"></span>
-      <button class="icon-btn" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></svg></button>
-      <button class="icon-btn" id="exportChatBtn" type="button" aria-label="ဒီ chat ကို .md ဖိုင် ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4.5 19.5h15"/></svg></button>
-      <button class="icon-btn" id="clearChatBtn" type="button" aria-label="ဒီ chat က စာတွေ ရှင်းရန်" title="စာတွေ ရှင်းရန်">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+      <button class="icon-btn has-lb" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></svg><span class="ic-lb" aria-hidden="true">Web</span></button>
+      <button class="icon-btn has-lb" id="exportChatBtn" type="button" aria-label="ဒီ chat ကို .md ဖိုင် ထုတ်ရန်" title="Chat ထုတ်ရန် (.md)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4.5 19.5h15"/></svg><span class="ic-lb" aria-hidden="true">ထုတ်ရန်</span></button>
+      <button class="icon-btn has-lb" id="clearChatBtn" type="button" aria-label="ဒီ chat က စာတွေ ရှင်းရန်" title="စာတွေ ရှင်းရန်">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg><span class="ic-lb" aria-hidden="true">ရှင်းရန်</span>
       </button>
     </header>
 
@@ -1591,7 +1631,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
       <div class="games-wrap">
         <div class="games-head">
           <h2>ဂိမ်းများ</h2>
-          <p>Key မလိုတဲ့ mini game ၄ ခုနဲ့ ကိုယ့် key နဲ့ ဆော့ရတဲ့ <b>AI Quiz Master</b> — Level အဆုံးမရှိ (∞)၊ တစ်ဆင့်ပြီးမှ နောက်တစ်ဆင့် ပွင့်ပါတယ်။ တိုးတက်မှုကို သိမ်းထားလို့ ရောက်တဲ့နေရာက ဆက်ဆော့လို့ရပါတယ်။</p>
+          <p>Key မလိုတဲ့ mini game ၄ ခုကို အလကား ဆော့နိုင်ပါတယ်။ ကိုယ့် key ရှိရင် <b>AI Quiz Master</b> လည်း ရပါတယ်။ ခဏပဲ ဆော့ဆော့၊ ကိုယ့်အရှိန်နဲ့ကိုယ် ဆော့ပါ — တိုးတက်မှုကို သိမ်းထားပါတယ်။</p>
           <div class="btn-row">
             <button class="btn" id="backToChatBtn" type="button">💬 Chat သို့ ပြန်ရန်</button>
             <button class="btn primary" id="startAdventureBtn" type="button">⚔️ AI ဇာတ်လမ်း စွန့်စားခန်း စရန်</button>
@@ -1600,7 +1640,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
         </div>
         <div class="games-progress" aria-label="ဂိမ်း အဆင့် တိုးတက်မှု">
           <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <b>🏆 အဆင့် တိုးတက်မှု</b><span id="gamesProgressText">စုစုပေါင်း အဆင့် 0 ခု ပြီးပါပြီ (အဆုံးမရှိ ∞)</span>
+            <b>🏆 အဆင့် တိုးတက်မှု</b><span id="gamesProgressText">စုစုပေါင်း အဆင့် 0 ခု ပြီးပါပြီ</span>
           </div>
           <div class="progress-track" role="progressbar" id="gamesProgressBar" aria-label="ပြီးစီးသော အဆင့်များ"
                aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress-fill" id="gamesProgressFill"></div></div>
@@ -1686,7 +1726,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
 
         <div class="game-panel" data-game-panel="aiquiz" hidden>
           <h3>🤖 AI Quiz Master</h3>
-          <p class="how">Gemini AI က မေးခွန်းအသစ်တွေ အဆုံးမရှိ ထုတ်ပေးတဲ့ ဉာဏ်စမ်းဂိမ်းပါ။
+          <p class="how">Gemini AI က မေးခွန်းအသစ်တွေ ထုတ်ပေးတဲ့ ဉာဏ်စမ်းဂိမ်းပါ။
           နယ်ပယ်နဲ့ အခက်အခဲ (Low / Medium / Hard) ရွေးပြီး ဆော့ပါ — Level တစ်ခုမှာ မေးခွန်း ၅ ခု ဖြေရပြီး
           Low/Medium ဆိုရင် ၄ ခု၊ Hard ဆိုရင် ၃ ခု အနည်းဆုံး မှန်မှ နောက် level ပွင့်ပါမယ်။
           Level တိုးတက်မှုက အခက်အခဲ သုံးခုလုံး ပေါင်းထားတဲ့ လမ်းကြောင်းတစ်ခုတည်းဖြစ်ပြီး
@@ -1867,7 +1907,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
         <div class="games-head">
           <h2>Profile</h2>
           <p>ဂိမ်း level တွေ ပြီးတိုင်း XP ရပြီး Player Level တက်ပါမယ်။ Level ၁၀ ခုတိုင်းမှာ
-          badge အသစ် ရပါမယ် — ကြေး၊ ငွေ၊ ရွှေ၊ စိန် အဆင့်ဆင့် အဆုံးမရှိ တက်သွားပါမယ်။</p>
+          badge အသစ် ရပါမယ် — ကြေး၊ ငွေ၊ ရွှေ၊ စိန် အဆင့်ဆင့် တက်သွားပါမယ်။ ကိုယ့်အရှိန်နဲ့ကိုယ် ဆော့ပါ။</p>
           <div class="btn-row">
             <button class="btn" id="profileBackBtn" type="button">💬 Chat သို့ ပြန်ရန်</button>
             <button class="btn" id="profileGamesBtn" type="button">🎮 ဂိမ်းများ ဆော့ရန်</button>
@@ -1891,6 +1931,21 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
             </div>
           </div>
           <div class="profile-stats" id="profileStats"></div>
+          <div class="streak-opts" aria-label="Streak နှင့် ပန်းတိုင် ရွေးချယ်ရန်">
+            <h3>🔥 Streak နဲ့ ကိုယ့်ပန်းတိုင်</h3>
+            <p id="streakOptText">Streak က အားပေးဖို့ပဲ ဖြစ်ပါတယ် — မဖြစ်မနေ မဟုတ်ပါ။ အနားယူရက် ထည့်ထားရင် streak မပြတ်ဘဲ အကောင်းဆုံး streak လည်း မပျောက်ပါ။</p>
+            <div class="btn-row">
+              <button class="btn small" id="streakToggleBtn" type="button" aria-pressed="true">Streak ပြရန်: ဖွင့်ထား</button>
+              <button class="btn small" id="restDayBtn" type="button">🌿 ဒီနေ့ အနားယူရက် မှတ်ရန်</button>
+            </div>
+            <p style="margin-bottom:8px">တစ်ခါဆော့ရင် ပန်းတိုင် (ကိုယ်တိုင် သတ်မှတ်ရန်):</p>
+            <div class="btn-row" role="group" aria-label="ပန်းတိုင် ရွေးရန်">
+              <button class="btn small" type="button" data-goal="1">၅ မိနစ် · Level ၁ ခု</button>
+              <button class="btn small" type="button" data-goal="3">Level ၃ ခု</button>
+              <button class="btn small" type="button" data-goal="5">Level ၅ ခု</button>
+            </div>
+            <p id="goalStatus" role="status" style="margin:0"></p>
+          </div>
           <div class="btn-row" style="margin-top:16px">
             <button class="btn primary" id="profileShareBtn" type="button">📤 Profile card မျှဝေရန်</button>
             <button class="btn" id="profileCardBtn" type="button">⬇ Card ပုံ ထုတ်ရန်</button>
@@ -2196,12 +2251,10 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
 
     <nav id="bottomNav" aria-label="အဓိက မီနူး">
       <button type="button" data-nav="chat" aria-label="Chat"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></span><span class="nav-lb">Chat</span></button>
-      <button type="button" data-nav="chars" aria-label="Character များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8L19 15.5Z"/></svg></span><span class="nav-lb">Char</span></button>
-      <button type="button" data-nav="rooms" aria-label="Room အသစ် (group chat)"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.6 15.3c1.6.7 2.6 2.2 3 4.2"/></svg></span><span class="nav-lb">Room</span></button>
       <button type="button" data-nav="games" aria-label="ဂိမ်းများ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.9a2.6 2.6 0 0 1-4.5 1.2L15 16H9l-1.7 1.7a2.6 2.6 0 0 1-4.5-1.2l-.7-2.9A4.5 4.5 0 0 1 6.5 8Z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.2" r=".6" fill="currentColor"/><circle cx="18" cy="13.4" r=".6" fill="currentColor"/></svg></span><span class="nav-lb">ဂိမ်း</span><span class="nav-badge" id="navGamesBadge" hidden></span></button>
-      <button type="button" data-nav="profile" aria-label="Profile နှင့် level badge များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5"/></svg></span><span class="nav-lb">Profile</span><span class="nav-badge" id="navProfileBadge">Lv 1</span></button>
       <button type="button" data-nav="tools" aria-label="Studio ကိရိယာများ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><span class="nav-lb">ကိရိယာ</span></button>
-      <button type="button" data-nav="settings" aria-label="ဆက်တင်များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><span class="nav-lb">ဆက်တင်</span><span class="nav-dot" id="navKeyDot" hidden></span></button>
+      <button type="button" data-nav="profile" aria-label="Profile နှင့် level badge များ"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5"/></svg></span><span class="nav-lb">Profile</span><span class="nav-badge" id="navProfileBadge">Lv 1</span></button>
+      <button type="button" id="navMoreBtn" aria-label="နောက်ထပ် မီနူး" aria-haspopup="dialog" aria-expanded="false"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg></span><span class="nav-lb">နောက်ထပ်</span><span class="nav-dot" id="navKeyDot" hidden></span></button>
     </nav>
   </main>
 </div>
@@ -2213,6 +2266,19 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
   <div class="msg-sheet-title" id="msgSheetTitle"></div>
   <div class="msg-sheet-actions" id="msgSheetActions"></div>
   <button class="btn msg-sheet-cancel" id="msgSheetCancel" type="button">မလုပ်တော့ဘူး</button>
+</div>
+
+<!-- Bottom-nav "More" sheet (mobile) -->
+<div id="moreSheetScrim" hidden></div>
+<div id="moreSheet" role="dialog" aria-modal="true" aria-labelledby="moreSheetTitle" hidden>
+  <div class="msg-sheet-handle" aria-hidden="true"></div>
+  <div class="msg-sheet-title" id="moreSheetTitle">နောက်ထပ်</div>
+  <div class="msg-sheet-actions">
+    <button type="button" data-more="chars">✨ Character များ</button>
+    <button type="button" data-more="rooms">👥 Room အသစ် (group chat)</button>
+    <button type="button" data-more="settings">⚙️ ဆက်တင်များ</button>
+  </div>
+  <button class="btn msg-sheet-cancel" id="moreSheetCancel" type="button">မလုပ်တော့ဘူး</button>
 </div>
 
 <!-- Settings -->
@@ -3155,8 +3221,13 @@ function welcomeHtml(chat){
     '<h2>' + (chat.id==="nova" ? "မင်္ဂလာပါ၊ Nova ပါ" : esc(chat.title) + " နဲ့ စကားပြောမယ်") + '</h2>' +
     '<p>' + (hasKey
       ? "မေးချင်တာ ရေးလိုက်ပါ — မြန်မာလိုလည်း ရပါတယ်။ အောက်က နမူနာတွေကနေလည်း စလို့ရပါတယ်။"
-      : "ကိုယ့်ရဲ့ Gemini API key ကိုယ်ထည့်သုံးရတဲ့ demo ပါ။ Key က <b>အလကား</b> ရပြီး ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။") + '</p>';
+      : "Key မရှိသေးလည်း အခမဲ့ mini game ၄ ခုကို တန်းဆော့လို့ရပါတယ်။ Chat သုံးချင်ရင်တော့ Gemini API key <b>အလကား</b> ယူထည့်ပါ — ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။") + '</p>';
   if(!hasKey){
+    html += '<button class="games-cta primary-cta" type="button" id="welcomeGamesBtn">' +
+      '<span class="games-cta-ic" aria-hidden="true">🎮</span>' +
+      '<span class="games-cta-meta"><b>အခမဲ့ဂိမ်း စမ်းကြည့်ရန်</b>' +
+      '<small>Key မလိုပါ · mini game ၄ ခု တန်းဆော့လို့ရပါတယ်</small></span>' +
+      '<span class="games-cta-chev" aria-hidden="true">›</span></button>';
     html += '<div class="setup-card">' +
       '<span class="setup-progress">စသုံးရန် · အဆင့် ၃ ဆင့်</span>' +
       '<ol>' +
@@ -3165,9 +3236,9 @@ function welcomeHtml(chat){
       '<li><b>အောက်မှာ မေးခွန်းရေးပြီး စမေးပါ</b></li></ol>' +
       '<div class="setup-actions">' +
       '<a class="btn setup-get" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">၁ · Key ယူရန် ↗</a>' +
-      '<button class="btn primary" type="button" id="welcomeKeyBtn">၂ · Key ကူးထည့်ရန်</button>' +
+      '<button class="btn" type="button" id="welcomeKeyBtn">၂ · Key ကူးထည့်ရန်</button>' +
       '</div>' +
-      '<p class="setup-note">Key မရှိသေးလည်း mini game ၄ ခုကို အလကား ဆော့လို့ရပါတယ်။ Shared computer ဆိုရင် သုံးပြီးရင် key ပြန်ဖျက်ပါ။</p>' +
+      '<p class="setup-note">Chat အတွက်ပဲ key လိုတာပါ။ Shared computer ဆိုရင် သုံးပြီးရင် key ပြန်ဖျက်ပါ။</p>' +
       '</div>';
   }
   var starterList = chat.presetId === "adventure" ? ADVENTURE_STARTERS : STARTERS;
@@ -3180,7 +3251,7 @@ function welcomeHtml(chat){
         '<span class="preset-meta"><span class="n">'+esc(p.name)+'</span>' +
         '<span class="d">'+esc(p.desc)+'</span></span></button>';
     }).join("") + '</div>';
-  html += '<button class="games-cta" type="button" id="welcomeGamesBtn"><span class="games-cta-ic" aria-hidden="true">🎮</span><span class="games-cta-meta"><b>ဂိမ်းများ ဆော့ရန်</b><small>Mini game ၄ ခု + AI Quiz Master · Level အဆုံးမရှိ</small></span><span class="games-cta-chev" aria-hidden="true">›</span></button></div>';
+  if(hasKey) html += '<button class="games-cta" type="button" id="welcomeGamesBtn"><span class="games-cta-ic" aria-hidden="true">🎮</span><span class="games-cta-meta"><b>ဂိမ်းများ ဆော့ရန်</b><small>Mini game ၄ ခု + AI Quiz Master · ကိုယ့်အရှိန်နဲ့ ဆော့ပါ</small></span><span class="games-cta-chev" aria-hidden="true">›</span></button></div>';
   return html;
 }
 function msgHtml(chat, m, idx){
@@ -3238,7 +3309,7 @@ function renderMessages(keepScroll){
   if(!chat.messages.length){
     wrap.innerHTML = welcomeHtml(chat);
     var wk = $("welcomeKeyBtn");
-    if(wk) wk.addEventListener("click", openSettings);
+    if(wk) wk.addEventListener("click", function(){ openSettings(true); });
     var wg = $("welcomeGamesBtn");
     if(wg) wg.addEventListener("click", showGamesView);
     Array.prototype.forEach.call(wrap.querySelectorAll("[data-starter]"), function(btn){
@@ -4142,7 +4213,7 @@ function guardCanSend(){
   }
   if(!getKey()){
     toast("အရင်ဆုံး Gemini API key ထည့်ပါ");
-    openSettings();
+    openSettings(true);
     return false;
   }
   return true;
@@ -4377,7 +4448,7 @@ function renderLevelUI(){
         '<button class="btn small" type="button" data-level-page="' + game +
           '" data-dir="-1"' + (page <= 0 ? " disabled" : "") +
           ' aria-label="Level အရင်စာမျက်နှာ">◀</button>' +
-        '<span class="level-range">Level ' + start + "–" + end + " ∞</span>" +
+        '<span class="level-range">Level ' + start + "–" + end + "</span>" +
         '<button class="btn small" type="button" data-level-page="' + game +
           '" data-dir="1"' + (page >= maxPage ? " disabled" : "") +
           ' aria-label="Level နောက်စာမျက်နှာ">▶</button>' +
@@ -4436,12 +4507,12 @@ function renderLevelUI(){
     var goalId = { memory:"memGoal", snake:"snakeGoal", typing:"typGoal", quiz:"quizGoal", aiquiz:"aiqGoal" }[game];
     if($(goalId)) $(goalId).textContent = levelGoalText(game, playing);
     var chipId = { memory:"memLevel", snake:"snakeLevel", typing:"typLevel", quiz:"quizLevel", aiquiz:"aiqLevel" }[game];
-    if($(chipId)) $(chipId).textContent = playing + " ∞";
+    if($(chipId)) $(chipId).textContent = playing;
   });
   var nextMilestone = Math.max(10, Math.ceil((totalDone + 1) / 10) * 10);
   if($("gamesProgressText"))
     $("gamesProgressText").textContent = "စုစုပေါင်း အဆင့် " + totalDone +
-      " ခု ပြီးပါပြီ · အမြင့်ဆုံး Level " + highest + " (∞)";
+      " ခု ပြီးပါပြီ · အမြင့်ဆုံး Level " + highest;
   if($("gamesProgressFill"))
     $("gamesProgressFill").style.width =
       ((totalDone % 10) / 10 * 100 || (totalDone ? 100 : 0)) + "%";
@@ -4474,7 +4545,7 @@ function completeLevel(game, level){
   renderBest();
   if(firstClear && level % 10 === 0){
     toast("🏅 Milestone! " + GAME_NAMES[game] + " Level " + level +
-      " ပြီးပါပြီ — Level " + (level + 1) + " ကနေ ဆက်ဆော့လို့ရပါတယ် (အဆုံးမရှိ ∞)");
+      " ပြီးပါပြီ — Level " + (level + 1) + " ကနေ ဆက်ဆော့လို့ရပါတယ်");
   }
   return firstClear;
 }
@@ -6256,7 +6327,7 @@ function initGames(){
   $("aiqHintBtn").addEventListener("click", useAiQuizHint);
   $("aiqSkip").addEventListener("click", function(){ answerAiQuiz(-2); });
   $("aiqAutoBtn").addEventListener("click", toggleAutoNext);
-  $("aiqAddKeyBtn").addEventListener("click", openSettings);
+  $("aiqAddKeyBtn").addEventListener("click", function(){ openSettings(true); });
   $("aiqCustom").addEventListener("input", function(){
     var prefs = cleanAiQuizPrefs(gameScores.aiQuizPrefs);
     prefs.customTopic = this.value.slice(0, 80);
@@ -6317,7 +6388,7 @@ function fillGenerationSettings(){
     }).join("");
   });
 }
-function openSettings(){
+function openSettings(focusKey){
   $("keyInput").value = getKey();
   $("keyInput").type = "password";
   $("toggleKeyBtn").textContent = "ပြရန်";
@@ -6334,7 +6405,7 @@ function openSettings(){
   $("extraKeyInput").value = "";
   $("ttsRateSelect").value = String(state.settings.ttsRate || 1);
   $("themeSelect").value = state.settings.theme;
-  openOverlay("settingsOverlay", !getKey() ? $("keyInput") : $("closeSettingsBtn"));
+  openOverlay("settingsOverlay", focusKey === true ? $("keyInput") : $("settingsSearch"));
 }
 function closeSettings(){
   closeOverlay("settingsOverlay");
@@ -7438,7 +7509,7 @@ async function generateImage(){
   if(!navigator.onLine){ setStatus("imageStatus", "အင်တာနက် မရှိပါ (offline)။", false); return; }
   if(!getKey()){
     setStatus("imageStatus", "အရင်ဆုံး Gemini API key ထည့်ပါ။", false);
-    openSettings();
+    openSettings(true);
     return;
   }
   var model = $("imageModelSelect").value;
@@ -7715,7 +7786,7 @@ async function runDocAction(action){
     setStatus("docStatus", spec.label + " ပြီးပါပြီ ✓ ရလဒ်ကို ပြင်ပြီး .txt/.md/print ထုတ်လို့ရပါတယ်။", true);
   }catch(e){
     setStatus("docStatus", e.message || "မအောင်မြင်ပါ။", false);
-    if(!getKey()) openSettings();
+    if(!getKey()) openSettings(true);
   }finally{
     Array.prototype.forEach.call(buttons, function(b){ b.disabled = false; });
   }
@@ -8309,7 +8380,7 @@ document.addEventListener("DOMContentLoaded", function(){
   $("menuBtn").addEventListener("click", openSidebar);
   $("scrim").addEventListener("click", function(){ closeSidebar(); });
   $("openSettingsBtn").addEventListener("click", function(){ closeSidebar(true); openSettings(); });
-  $("bannerKeyBtn").addEventListener("click", openSettings);
+  $("bannerKeyBtn").addEventListener("click", function(){ openSettings(true); });
   $("storageExportBtn").addEventListener("click", exportBackup);
   $("closeSettingsBtn").addEventListener("click", closeSettings);
   $("settingsOverlay").addEventListener("click", function(e){
@@ -8633,6 +8704,10 @@ function uxSyncNav(){
     : view === "games" ? "games"
     : view === "tools" ? (uxToolTab === "chars" ? "chars" : "tools")
     : (activeChat().kind === "room" ? "rooms" : "chat");
+  var moreBtn = $("navMoreBtn");
+  if(moreBtn) moreBtn.classList.toggle("active",
+    active === "chars" || active === "rooms" ||
+    overlayStack.some(function(o){ return o.id === "settingsOverlay"; }));
   Array.prototype.forEach.call(document.querySelectorAll("#bottomNav [data-nav]"), function(btn){
     var on = btn.getAttribute("data-nav") === active;
     btn.classList.toggle("active", on);
@@ -8658,7 +8733,7 @@ function uxSyncNav(){
     overlayStack.some(function(o){ return o.id === "settingsOverlay"; }));
   if(typeof updateProfileChips === "function") updateProfileChips();
   var sideBadge = $("sideGamesBadge");
-  if(sideBadge) sideBadge.textContent = "🏆 " + uxGamesDone() + " ခု ∞";
+  if(sideBadge) sideBadge.textContent = "🏆 " + uxGamesDone() + " ခု";
   uxUpdateFab();
 }
 function uxNavGo(dest){
@@ -9227,13 +9302,13 @@ function uxSettingsFilter(q){
   $("settingsNoResult").hidden = anyVisible || !q;
 }
 var uxOpenSettings = openSettings;
-openSettings = function(){
-  uxOpenSettings();
+openSettings = function(focusKey){
+  uxOpenSettings(focusKey);
   var search = $("settingsSearch");
   if(search && search.value){ search.value = ""; uxSettingsFilter(""); }
   var sheet = document.querySelector("#settingsOverlay .sheet");
   if(sheet) sheet.scrollTop = 0;
-  if(!getKey()){
+  if(focusKey === true && !getKey()){
     var keyInput = $("keyInput");
     keyInput.classList.remove("key-pulse");
     void keyInput.offsetWidth;
@@ -9253,15 +9328,49 @@ openSettings = function(){
     var b = document.createElement("span");
     b.className = "side-badge";
     b.id = "sideGamesBadge";
-    b.textContent = "🏆 0 ခု ∞";
+    b.textContent = "🏆 0 ခု";
     gamesBtn.appendChild(b);
   }
   Array.prototype.forEach.call(document.querySelectorAll("#bottomNav [data-nav]"), function(btn){
     btn.addEventListener("click", function(){ uxNavGo(btn.getAttribute("data-nav")); });
   });
+  /* "More" sheet: Character / Room / Settings */
+  function uxMoreSheet(open){
+    $("moreSheet").hidden = !open;
+    $("moreSheetScrim").hidden = !open;
+    var mb = $("navMoreBtn");
+    if(mb) mb.setAttribute("aria-expanded", open ? "true" : "false");
+    if(open){ var f = $("moreSheet").querySelector("[data-more]"); if(f) f.focus(); }
+  }
+  window.uxMoreSheet = uxMoreSheet;
+  var navMoreBtn = $("navMoreBtn");
+  if(navMoreBtn) navMoreBtn.addEventListener("click", function(){ uxMoreSheet(true); });
+  $("moreSheetScrim").addEventListener("click", function(){ uxMoreSheet(false); });
+  $("moreSheetCancel").addEventListener("click", function(){ uxMoreSheet(false); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-more]"), function(btn){
+    btn.addEventListener("click", function(){
+      uxMoreSheet(false);
+      uxNavGo(btn.getAttribute("data-more"));
+    });
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !$("moreSheet").hidden) uxMoreSheet(false);
+  });
+  /* collapsible character list (collapsed first on phones) */
+  var presetToggle = $("presetToggle");
+  if(presetToggle){
+    function setPresetOpen(open){
+      presetToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      $("presetList").hidden = !open;
+    }
+    setPresetOpen(window.innerWidth > 820);
+    presetToggle.addEventListener("click", function(){
+      setPresetOpen(presetToggle.getAttribute("aria-expanded") !== "true");
+    });
+  }
   var keyStatusBtn = $("keyStatusBtn");
   if(keyStatusBtn) keyStatusBtn.addEventListener("click", function(){
-    closeSidebar(true); openSettings();
+    closeSidebar(true); openSettings(true);
   });
   var chip = $("modelChip");
   if(chip){
@@ -9425,7 +9534,7 @@ function tierForMilestone(m){
   m = Math.max(1, Math.floor(m) || 1);
   if(m <= PROFILE_TIERS.length) return PROFILE_TIERS[m - 1];
   var hue = (m * 47) % 360;
-  return { name:"စကြဝဠာ ∞" + m, en:"Cosmic ∞" + m,
+  return { name:"စကြဝဠာ" + m, en:"Cosmic" + m,
            c1:"hsl(" + hue + ",90%,72%)", c2:"hsl(" + ((hue + 60) % 360) + ",85%,45%)" };
 }
 /* XP: clearing level L of a game is worth 10 + L, so a game with
@@ -9462,21 +9571,33 @@ function profileDateKey(d){
   function p(n){ return (n < 10 ? "0" : "") + n; }
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 }
-function streakFromDays(days, todayKey){
-  var set = {};
+function streakFromDays(days, todayKey, restDays){
+  var set = {}, rest = {};
   (days || []).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k)) set[k] = true; });
+  (restDays || []).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k)) rest[k] = true; });
   function shift(key, delta){
     var p = key.split("-");
     var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + delta));
     function q(n){ return (n < 10 ? "0" : "") + n; }
     return d.getUTCFullYear() + "-" + q(d.getUTCMonth() + 1) + "-" + q(d.getUTCDate());
   }
-  var cursor = set[todayKey] ? todayKey : shift(todayKey, -1);
+  /* Rest days bridge a gap without counting — taking a day off
+     never breaks the streak, and the best streak is kept forever. */
+  var cursor = (set[todayKey] || rest[todayKey]) ? todayKey : shift(todayKey, -1);
   var current = 0;
-  while(set[cursor]){ current++; cursor = shift(cursor, -1); }
+  while(set[cursor] || rest[cursor]){
+    if(set[cursor]) current++;
+    cursor = shift(cursor, -1);
+  }
   var sorted = Object.keys(set).sort(), best = 0, run = 0, prev = null;
   sorted.forEach(function(k){
-    run = (prev && shift(prev, 1) === k) ? run + 1 : 1;
+    var bridged = false;
+    if(prev){
+      var c = shift(prev, 1);
+      bridged = true;
+      while(c < k){ if(!rest[c]){ bridged = false; break; } c = shift(c, 1); }
+    }
+    run = bridged ? run + 1 : 1;
     if(run > best) best = run;
     prev = k;
   });
@@ -9553,7 +9674,7 @@ function badgeCatalog(stats){
   /* play-day streaks (best streak ever) */
   thresholdsUpToNext([3,7,14,30,60,100,200,365], 365, stats.bestStreak).forEach(function(t){
     add("streak-" + t, "streak", "🔥", t + " ရက် ဆက်တိုက် ဆော့သူ",
-        t + " ရက် ဆက်တိုက် နေ့တိုင်း Level တစ်ခု ပြီးအောင် ဆော့ပါ" +
+        "ဆော့တဲ့နေ့ " + t + " ရက် ဆက်တိုက်ရောက်ပါ (အနားယူရက် ထည့်ရင် မပြတ်ပါ)" +
           (stats.bestStreak < t ? " (အကောင်းဆုံး ဆက်တိုက် " + stats.bestStreak + " ရက် ရောက်ထားပါတယ်)" : ""),
         stats.bestStreak >= t, tierForMilestone(Math.max(1, Math.round(t / 7))), t + " ရက်");
   });
@@ -9587,13 +9708,13 @@ var LS_PROFILE = "ai-studio-demo-profile-v1";
 var PROFILE_AVATARS = ["🦁","🐯","🦉","🦚","🐘","🦋","🌟","🔥","⚡","🎮","🏆","👑","🚀","🎭","🧠","⚔️"];
 var PROFILE_GROUPS = [
   { id:"games",     title:"🎮 ဂိမ်းအလိုက် badge များ",
-    sub:"ဂိမ်းတစ်ခုချင်းစီမှာ ပထမဆုံး အောင်မြင်မှုနဲ့ Level ၁၀ ခုတိုင်း milestone badge ရပါမယ် — ကြေး → ငွေ → ရွှေ → ပလက်တီနမ် → စိန် → မာစတာ အဆင့်ဆင့် အဆုံးမရှိပါ။" },
+    sub:"ဂိမ်းတစ်ခုချင်းစီမှာ ပထမဆုံး အောင်မြင်မှုနဲ့ Level ၁၀ ခုတိုင်း milestone badge ရပါမယ် — ကြေး → ငွေ → ရွှေ → ပလက်တီနမ် → စိန် → မာစတာ အဆင့်ဆင့် တက်သွားပါမယ်။" },
   { id:"total",     title:"🏆 စုစုပေါင်း badge များ",
     sub:"ဂိမ်း ၅ ခုပေါင်း ပြီးတဲ့ Level အရေအတွက်နဲ့ ဂိမ်းစုံ ဆော့မှုအတွက် badge များပါ။" },
   { id:"adventure", title:"⚔️ စွန့်စားခန်း badge များ",
     sub:"AI ဇာတ်လမ်း စွန့်စားခန်း အခန်းတွေ ရောက်တိုင်း ရမယ့် badge များပါ။" },
   { id:"streak",    title:"🔥 ဆက်တိုက်ဆော့ badge များ",
-    sub:"နေ့တိုင်း Level တစ်ခု ပြီးအောင် ဆော့ရင် streak တက်ပါမယ်။" },
+    sub:"ဆော့တဲ့နေ့တွေ ဆက်တိုက်ဖြစ်ရင် streak တက်ပါမယ်။ အနားယူရက် ထည့်ထားရင် မပြတ်ပါ၊ ပိတ်ထားလို့လည်း ရပါတယ်။" },
   { id:"player",    title:"⭐ Player Level badge များ",
     sub:"XP စုပြီး Player Level တက်တိုင်း ရမယ့် badge များပါ။" }
 ];
@@ -9601,7 +9722,8 @@ function defaultProfile(){
   return { name:"ကစားသမား", avatar:"🦁",
            color:(typeof COLOR_CHOICES !== "undefined" && COLOR_CHOICES[0])
              ? COLOR_CHOICES[0].value : "linear-gradient(135deg,#7c6cff,#2dd4bf)",
-           badges:{}, playDays:[], bestStreak:0, createdAt:Date.now() };
+           badges:{}, playDays:[], bestStreak:0, createdAt:Date.now(),
+           streakOn:true, restDays:[], goalLevels:1 };
 }
 function sanitizeProfile(raw){
   var out = defaultProfile();
@@ -9626,8 +9748,18 @@ function sanitizeProfile(raw){
     });
     out.playDays = Object.keys(seen).sort().slice(-400);
   }
+  if(Array.isArray(raw.restDays)){
+    var rseen = {};
+    raw.restDays.forEach(function(k){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(k)) rseen[k] = true;
+    });
+    out.restDays = Object.keys(rseen).sort().slice(-400);
+  }
+  out.streakOn = raw.streakOn !== false;
+  out.goalLevels = [1,3,5].indexOf(Math.floor(Number(raw.goalLevels))) !== -1
+    ? Math.floor(Number(raw.goalLevels)) : 1;
   out.bestStreak = Math.max(cleanScore(raw.bestStreak, 100000),
-                            streakFromDays(out.playDays, profileDateKey()).best);
+                            streakFromDays(out.playDays, profileDateKey(), out.restDays).best);
   if(isFinite(Number(raw.createdAt)) && Number(raw.createdAt) > 0)
     out.createdAt = Number(raw.createdAt);
   return out;
@@ -9676,7 +9808,7 @@ function recordPlayDay(){
     profileData.playDays.push(today);
     profileData.playDays = profileData.playDays.slice(-400);
   }
-  var streak = streakFromDays(profileData.playDays, today);
+  var streak = streakFromDays(profileData.playDays, today, profileData.restDays);
   if(streak.best > profileData.bestStreak) profileData.bestStreak = streak.best;
   saveProfile();
   return streak;
@@ -9712,7 +9844,7 @@ function renderProfile(){
   var synced = syncBadges(false, false);
   var stats = synced.stats, catalog = synced.catalog;
   var earnedCount = catalog.filter(function(b){ return b.earned; }).length;
-  var streak = streakFromDays(profileData.playDays, profileDateKey());
+  var streak = streakFromDays(profileData.playDays, profileDateKey(), profileData.restDays);
 
   var avatarEl = $("profileAvatar");
   avatarEl.textContent = profileData.avatar;
@@ -9735,9 +9867,37 @@ function renderProfile(){
     "<span>🏆 Level စုစုပေါင်း " + stats.total + " ခု ပြီးပြီး</span>" +
     "<span>🏅 Badge " + earnedCount + " ခု ရပြီး</span>" +
     "<span>⚔️ ဇာတ်လမ်း အခန်း " + stats.chapters + "</span>" +
-    "<span>🔥 ဆက်တိုက် " + streak.current + " ရက် (အကောင်းဆုံး " +
-      Math.max(stats.bestStreak, streak.best) + " ရက်)</span>";
+    (profileData.streakOn
+      ? "<span>🔥 ဆက်တိုက် " + streak.current + " ရက် (အကောင်းဆုံး " +
+        Math.max(stats.bestStreak, streak.best) + " ရက်)</span>"
+      : "<span>🌿 Streak ပိတ်ထားပါတယ် (အကောင်းဆုံး " +
+        Math.max(stats.bestStreak, streak.best) + " ရက် သိမ်းထားပါတယ်)</span>");
 
+  var stBtn = $("streakToggleBtn");
+  if(stBtn){
+    stBtn.setAttribute("aria-pressed", profileData.streakOn ? "true" : "false");
+    stBtn.textContent = "Streak ပြရန်: " + (profileData.streakOn ? "ဖွင့်ထား" : "ပိတ်ထား");
+  }
+  var restBtn = $("restDayBtn");
+  if(restBtn){
+    var isRest = profileData.restDays.indexOf(profileDateKey()) !== -1;
+    restBtn.textContent = isRest ? "🌿 ဒီနေ့ အနားယူရက် မှတ်ထားပြီး ✓ (ဖြုတ်ရန် နှိပ်ပါ)"
+                                 : "🌿 ဒီနေ့ အနားယူရက် မှတ်ရန်";
+    restBtn.setAttribute("aria-pressed", isRest ? "true" : "false");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goal]"), function(b){
+    b.setAttribute("aria-pressed",
+      Number(b.getAttribute("data-goal")) === profileData.goalLevels ? "true" : "false");
+  });
+  var goalEl = $("goalStatus");
+  if(goalEl){
+    var playedToday = profileData.playDays.indexOf(profileDateKey()) !== -1;
+    goalEl.textContent = playedToday
+      ? "✓ ဒီနေ့ ဆော့ပြီးပါပြီ — ပန်းတိုင် Level " + profileData.goalLevels +
+        " ခုစာ ပြည့်ပြည့်ဝဝ အနားယူလို့ ရပါပြီ။"
+      : "ပန်းတိုင်: တစ်ခါဆော့ရင် Level " + profileData.goalLevels +
+        " ခု (၅ မိနစ်စာလောက်) — မဆော့ဖြစ်တဲ့နေ့လည်း အပြစ်မရှိပါ။";
+  }
   var nameInput = $("profileNameInput");
   if(document.activeElement !== nameInput) nameInput.value = profileData.name;
   $("profileAvatarPick").innerHTML = PROFILE_AVATARS.map(function(a){
@@ -9758,7 +9918,7 @@ function renderProfile(){
     var into = prog.completed % 10;
     return '<div class="game-prog">' +
       '<div class="gp-head"><span class="gp-name">' + GAME_NAMES[game] + "</span>" +
-      '<span class="gp-lvl">Level ' + prog.current + " ∞</span></div>" +
+      '<span class="gp-lvl">Level ' + prog.current + "</span></div>" +
       '<p class="gp-next">' + prog.completed + " ခု ပြီးပြီး · နောက် badge: Level " + nextLv +
       " " + tier.name + " (" + tier.en + ") — နောက် " + (nextLv - prog.completed) +
       " ခု လိုပါသေးတယ်</p>" +
@@ -9819,7 +9979,7 @@ function profileShareText(){
   var stats = currentProfileStats();
   var catalog = badgeCatalog(stats);
   var earned = catalog.filter(function(b){ return b.earned; });
-  var streak = streakFromDays(profileData.playDays, profileDateKey());
+  var streak = streakFromDays(profileData.playDays, profileDateKey(), profileData.restDays);
   var lines = [
     profileData.avatar + " " + profileData.name + " — Player Level " + stats.playerLevel,
     playerTitle(stats.playerLevel) + " · XP " + stats.xp.toLocaleString("en-US"),
@@ -9837,7 +9997,7 @@ function drawProfileCard(){
   var stats = currentProfileStats();
   var catalog = badgeCatalog(stats);
   var earned = catalog.filter(function(b){ return b.earned; });
-  var streak = streakFromDays(profileData.playDays, profileDateKey());
+  var streak = streakFromDays(profileData.playDays, profileDateKey(), profileData.restDays);
   var W = 1080, H = 1350;
   var canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
@@ -10032,6 +10192,29 @@ function refreshGamePreviews(){
     showChatView(); renderAll(); $("input").focus();
   });
   $("profileGamesBtn").addEventListener("click", showGamesView);
+  $("streakToggleBtn").addEventListener("click", function(){
+    profileData.streakOn = !profileData.streakOn;
+    saveProfile(); renderProfile();
+    toast(profileData.streakOn ? "🔥 Streak ပြရန် ဖွင့်လိုက်ပါပြီ"
+                               : "🌿 Streak ပိတ်လိုက်ပါပြီ — အကောင်းဆုံး streak ကို သိမ်းထားပါတယ်");
+  });
+  $("restDayBtn").addEventListener("click", function(){
+    var today = profileDateKey();
+    var i = profileData.restDays.indexOf(today);
+    if(i === -1){ profileData.restDays.push(today); profileData.restDays.sort(); }
+    else profileData.restDays.splice(i, 1);
+    profileData.restDays = profileData.restDays.slice(-400);
+    saveProfile(); renderProfile();
+    toast(i === -1 ? "🌿 ဒီနေ့ အနားယူရက် မှတ်လိုက်ပါပြီ — streak မပြတ်ပါ"
+                   : "အနားယူရက် မှတ်ချက် ဖြုတ်လိုက်ပါပြီ");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goal]"), function(b){
+    b.addEventListener("click", function(){
+      profileData.goalLevels = Number(b.getAttribute("data-goal")) || 1;
+      saveProfile(); renderProfile();
+      toast("🎯 ပန်းတိုင် Level " + profileData.goalLevels + " ခု သတ်မှတ်လိုက်ပါပြီ");
+    });
+  });
   $("profileShareBtn").addEventListener("click", shareProfileCard);
   $("profileCardBtn").addEventListener("click", function(){
     profileCardBlob(function(blob){
@@ -10366,9 +10549,16 @@ function mergeProfile(localP, cloudP, localTs, cloudTs){
     if(!daySeen[d]){ daySeen[d] = 1; playDays.push(d); }
   });
   playDays.sort();
+  var restSeen = {}, restDays = [];
+  (cp.restDays || []).concat(lp.restDays || []).forEach(function(d){
+    if(!restSeen[d]){ restSeen[d] = 1; restDays.push(d); }
+  });
+  restDays.sort();
   return sanitizeProfile({
     name: winner.name, avatar: winner.avatar, color: winner.color,
     badges: badges, playDays: playDays.slice(-400),
+    streakOn: winner.streakOn, restDays: restDays.slice(-400),
+    goalLevels: winner.goalLevels,
     bestStreak: Math.max(lp.bestStreak, cp.bestStreak),
     createdAt: Math.min(lp.createdAt, cp.createdAt)
   });
