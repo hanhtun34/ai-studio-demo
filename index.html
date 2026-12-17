@@ -257,6 +257,7 @@ a{color:var(--accent2)}
 .act-btn:hover{background:var(--panel);color:var(--text)}
 .act-btn svg{width:14px;height:14px}
 .stopped-note{color:var(--warn);font-size:12.5px;margin-top:6px}
+.route-note{color:var(--faint);font-size:12px;margin-top:6px;line-height:1.6}
 .sources{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .sources .h{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .sources a{display:block;font-size:13px;padding:3px 0;word-break:break-all;text-decoration:none}
@@ -2239,7 +2240,7 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
         <li>ဒါပေမဲ့ key ကို <b>encryption မလုပ်ထားပါ</b> — ဒီ device ကို ကိုင်နိုင်တဲ့သူ၊ browser DevTools ဖွင့်တတ်တဲ့သူ၊ ဒါမှမဟုတ် browser extension တွေက localStorage ထဲက key ကို ဖတ်နိုင်ပါတယ်။</li>
         <li><b>Shared / public computer မှာ key မထည့်ပါနဲ့။</b> ထည့်မိရင် သုံးပြီးတာနဲ့ အောက်က “Key ဖျက်ရန်” နဲ့ ဖျက်သွားပါ။</li>
         <li>ပိုစိတ်ချရအောင် Google Cloud Console → APIs &amp; Services → Credentials မှာ key ကို ကန့်သတ်ထားပါ — Application restriction: <b>HTTP referrers</b> မှာ <code>https://hanhtun34.github.io/*</code> ၊ API restriction: <b>Gemini API (Generative Language API) တစ်ခုတည်း</b>။ တခြား domain ကနေ ဖွင့်သုံးရင် အဲဒီ domain ကိုပါ referrer ထဲ ထည့်ရပါမယ်။</li>
-        <li>မေးခွန်းပို့တိုင်း ဒီ chat ရဲ့ သမိုင်း (နောက်ဆုံး message ၄၀ ခု၊ စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini API ဆီ <code>contents</code> အဖြစ် ပို့ပါတယ်။ အရမ်းရှည်လာရင် အဟောင်းဆုံးတွေကို မပို့တော့ဘဲ chat ထဲမှာ အသိပေးပြပါမယ်။</li>
+        <li>မေးခွန်းပို့တိုင်း ဒီ chat ရဲ့ သမိုင်း (နောက်ဆုံး message ၄၀ ခု၊ စာလုံး ၆၀,၀၀၀ အတွင်း) ကို Gemini API ဆီ <code>contents</code> အဖြစ် ပို့ပါတယ်။ အရမ်းရှည်လာရင် အဟောင်းဆုံးတွေကို မပို့တော့ဘဲ chat ထဲမှာ အသိပေးပြပါမယ်။ Decision 2 router ဖွင့်ထားရင် နောက်ဆုံးမေးခွန်းစာသားကိုပဲ Decisions API ဆီ ထပ်ပို့ပြီး ဘယ် model သုံးမလဲ ရွေးခိုင်းပါတယ် (ဆက်တင် → Model မှာ ပိတ်လို့ရပါတယ်)။</li>
         <li>Tab ကို နောက်ခံပို့ထားလည်း အဖြေ stream ကို မရပ်ပါဘူး — ပြန်ဝင်လာရင် ရပြီးသား အဖြေကို ပြပေးပါမယ်။</li>
       </ul>
     </details>
@@ -2296,6 +2297,19 @@ details.privacy summary{cursor:pointer;font-weight:750;min-height:44px;display:f
       <p class="hint">“Model စာရင်း ယူရန်” က သင့် key နဲ့ သုံးလို့ရတဲ့ model အကုန်ကို Google ဆီက ယူပြပါတယ်။ စာရင်းကို ၁ နာရီ cache သိမ်းထားလို့ ထပ်နှိပ်ရင် cache က ပြပြီး quota သက်သာပါတယ်။</p>
       <p class="status-line" id="modelStatus" role="status"></p>
     </div>
+
+    <label class="toggle-row">
+      <span class="grow">
+        <span class="t">🧭 Gemini Decision 2 router (Auto model)</span><br>
+        <span class="d">မေးခွန်းပို့တိုင်း Decision 2 က အရင်စစ်ပြီး လွယ်ရင် Flash-Lite၊ ပုံမှန်ဆို Flash၊ ခက်ရင် Pro ဆီ လွှဲပေးပါမယ်။ နောက်ဆုံးသတင်း/ဈေးနှုန်းလို လက်ရှိအချက်အလက် လိုရင် Web search ကိုပါ အလိုအလျောက် ဖွင့်ပေးပါမယ်။ Router ဆီ နောက်ဆုံးမေးခွန်းစာသားကိုပဲ ပို့ပြီး (chat သမိုင်း မပို့ပါ)၊ မရရင်/မသေချာရင် အပေါ်မှာ ရွေးထားတဲ့ model ကိုပဲ သုံးပါမယ်။ အဖြေအောက်မှာ ဘယ် model သုံးလိုက်လဲ ပြပေးပါမယ်။</span>
+      </span>
+      <input type="checkbox" id="decisionRouterToggle">
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+    <div class="btn-row">
+      <button class="btn" id="testRouterBtn" type="button">🧭 Decision 2 router စမ်းရန်</button>
+    </div>
+    <p class="status-line" id="routerStatus" role="status"></p>
 
     <hr class="sep">
 
@@ -2597,7 +2611,7 @@ function defaultSafety(){
 function defaultSettings(){
   return { model:"gemini-2.5-flash", temperature:0.7, topP:0.95, topK:40,
            maxOutputTokens:8192, grounding:false, theme:"system", safety:defaultSafety(),
-           imageModel:"gemini-2.5-flash-image", ttsRate:1 };
+           imageModel:"gemini-2.5-flash-image", ttsRate:1, decisionRouter:true };
 }
 
 /* ---------- validation / sanitisation ----------
@@ -2649,6 +2663,7 @@ function sanitizeMessage(m){
   if(typeof m.speakerColor === "string")
     out.speakerColor = cleanColor(m.speakerColor, COLOR_CHOICES[0].value);
   if(typeof m.quote === "string" && m.quote) out.quote = m.quote.slice(0, 1000);
+  if(typeof m.route === "string" && m.route) out.route = m.route.slice(0, 300);
   if(Array.isArray(m.sources)){
     var srcs = [];
     m.sources.slice(0, 20).forEach(function(s){
@@ -2717,6 +2732,7 @@ function sanitizeSettings(s){
   var mt = Number(s.maxOutputTokens);
   if(MAX_TOKEN_CHOICES.indexOf(mt) !== -1) out.maxOutputTokens = mt;
   out.grounding = s.grounding === true;
+  out.decisionRouter = s.decisionRouter !== false; /* default ON; only explicit off disables */
   if(THEMES.indexOf(s.theme) !== -1) out.theme = s.theme;
   if(isObj(s.safety)){
     SAFETY_CATEGORIES.forEach(function(cat){
@@ -3166,13 +3182,15 @@ function msgHtml(chat, m, idx){
       '<div class="row"><button class="btn small" type="button" data-retry="'+idx+'">↻ ထပ်စမ်းရန်</button>' +
       '<button class="btn small" type="button" data-open-settings="1">ဆက်တင် ဖွင့်ရန်</button></div></div>';
   } else if(!isUser && m.streaming && !m.text){
-    body = '<span class="typing" aria-label="စဉ်းစားနေပါတယ်"><i></i><i></i><i></i></span>';
+    body = '<span class="typing" aria-label="စဉ်းစားနေပါတယ်"><i></i><i></i><i></i></span>' +
+      (m.route ? '<div class="route-note">' + esc(m.route) + '</div>' : "");
   } else if(isUser){
     body = quoteHtml + '<div class="bubble">' + esc(m.text) + '</div>';
   } else {
     body = quoteHtml + '<div class="md">' + renderMd(m.text) + '</div>';
     if(m.stopped) body += '<div class="stopped-note">⏹ ရပ်လိုက်လို့ အဖြေ မပြီးသေးပါ</div>';
     if(m.notice) body += '<div class="stopped-note">ℹ️ ' + esc(m.notice) + '</div>';
+    if(m.route) body += '<div class="route-note">' + esc(m.route) + '</div>';
     if(m.sources && m.sources.length){
       var safeSrcs = m.sources.filter(function(s){ return safeUrl(s.uri); });
       if(safeSrcs.length){
@@ -3286,7 +3304,8 @@ function renderHeader(){
   if(ctxEl) ctxEl.textContent = contextInfoText(chat);
   var gBtn = $("groundingBtn");
   if(gBtn) gBtn.setAttribute("aria-pressed", effectiveGrounding(chat) ? "true" : "false");
-  $("modelChip").textContent = state.settings.model;
+  $("modelChip").textContent = state.settings.decisionRouter
+    ? "🧭 Auto · Decision 2" : state.settings.model;
   var hasKey = !!getKey();
   $("keyDot").className = "dot" + (hasKey ? " ok" : "");
   $("keyStatusText").textContent = hasKey ? "API key ထည့်ထားပြီး ✓" : "API key မထည့်ရသေးပါ";
@@ -3347,6 +3366,7 @@ function stopGeneration(chatId, reason){
   gen.stopReason = reason || "user";
   try{ if(gen.reader) gen.reader.cancel(); }catch(e){}
   try{ if(gen.controller) gen.controller.abort(); }catch(e){}
+  try{ if(gen.routeController) gen.routeController.abort(); }catch(e){}
 }
 function stopAllGenerations(reason){
   Object.keys(generations).forEach(function(id){ stopGeneration(id, reason || "discard"); });
@@ -3473,7 +3493,177 @@ function buildSafetySettings(){
   return out;
 }
 
-async function streamReply(chat, assistantMsg, gen, systemOverride, attempt){
+/* ---------- Gemini Decision 2 router ----------
+   Decision 2 is NOT a chat model: it answers typed questions with calibrated
+   probabilities via POST /v1beta/decisions (model in the body, not the URL).
+   Before each reply we ask two questions about the latest user message only
+   (never the chat history): which tier fits (choice) and whether live web
+   search is needed (noul). Any failure, timeout or low confidence falls back
+   to the model the user picked in Settings — routing must never block a reply. */
+var DECISION_MODEL = "gemini-decision-2";
+var DECISION_TIMEOUT_MS = 6000;
+var ROUTE_TIERS = {
+  fast:     { model:"gemini-2.5-flash-lite", label:"လွယ်တဲ့မေးခွန်း" },
+  standard: { model:"gemini-2.5-flash",      label:"ပုံမှန်မေးခွန်း" },
+  deep:     { model:"gemini-2.5-pro",        label:"ခက်တဲ့မေးခွန်း" }
+};
+var decisionRouterWarned = false;
+function decisionQuestions(){
+  return {
+    route: { type:"choice",
+      instructions:"Which model tier should answer this user message?",
+      criteria:{
+        fast:"Greeting, thanks, short factual question, simple translation, " +
+             "or a brief rewrite that a small fast model answers well.",
+        standard:"General question, explanation, summary, everyday advice, " +
+                 "or moderate writing that a mid-size model handles.",
+        deep:"Complex multi-step reasoning, hard maths, long or tricky code, " +
+             "deep analysis, detailed planning, or a long document task " +
+             "that needs the strongest model."
+      } },
+    needs_search: { type:"noul",
+      instructions:"Does answering correctly require up-to-date information " +
+                   "from the web (today's news, current prices, weather, " +
+                   "recent events, live schedules)?",
+      criteria:{
+        true_description:"The answer depends on current or very recent facts.",
+        false_description:"Timeless knowledge, opinion, creative writing, " +
+                          "code help, or anything already in the message."
+      } }
+  };
+}
+function clampProb(v){
+  var n = Number(v);
+  if(!isFinite(n)) return null;
+  return Math.min(1, Math.max(0, n));
+}
+/* Validate a Decisions API answers map; returns null on schema drift. */
+function parseDecisionAnswers(answers){
+  if(!isObj(answers) || !isObj(answers.route)) return null;
+  var choice = answers.route.choice;
+  if(!ROUTE_TIERS[choice]) return null;
+  var probs = isObj(answers.route.probabilities) ? answers.route.probabilities : {};
+  var confidence = clampProb(answers.route.confidence);
+  if(confidence === null) confidence = clampProb(probs[choice]);
+  if(confidence === null) return null;
+  var searchP = isObj(answers.needs_search) ? clampProb(answers.needs_search.noul) : null;
+  return { choice:choice, confidence:confidence, searchP:searchP };
+}
+async function callDecision(key, text, gen){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  if(gen) gen.routeController = ctrl;
+  var timedOut = false;
+  var timer = setTimeout(function(){
+    timedOut = true;
+    try{ if(ctrl) ctrl.abort(); }catch(e){}
+  }, DECISION_TIMEOUT_MS);
+  var resp;
+  try{
+    resp = await fetch(API_BASE + "/decisions", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+      body: JSON.stringify({ model:DECISION_MODEL, input:text,
+                             questions:decisionQuestions() }),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+  }catch(e){
+    if(gen && gen.stopReason === "user") throw { stopped:true };
+    if(gen && gen.stopReason === "discard") throw { discarded:true };
+    var netErr = new Error(timedOut
+      ? "Decision 2 router က အချိန်ကြာလွန်းလို့ ရပ်လိုက်ပါတယ် (timeout)"
+      : "Decision 2 router ဆီ ဆက်သွယ်လို့ မရပါ");
+    netErr.status = 0;
+    throw netErr;
+  } finally {
+    clearTimeout(timer);
+    if(gen && gen.routeController === ctrl) gen.routeController = null;
+  }
+  if(!resp.ok){
+    var apiMsg = "";
+    try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
+    var err = new Error(resp.status === 404
+      ? "Decision 2 (" + DECISION_MODEL + ") ကို သင့် key နဲ့ သုံးလို့မရသေးပါ (404) — " +
+        "Google AI Studio မှာ ဒီ model ရမရ စစ်ပါ။"
+      : friendlyError(resp.status, apiMsg));
+    err.status = resp.status;
+    throw err;
+  }
+  var data = await resp.json().catch(function(){ return null; });
+  var parsed = parseDecisionAnswers(data && data.answers);
+  if(!parsed){
+    var schemaErr = new Error("Decision 2 ရဲ့ အဖြေပုံစံ မကိုက်ပါ (response schema)");
+    schemaErr.status = 0;
+    throw schemaErr;
+  }
+  return parsed;
+}
+async function decisionRoute(chat, gen){
+  var fallback = { model:state.settings.model, search:false, choice:null, note:null };
+  if(!state.settings.decisionRouter || !getKey()) return fallback;
+  var lastUser = null;
+  for(var i = chat.messages.length - 1; i >= 0; i--){
+    if(chat.messages[i].role === "user" && chat.messages[i].text){
+      lastUser = chat.messages[i]; break;
+    }
+  }
+  if(!lastUser) return fallback;
+  var text = lastUser.text.slice(0, 4000);
+  var parsed = null, lastErr = null;
+  for(var attempt = 0; attempt < getKeys().length; attempt++){
+    try{ parsed = await callDecision(getKey(), text, gen); break; }
+    catch(e){
+      if(e && (e.stopped || e.discarded)) throw e;
+      lastErr = e;
+      if(e && e.status === 429 && rotateKey()) continue; /* quota: next key */
+      break;
+    }
+  }
+  if(!parsed){
+    if(!decisionRouterWarned){
+      decisionRouterWarned = true;
+      toast("🧭 Decision 2 router မရပါ — ရွေးထားတဲ့ model နဲ့ပဲ ဆက်ဖြေပါမယ်။ " +
+            "ဆက်တင် → Model မှာ router စမ်းလို့ရပါတယ်။");
+    }
+    fallback.note = "🧭 Decision 2 router မရလို့ ရွေးထားတဲ့ model (" +
+      state.settings.model + ") သုံးထားပါတယ်" +
+      (lastErr && lastErr.message ? " — " + lastErr.message : "");
+    return fallback;
+  }
+  var pct = Math.round(parsed.confidence * 100);
+  var search = parsed.searchP !== null && parsed.searchP >= 0.7;
+  if(parsed.confidence < 0.4){
+    fallback.search = search;
+    fallback.choice = parsed.choice;
+    fallback.note = "🧭 Decision 2 မသေချာလို့ (" + pct + "%) ရွေးထားတဲ့ model (" +
+      state.settings.model + ") သုံးထားပါတယ်" +
+      (search ? " · 🌐 Web search ဖွင့်ထားပါတယ်" : "");
+    return fallback;
+  }
+  var tier = ROUTE_TIERS[parsed.choice];
+  var model = tier.model;
+  /* Story chapters read badly on the lite tier: never downgrade adventure. */
+  if(chat.presetId === "adventure" && parsed.choice === "fast")
+    model = ROUTE_TIERS.standard.model;
+  return { model:model, search:search, choice:parsed.choice,
+    note:"🧭 Decision 2 → " + model + " · " + tier.label + " (" + pct + "%)" +
+      (search ? " · 🌐 Web search ဖွင့်ထားပါတယ်" : "") };
+}
+
+async function streamReply(chat, assistantMsg, gen, systemOverride, attempt, route){
+  if(route === undefined){
+    if(gen.routeDone){
+      route = gen.route;
+    } else {
+      route = await decisionRoute(chat, gen); /* once per generation (rooms share it) */
+      gen.route = route;
+      gen.routeDone = true;
+      if(route && route.note){
+        assistantMsg.route = route.note;
+        if(state.activeId === chat.id) renderMessages(true);
+      }
+    }
+  }
+  var modelToUse = (route && route.model) || state.settings.model;
   var key = getKey();
   var built = buildContents(chat, assistantMsg);
   if(built.dropped > 0 && built.dropped !== chat.contextTrimmed){
@@ -3501,7 +3691,8 @@ async function streamReply(chat, assistantMsg, gen, systemOverride, attempt){
   };
   var safetySettings = buildSafetySettings();
   if(safetySettings.length) body.safetySettings = safetySettings;
-  if(effectiveGrounding(chat)) body.tools = [{ google_search:{} }];
+  if(effectiveGrounding(chat) || (route && route.search))
+    body.tools = [{ google_search:{} }];
 
   var connectTimer = setTimeout(function(){
     gen.stopReason = gen.stopReason || "timeout";
@@ -3526,7 +3717,7 @@ async function streamReply(chat, assistantMsg, gen, systemOverride, attempt){
 
   var resp;
   try{
-    resp = await fetch(API_BASE + "/models/" + encodeURIComponent(state.settings.model) +
+    resp = await fetch(API_BASE + "/models/" + encodeURIComponent(modelToUse) +
       ":streamGenerateContent?alt=sse", {
       method:"POST",
       headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
@@ -3548,7 +3739,20 @@ async function streamReply(chat, assistantMsg, gen, systemOverride, attempt){
     try{ var j = await resp.json(); apiMsg = j && j.error && j.error.message || ""; }catch(e){}
     if(resp.status === 429 && (attempt || 0) < getKeys().length - 1 && rotateKey()){
       toast("🔑 Quota ပြည့်လို့ နောက် key နဲ့ လဲပြီး ပြန်စမ်းနေပါတယ်…");
-      return streamReply(chat, assistantMsg, gen, systemOverride, (attempt || 0) + 1);
+      return streamReply(chat, assistantMsg, gen, systemOverride, (attempt || 0) + 1, route);
+    }
+    /* Routed model unavailable (404) or Pro quota exhausted (429): retry once
+       with the model the user picked instead of failing the reply. */
+    if(route && !route.fellBack && route.model !== state.settings.model &&
+       (resp.status === 404 || (resp.status === 429 && route.choice === "deep"))){
+      var fbRoute = { model:state.settings.model, search:route.search,
+        choice:route.choice, fellBack:true,
+        note:"🧭 Decision 2 ရွေးတဲ့ " + route.model + " မရလို့ (" + resp.status +
+          ") ရွေးထားတဲ့ model (" + state.settings.model + ") နဲ့ ပြန်စမ်းထားပါတယ်" };
+      gen.route = fbRoute;
+      assistantMsg.route = fbRoute.note;
+      toast("🧭 " + route.model + " မရလို့ " + state.settings.model + " နဲ့ ပြန်စမ်းနေပါတယ်…");
+      return streamReply(chat, assistantMsg, gen, systemOverride, attempt, fbRoute);
     }
     throw { friendly: friendlyError(resp.status, apiMsg) };
   }
@@ -5911,6 +6115,8 @@ function openSettings(){
   fillGenerationSettings();
   $("genStatus").textContent = "";
   $("groundingToggle").checked = !!state.settings.grounding;
+  $("decisionRouterToggle").checked = !!state.settings.decisionRouter;
+  $("routerStatus").textContent = ""; $("routerStatus").className = "status-line";
   renderExtraKeys();
   $("extraKeyInput").value = "";
   $("ttsRateSelect").value = String(state.settings.ttsRate || 1);
@@ -7977,6 +8183,36 @@ document.addEventListener("DOMContentLoaded", function(){
     state.settings.grounding = this.checked;
     saveState();
     toast(this.checked ? "Web search grounding ဖွင့်ထားပါတယ်" : "Web search grounding ပိတ်ထားပါတယ်");
+  });
+  $("decisionRouterToggle").addEventListener("change", function(){
+    state.settings.decisionRouter = this.checked;
+    decisionRouterWarned = false;
+    saveState(); renderHeader();
+    toast(this.checked
+      ? "🧭 Decision 2 router ဖွင့်ထားပါတယ် — မေးခွန်းအလိုက် model အလိုအလျောက် ရွေးပေးပါမယ်"
+      : "🧭 Decision 2 router ပိတ်ထားပါတယ် — ရွေးထားတဲ့ model ကိုပဲ သုံးပါမယ်");
+  });
+  $("testRouterBtn").addEventListener("click", async function(){
+    var key = $("keyInput").value.trim() || getKey();
+    if(!key){ setStatus("routerStatus", "Router စမ်းဖို့ API key အရင် ထည့်ပါ။", false); return; }
+    this.disabled = true;
+    setStatus("routerStatus", "Decision 2 ကို နမူနာမေးခွန်းနဲ့ စမ်းနေပါတယ်…", true);
+    try{
+      var parsed = await callDecision(key,
+        "မြန်မာနိုင်ငံရဲ့ ဒီနေ့ ရွှေဈေး ဘယ်လောက်ရှိလဲ", null);
+      var tier = ROUTE_TIERS[parsed.choice];
+      setStatus("routerStatus",
+        "Decision 2 router အလုပ်လုပ်ပါတယ် ✓ နမူနာမေးခွန်း (ဒီနေ့ ရွှေဈေး) → " +
+        tier.model + " · " + tier.label + " (" +
+        Math.round(parsed.confidence * 100) + "%)" +
+        (parsed.searchP !== null
+          ? " · Web search လိုနိုင်ခြေ " + Math.round(parsed.searchP * 100) + "%" : ""),
+        true);
+    }catch(e){
+      setStatus("routerStatus",
+        "Decision 2 router စမ်းလို့ မရပါ — " + (e && e.message || e) +
+        " Router ဖွင့်ထားလည်း အဖြေတွေက ရွေးထားတဲ့ model နဲ့ ဆက်လာပါမယ်။", false);
+    }finally{ this.disabled = false; }
   });
   $("themeSelect").addEventListener("change", function(){
     if(THEMES.indexOf(this.value) === -1) return;
