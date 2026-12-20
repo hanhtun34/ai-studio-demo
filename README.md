@@ -56,3 +56,9 @@ Phone layout fixes: 44px tap targets, bottom-nav labels ≥11px, floating «န�
 - Profile name/avatar editable in Settings + Profile; sync login optional in Settings (not login-first).
 - API keys: masked drawer showing last-4 only, add/delete/select active key, auto failover on quota/invalid key; saved keys are never pre-filled into inputs.
 - No Gemini key embedded.
+
+## v13 font reduction (2026-12-20)
+Slightly smaller text across chat (14px), chat list (13px) and settings (13.5px); 44px tap targets and 16px form inputs (no iOS zoom) unchanged.
+
+## v14 professional polish (2026-12-20)
+One typography scale (14.5px body/chat, smaller headings/labels), «နောက်ထပ်» moved from a floating button into the header so nothing overlaps messages/composer, clean header (profile chip + title + More), consistent 12–16px card/button radii, v6/v8/v9/v10 panels restyled to theme colours instead of hard-coded navy/cyan. 44px tap targets and 16px inputs kept.
