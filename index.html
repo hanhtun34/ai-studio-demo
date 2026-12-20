@@ -10668,6 +10668,287 @@ document.querySelectorAll("[data-set-jump]").forEach(function(b){b.addEventListe
 setInterval(refresh,1500);refresh();
 })();
 </script>
+<!-- v8 Space-parity upgrades + colourful avatars -->
+<style>
+#v8fab{position:fixed;right:12px;bottom:150px;z-index:9997}
+#v8fab button{min-height:44px;border-radius:999px;border:1px solid #22d3ee;background:linear-gradient(135deg,#0e7490,#7c3aed);color:#fff;padding:10px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#v8hub{position:fixed;inset:0;z-index:9998;background:rgba(4,8,20,.72);display:none;align-items:flex-end;justify-content:center}
+#v8hub.open{display:flex}
+#v8sheet{background:#0b1226;color:#e2e8f0;width:min(760px,100%);max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box;border:1px solid #164e63}
+#v8sheet h3{margin:4px 0 10px}
+.v8tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.v8tabs button,.v8btn{min-height:44px;border-radius:999px;border:1px solid #22d3ee;background:#123;color:#e0f2fe;padding:8px 14px}
+.v8tabs button[aria-pressed="true"]{background:linear-gradient(135deg,#0891b2,#7c3aed);color:#fff}
+.v8sec{display:none}.v8sec.open{display:block}
+.v8card{border:1px solid #1e3a5f;border-radius:14px;padding:12px;margin:10px 0;background:rgba(255,255,255,.03)}
+.v8card input,.v8card textarea,.v8card select{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;margin:6px 0}
+.v8chip{display:inline-block;border:1px solid #22d3ee;border-radius:999px;padding:4px 10px;margin:3px;cursor:pointer;background:#123;color:#bae6fd;min-height:32px}
+.v8bar{height:14px;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);min-width:4px}
+.v8row{display:flex;gap:8px;align-items:center;margin:6px 0}.v8row .lab{flex:0 0 110px;font-size:13px}.v8row .track{flex:1;background:#1e293b;border-radius:999px;overflow:hidden}
+.v8grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.v8grid{grid-template-columns:1fr}}
+.v8ans{white-space:pre-wrap;border:1px solid #1e3a5f;border-radius:12px;padding:10px;min-height:80px}
+#v8tagbar{display:flex;gap:4px;flex-wrap:wrap;padding:4px 10px}
+.v8-char svg{width:100%;height:100%;display:block}
+@keyframes v8bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes v8spin{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes v8float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+.v8-anim-bob{animation:v8bob 1.8s ease-in-out infinite}.v8-anim-spin{animation:v8spin 2.2s ease-in-out infinite}.v8-anim-float{animation:v8float 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.v8-anim-bob,.v8-anim-spin,.v8-anim-float{animation:none}}
+</style>
+<div id="v8fab"><button id="v8open" type="button">✨ အဆင့်မြှင့်မှုများ</button></div>
+<section id="v8hub" aria-label="အဆင့်မြှင့်မှုများ"><div id="v8sheet">
+<h3>✨ အဆင့်မြှင့်မှုများ <button class="v8btn" id="v8close" type="button" style="float:right">ပိတ်ရန်</button></h3>
+<div class="v8tabs" id="v8tabs">
+<button type="button" data-v8tab="tags" aria-pressed="true">🏷️ Tag</button>
+<button type="button" data-v8tab="bookmarks" aria-pressed="false">🔖 Bookmark</button>
+<button type="button" data-v8tab="templates" aria-pressed="false">📝 Template</button>
+<button type="button" data-v8tab="usage" aria-pressed="false">📊 Usage</button>
+<button type="button" data-v8tab="compare" aria-pressed="false">⚖️ Compare</button>
+<button type="button" data-v8tab="voice" aria-pressed="false">🎙️ အသံ→စာ</button>
+<button type="button" data-v8tab="scheduled" aria-pressed="false">⏰ Scheduled</button>
+</div>
+
+<div class="v8sec open" id="v8sec-tags">
+<div class="v8card"><b>Chat Tag တပ်ရန်</b>
+<select id="v8tagChat"></select>
+<input id="v8tagInput" placeholder="Tag အမည် (ဥပမာ အလုပ်)">
+<button class="v8btn" id="v8tagAdd" type="button">Tag ထည့်ရန်</button>
+<div id="v8tagList"></div></div>
+<div class="v8card"><b>Tag နဲ့ စစ်ထုတ်ရန်</b><div id="v8tagFilter"></div><div id="v8tagChats"></div></div>
+</div>
+
+<div class="v8sec" id="v8sec-bookmarks">
+<div class="v8card"><b>လက်ရှိ Chat က message များ</b><div id="v8bmMsgs"></div></div>
+<div class="v8card"><b>Bookmark များ</b><input id="v8bmSearch" placeholder="Bookmark ရှာရန်…"><div id="v8bmList"></div></div>
+</div>
+
+<div class="v8sec" id="v8sec-templates">
+<div class="v8card"><b>ကိုယ်ပိုင် Template သိမ်းရန်</b>
+<input id="v8tplTitle" placeholder="Template အမည်"><textarea id="v8tplBody" rows="3" placeholder="Prompt စာသား…"></textarea>
+<button class="v8btn" id="v8tplSave" type="button">သိမ်းရန်</button><div id="v8tplOwn"></div></div>
+<div class="v8card"><b>အသင့်သုံး Template ၂၀ ခု</b><div id="v8tplList"></div></div>
+</div>
+
+<div class="v8sec" id="v8sec-usage"><div class="v8card" id="v8usageBox"></div></div>
+
+<div class="v8sec" id="v8sec-compare">
+<div class="v8card"><b>Model နှစ်ခု ယှဉ်ရန်</b>
+<textarea id="v8cmpQ" rows="3" placeholder="မေးခွန်း ရေးပါ…"></textarea>
+<div class="v8grid"><select id="v8cmpA"></select><select id="v8cmpB"></select></div>
+<button class="v8btn" id="v8cmpRun" type="button">ယှဉ်မေးရန်</button>
+<div class="v8grid"><div><b id="v8cmpALab">A</b><div class="v8ans" id="v8cmpAnsA"></div><button class="v8btn" id="v8cmpWinA" type="button">🏆 A အနိုင်ရ</button></div>
+<div><b id="v8cmpBLab">B</b><div class="v8ans" id="v8cmpAnsB"></div><button class="v8btn" id="v8cmpWinB" type="button">🏆 B အနိုင်ရ</button></div></div>
+<div id="v8cmpScore"></div></div>
+</div>
+
+<div class="v8sec" id="v8sec-voice">
+<div class="v8card"><b>အသံ → စာသား</b>
+<p>အသံဖမ်းပြီး သို့မဟုတ် audio file တင်ပြီး Gemini နဲ့ စာပြောင်းကာ composer ထဲ ထည့်နိုင်ပါတယ်။</p>
+<button class="v8btn" id="v8recBtn" type="button">🎙️ အသံဖမ်းရန်</button>
+<input type="file" id="v8audioFile" accept="audio/*">
+<div class="v8ans" id="v8voiceOut"></div>
+<button class="v8btn" id="v8voiceInsert" type="button">Composer ထဲ ထည့်ရန်</button></div>
+</div>
+
+<div class="v8sec" id="v8sec-scheduled">
+<div class="v8card"><b>Scheduled Prompt</b>
+<p>⚠️ Static web version မှာ server မရှိလို့ app ဖွင့်ထားချိန်သာ အချိန်ရောက်ရင် ပို့ပါမယ်။ App ပိတ်ထားချိန် မပို့ပါ။</p>
+<textarea id="v8schQ" rows="3" placeholder="အချိန်ရောက်ရင် မေးမည့် prompt…"></textarea>
+<input type="datetime-local" id="v8schWhen">
+<select id="v8schRepeat"><option value="once">တစ်ခါတည်း</option><option value="daily">နေ့တိုင်း</option><option value="weekly">အပတ်စဉ်</option></select>
+<button class="v8btn" id="v8schAdd" type="button">Schedule ထည့်ရန်</button>
+<div id="v8schList"></div></div>
+</div>
+</div></section>
+<script>
+/* v8 Space-parity: 7 upgrades + colourful avatars */
+(function(){
+var $=function(id){return document.getElementById(id)};
+function esc8(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var D;try{D=JSON.parse(localStorage.getItem("v8upgrades")||"{}")}catch(e){D={}}
+D.tags=D.tags||{};D.bookmarks=D.bookmarks||[];D.templates=D.templates||[];D.usage=D.usage||[];D.votes=D.votes||{};D.scheduled=D.scheduled||[];
+function save(){try{localStorage.setItem("v8upgrades",JSON.stringify(D))}catch(e){}}
+/* colourful avatars */
+var CHARS=[["dragon","🐉","နဂါး","bob","#22c55e","#0ea5e9"],["robot","🤖","စက်ရုပ်","spin","#38bdf8","#818cf8"],["cat","🐱","ကြောင်","bob","#f59e0b","#ec4899"],["fox","🦊","မြေခွေး","float","#f97316","#ef4444"],["owl","🦉","ဇီးကွက်","float","#a78bfa","#38bdf8"],["astronaut","🧑‍🚀","အာကာသ","float","#60a5fa","#c084fc"],["knight","⚔️","သူရဲကောင်း","spin","#facc15","#f97316"],["mage","🧙","မှော်ဆရာ","bob","#c084fc","#6366f1"],["panda","🐼","ပန်ဒါ","bob","#34d399","#fbbf24"],["ghost","👻","သရဲ","float","#e0f2fe","#a5b4fc"]];
+var uid=0;
+function charHTML(id){var c=CHARS.filter(function(x){return x[0]===id})[0];if(!c)return"";uid++;
+ return '<span class="v8-char"><svg class="v8-anim-'+c[3]+'" viewBox="0 0 100 100" role="img" aria-label="'+c[2]+'"><defs><linearGradient id="v8g'+uid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[4]+'"/><stop offset="1" stop-color="'+c[5]+'"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="url(#v8g'+uid+')"/><circle cx="32" cy="30" r="7" fill="rgba(255,255,255,.55)"/><circle cx="72" cy="72" r="5" fill="rgba(255,255,255,.45)"/><circle cx="50" cy="52" r="34" fill="rgba(255,255,255,.28)"/><text x="50" y="70" text-anchor="middle" font-size="52">'+c[1]+'</text><circle cx="30" cy="62" r="5" fill="rgba(244,114,182,.75)"/><circle cx="70" cy="62" r="5" fill="rgba(244,114,182,.75)"/></svg></span>';}
+window.v8CharHTML=charHTML;window.v7CharHTML=charHTML;
+function paintColour(){
+ var gal=$("v7Gallery");
+ if(gal){gal.querySelectorAll("[data-v7-char]").forEach(function(b){var id=b.getAttribute("data-v7-char");var c=CHARS.filter(function(x){return x[0]===id})[0];if(c)b.innerHTML=charHTML(id)+"<small>"+c[2]+"</small>";});}
+ try{if(typeof profileData!=="undefined"&&profileData.character&&!profileData.photo){
+   var a=$("v7ProfileAvatar");if(a)a.innerHTML=charHTML(profileData.character);
+ }}catch(e){}
+}
+var prevPaint=window.paintProfileAvatar;
+window.paintProfileAvatar=function(el){try{
+ if(typeof profileData!=="undefined"&&profileData.character&&!profileData.photo){el.innerHTML=charHTML(profileData.character);el.style.background="transparent";return;}
+}catch(e){} if(typeof prevPaint==="function")prevPaint(el);};
+/* usage tracking wrap */
+if(typeof geminiText==="function"&&!geminiText.__v8){
+ var orig=geminiText;
+ var wrapped=async function(prompt,system){var t0=Date.now();var ans=await orig(prompt,system);
+  try{D.usage.push({ts:t0,key:(typeof keyIndex==="function"?keyIndex():0),model:(typeof state!=="undefined"&&state.settings?state.settings.model:""),tokens:Math.round(((prompt||"").length+(ans||"").length)/4)});D.usage=D.usage.slice(-2000);save();}catch(e){}
+  return ans;};
+ wrapped.__v8=true;geminiText=wrapped;
+}
+/* hub */
+$("v8open").onclick=function(){$("v8hub").classList.add("open");renderAll()};
+$("v8close").onclick=function(){$("v8hub").classList.remove("open")};
+$("v8tabs").addEventListener("click",function(e){var b=e.target.closest("[data-v8tab]");if(!b)return;
+ document.querySelectorAll("[data-v8tab]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+ document.querySelectorAll(".v8sec").forEach(function(x){x.classList.toggle("open",x.id==="v8sec-"+b.getAttribute("data-v8tab"))});
+ renderAll();});
+function chats(){try{return state.chats||[]}catch(e){return[]}}
+function chatTitle(id){var c=chats().filter(function(x){return x.id===id})[0];return c?c.title:"(ဖျက်ပြီး)"}
+/* tags */
+function renderTags(){
+ var sel=$("v8tagChat");sel.innerHTML=chats().map(function(c){return '<option value="'+esc8(c.id)+'">'+esc8(c.title)+"</option>"}).join("");
+ var all={};Object.keys(D.tags).forEach(function(id){(D.tags[id]||[]).forEach(function(t){all[t]=(all[t]||0)+1})});
+ $("v8tagList").innerHTML=Object.keys(D.tags).map(function(id){return (D.tags[id]||[]).map(function(t){
+  return '<span class="v8chip">#'+esc8(t)+" · "+esc8(chatTitle(id))+' <button type="button" data-v8untag="'+esc8(id)+"|"+esc8(t)+'">✕</button></span>'}).join("")}).join("")||"<p>Tag မရှိသေးပါ။</p>";
+ $("v8tagFilter").innerHTML=Object.keys(all).map(function(t){return '<button type="button" class="v8chip" data-v8filter="'+esc8(t)+'">#'+esc8(t)+" ("+all[t]+")</button>"}).join("")||"<p>—</p>";
+ renderTagBar();
+}
+$("v8tagAdd").onclick=function(){var id=$("v8tagChat").value,t=$("v8tagInput").value.trim().replace(/^#/,"");if(!id||!t)return;
+ D.tags[id]=D.tags[id]||[];if(D.tags[id].indexOf(t)===-1)D.tags[id].push(t);save();$("v8tagInput").value="";renderTags();};
+document.addEventListener("click",function(e){
+ var u=e.target.closest("[data-v8untag]");if(u){var p=u.getAttribute("data-v8untag").split("|");D.tags[p[0]]=(D.tags[p[0]]||[]).filter(function(x){return x!==p[1]});save();renderTags();return;}
+ var f=e.target.closest("[data-v8filter]");if(f){var t=f.getAttribute("data-v8filter");
+  $("v8tagChats").innerHTML=Object.keys(D.tags).filter(function(id){return (D.tags[id]||[]).indexOf(t)!==-1}).map(function(id){
+   return '<p><button type="button" class="v8btn" data-v8openchat="'+esc8(id)+'">'+esc8(chatTitle(id))+"</button></p>"}).join("")||"<p>မရှိပါ။</p>";return;}
+ var o=e.target.closest("[data-v8openchat]");if(o){if(typeof selectChat==="function")selectChat(o.getAttribute("data-v8openchat"));$("v8hub").classList.remove("open");return;}
+});
+function renderTagBar(){
+ var list=$("chatList");if(!list)return;var bar=$("v8tagbar");
+ if(!bar){bar=document.createElement("div");bar.id="v8tagbar";list.parentNode.insertBefore(bar,list);}
+ var all={};Object.keys(D.tags).forEach(function(id){(D.tags[id]||[]).forEach(function(t){all[t]=(all[t]||0)+1})});
+ bar.innerHTML=Object.keys(all).map(function(t){return '<button type="button" class="v8chip" data-v8barfilter="'+esc8(t)+'">#'+esc8(t)+" ("+all[t]+")</button>"}).join("");
+ bar.querySelectorAll("[data-v8barfilter]").forEach(function(b){b.onclick=function(){var t=b.getAttribute("data-v8barfilter");
+  var ids=Object.keys(D.tags).filter(function(id){return (D.tags[id]||[]).indexOf(t)!==-1});
+  list.querySelectorAll(".chat-item").forEach(function(item){var btn=item.querySelector("[data-chat]");var id=btn?btn.getAttribute("data-chat"):"";
+   item.style.display=ids.indexOf(id)!==-1?"":"none";});};});
+}
+/* bookmarks */
+function renderBookmarks(){
+ var c=null;try{c=activeChat()}catch(e){}
+ var msgs=c?(c.messages||[]).slice(-20):[];
+ $("v8bmMsgs").innerHTML=msgs.map(function(m,i){return '<div class="v8card"><small>'+esc8(m.role||"")+'</small><p>'+esc8((m.text||"").slice(0,300))+'</p><button type="button" class="v8btn" data-v8bm="'+i+'">🔖 Bookmark</button></div>'}).join("")||"<p>Message မရှိပါ။</p>";
+ $("v8bmMsgs").querySelectorAll("[data-v8bm]").forEach(function(b){b.onclick=function(){var m=msgs[+b.getAttribute("data-v8bm")];
+  var note=prompt("မှတ်စု (မထည့်လည်းရ)");D.bookmarks.unshift({id:Date.now()+"",chatId:c.id,chatTitle:c.title,text:m.text||"",note:note||"",ts:Date.now()});save();renderBookmarks();};});
+ var q=($("v8bmSearch").value||"").toLowerCase();
+ $("v8bmList").innerHTML=D.bookmarks.filter(function(b){return !q||(b.text+" "+b.note+" "+b.chatTitle).toLowerCase().indexOf(q)!==-1}).map(function(b){
+  return '<div class="v8card"><b>'+esc8(b.chatTitle)+'</b><p>'+esc8(b.text.slice(0,400))+'</p>'+(b.note?'<p>📝 '+esc8(b.note)+"</p>":"")+
+  '<button type="button" class="v8btn" data-v8openchat="'+esc8(b.chatId)+'">Chat သို့ သွားရန်</button> <button type="button" class="v8btn" data-v8bmdel="'+b.id+'">ဖျက်ရန်</button></div>'}).join("")||"<p>Bookmark မရှိသေးပါ။</p>";
+ $("v8bmList").querySelectorAll("[data-v8bmdel]").forEach(function(b){b.onclick=function(){D.bookmarks=D.bookmarks.filter(function(x){return x.id!==b.getAttribute("data-v8bmdel")});save();renderBookmarks();};});
+}
+$("v8bmSearch").addEventListener("input",renderBookmarks);
+/* templates */
+var TPLS=[["စာရေး","အကျဉ်းချုပ်","အောက်ပါစာကို မြန်မာလို အကျဉ်းချုပ်ပေးပါ:\n"],["စာရေး","ဘာသာပြန်","အောက်ပါစာကို သဘာဝကျတဲ့ မြန်မာလို ဘာသာပြန်ပေးပါ:\n"],["စာရေး","စာစစ်ပေး","အောက်ပါစာရဲ့ သဒ္ဒါနဲ့ စီလျှော်မှု စစ်ပြီး ပြင်ပေးပါ:\n"],["စာရေး","အီးမေးလ်ရေး","ယဉ်ကျေးတဲ့ အီးမေးလ်တစ်စောင် မြန်မာလို ရေးပေးပါ။ အကြောင်းအရာ: "],["သင်ယူ","ရှင်းပြ","ဒီအကြောင်းကို ဥပမာနဲ့ လွယ်လွယ်ရှင်းပြပါ: "],["သင်ယူ","Quiz","ဒီအကြောင်းအပေါ် မေးခွန်း ၅ ခု ထုတ်ပြီး အဖြေပါ ပေးပါ: "],["သင်ယူ","အဆင့်ဆင့်","ဒါကို အဆင့်ဆင့် လုပ်နည်းရှင်းပြပါ: "],["သင်ယူ","နှိုင်းယှဉ်","ဒီနှစ်ခုကို ဇယားနဲ့ နှိုင်းယှဉ်ပေးပါ: "],["အလုပ်","အစီအစဉ်","ဒီအလုပ်အတွက် အစီအစဉ် ဆွဲပေးပါ: "],["အလုပ်","အားသာချက်/ချက်","ဒီဆုံးဖြတ်ချက်ရဲ့ အားသာချက် အားနည်းချက် ပြောပါ: "],["အလုပ်","အစည်းအဝေး မှတ်စု","အောက်ပါ မှတ်စုကနေ ဆုံးဖြတ်ချက်နဲ့ လုပ်ရန်တွေ ထုတ်ပေးပါ:\n"],["အလုပ်","CV အကြံ","CV တိုးတက်အောင် အကြံပေးပါ: "],["ကုဒ်","ကုဒ်ရှင်းပြ","ဒီကုဒ်ကို မြန်မာလို ရှင်းပြပါ:\n"],["ကုဒ်","Bug ရှာ","ဒီကုဒ်ထဲက bug ရှာပြီး ပြင်ပေးပါ:\n"],["ကုဒ်","ကုဒ်ရေး","ဒီလိုလုပ်တဲ့ ကုဒ်ရေးပေးပါ: "],["ကုဒ်","Regex","ဒီအတွက် regex ရေးပြီး ရှင်းပြပါ: "],["နေ့စဉ်","ဟင်းချက်","ဒီပါဝင်ပစ္စည်းတွေနဲ့ ဟင်းချက်နည်း ပေးပါ: "],["နေ့စဉ်","ခရီးအစီအစဉ်","ခရီးအစီအစဉ် ဆွဲပေးပါ: "],["နေ့စဉ်","ကျန်းမာရေး အကြံ","ကျန်းမာရေးအတွက် အထွေထွေ အကြံပေးပါ (ဆရာဝန် အစားထိုး မဟုတ်ပါ): "],["နေ့စဉ်","စိတ်အားပေး","စိတ်ဓာတ်ကျနေလို့ အားပေးစကား ပြောပေးပါ။"]];
+function useTpl(body){var inp=$("input");if(inp){inp.value=body;inp.focus();}$("v8hub").classList.remove("open");}
+function renderTemplates(){
+ $("v8tplList").innerHTML=TPLS.map(function(t,i){return '<div class="v8card"><small>'+esc8(t[0])+'</small> <b>'+esc8(t[1])+'</b><p>'+esc8(t[2].slice(0,120))+'</p><button type="button" class="v8btn" data-v8tpl="'+i+'">သုံးရန်</button></div>'}).join("");
+ $("v8tplList").querySelectorAll("[data-v8tpl]").forEach(function(b){b.onclick=function(){useTpl(TPLS[+b.getAttribute("data-v8tpl")][2])}});
+ $("v8tplOwn").innerHTML=D.templates.map(function(t,i){return '<div class="v8card"><b>'+esc8(t.title)+'</b><p>'+esc8(t.body.slice(0,160))+'</p><button type="button" class="v8btn" data-v8own="'+i+'">သုံးရန်</button> <button type="button" class="v8btn" data-v8owndel="'+i+'">ဖျက်ရန်</button></div>'}).join("");
+ $("v8tplOwn").querySelectorAll("[data-v8own]").forEach(function(b){b.onclick=function(){useTpl(D.templates[+b.getAttribute("data-v8own")].body)}});
+ $("v8tplOwn").querySelectorAll("[data-v8owndel]").forEach(function(b){b.onclick=function(){D.templates.splice(+b.getAttribute("data-v8owndel"),1);save();renderTemplates();}});
+}
+$("v8tplSave").onclick=function(){var t=$("v8tplTitle").value.trim(),b=$("v8tplBody").value.trim();if(!t||!b)return;
+ D.templates.unshift({title:t,body:b});save();$("v8tplTitle").value=$("v8tplBody").value="";renderTemplates();};
+/* usage */
+function yangonReset(){var now=new Date();var y=new Date(now.getTime()+(390+now.getTimezoneOffset())*60000);
+ var target=new Date(y);target.setHours(14,30,0,0);if(y>=target)target.setDate(target.getDate()+1);
+ var ms=target-y;var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+ return h+" နာရီ "+m+" မိနစ်";}
+function renderUsage(){
+ var today=new Date().toDateString();
+ var tod=D.usage.filter(function(u){return new Date(u.ts).toDateString()===today});
+ var keys=0;try{keys=getKeys().length}catch(e){}
+ var perKey={};tod.forEach(function(u){perKey[u.key]=(perKey[u.key]||0)+1});
+ var maxK=Math.max(1,Math.max.apply(null,Object.keys(perKey).map(function(k){return perKey[k]}).concat([0])));
+ var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var ds=d.toDateString();
+  days.push({lab:(d.getMonth()+1)+"/"+d.getDate(),n:D.usage.filter(function(u){return new Date(u.ts).toDateString()===ds}).length});}
+ var maxD=Math.max(1,Math.max.apply(null,days.map(function(d){return d.n})));
+ var tok=tod.reduce(function(a,u){return a+(u.tokens||0)},0);
+ $("v8usageBox").innerHTML="<b>📊 Usage Dashboard</b><p>ဒီနေ့ request: <b>"+tod.length+"</b> · token ခန့်မှန်း: <b>"+tok+"</b></p>"+
+ "<p>Quota reset: နေ့တိုင်း 14:30 (ရန်ကုန်) · နောက်တစ်ကြိမ်အထိ <b>"+yangonReset()+"</b></p>"+
+ "<b>Key အလိုက် (ဒီနေ့)</b>"+(keys?Array.from({length:keys},function(_,i){var n=perKey[i]||0;
+  return '<div class="v8row"><span class="lab">Key '+(i+1)+'</span><span class="track"><div class="v8bar" style="width:'+Math.round(n/maxK*100)+'%"></div></span><b>'+n+"</b></div>"}).join(""):"<p>Key မထည့်ရသေးပါ။</p>")+
+ "<b>၇ ရက်</b>"+days.map(function(d){return '<div class="v8row"><span class="lab">'+d.lab+'</span><span class="track"><div class="v8bar" style="width:'+Math.round(d.n/maxD*100)+'%"></div></span><b>'+d.n+"</b></div>"}).join("")+
+ "<p><small>Web version မှာ သုံးတဲ့ request တွေကိုသာ မှတ်ပါတယ် (token က ခန့်မှန်းပါ)။</small></p>";
+}
+/* compare */
+var MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen","gemini-helium","gemini-4-neon","gemini-4-carbon","gemini-3.6-flash","gemini-3.1-flash-lite"];
+function renderCompare(){
+ [$("v8cmpA"),$("v8cmpB")].forEach(function(sel,i){if(!sel.options.length)sel.innerHTML=MODELS.map(function(m){return '<option>'+m+"</option>"}).join("");sel.selectedIndex=i;});
+ var rows=Object.keys(D.votes).sort(function(a,b){return D.votes[b]-D.votes[a]}).map(function(m){return "<p>🏆 "+esc8(m)+" — "+D.votes[m]+" မဲ</p>"}).join("");
+ $("v8cmpScore").innerHTML="<b>Scoreboard</b>"+(rows||"<p>မဲ မရှိသေးပါ။</p>");
+}
+async function askModel(model,q){var prev=state.settings.model;state.settings.model=model;
+ try{return await geminiText(q,"မြန်မာလို ဖြေပါ။");}finally{state.settings.model=prev;}}
+$("v8cmpRun").onclick=async function(){var q=$("v8cmpQ").value.trim();if(!q)return;
+ var a=$("v8cmpA").value,b=$("v8cmpB").value;$("v8cmpALab").textContent=a;$("v8cmpBLab").textContent=b;
+ $("v8cmpAnsA").textContent="ဖြေနေပါတယ်…";$("v8cmpAnsB").textContent="စောင့်ပါ…";
+ try{$("v8cmpAnsA").textContent=await askModel(a,q);}catch(e){$("v8cmpAnsA").textContent="⚠️ "+e.message}
+ try{$("v8cmpAnsB").textContent=await askModel(b,q);}catch(e){$("v8cmpAnsB").textContent="⚠️ "+e.message}};
+function vote(model){D.votes[model]=(D.votes[model]||0)+1;save();renderCompare();}
+$("v8cmpWinA").onclick=function(){vote($("v8cmpA").value)};
+$("v8cmpWinB").onclick=function(){vote($("v8cmpB").value)};
+/* voice note */
+var recorder=null,chunks=[];
+async function transcribe(blob){
+ var key=(typeof getKey==="function")?getKey():"";if(!key)throw new Error("Gemini key အရင်ထည့်ပါ (Settings)");
+ var buf=await blob.arrayBuffer();var bytes=new Uint8Array(buf);var bin="";
+ for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ var model=(typeof state!=="undefined"&&state.settings.model)||"gemini-3.5-flash-lite";
+ var resp=await fetch(API_BASE+"/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",
+  headers:{"Content-Type":"application/json","x-goog-api-key":key},
+  body:JSON.stringify({contents:[{role:"user",parts:[{text:"ဒီအသံကို စာသားအဖြစ် အတိအကျ ပြောင်းပေးပါ။ စာသားပဲ ပြန်ပါ။"},{inlineData:{mimeType:blob.type||"audio/webm",data:btoa(bin)}}]}]})});
+ if(!resp.ok)throw new Error("Transcribe မရပါ ("+resp.status+")");
+ var dat=await resp.json();
+ return (((dat.candidates||[])[0]||{}).content||{}).parts.map(function(p){return p.text||""}).join("").trim();
+}
+$("v8recBtn").onclick=async function(){
+ if(recorder&&recorder.state==="recording"){recorder.stop();return;}
+ try{var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recorder=new MediaRecorder(stream);chunks=[];
+  recorder.ondataavailable=function(e){chunks.push(e.data)};
+  recorder.onstop=async function(){stream.getTracks().forEach(function(t){t.stop()});$("v8recBtn").textContent="🎙️ အသံဖမ်းရန်";
+   $("v8voiceOut").textContent="စာပြောင်းနေပါတယ်…";
+   try{$("v8voiceOut").textContent=await transcribe(new Blob(chunks,{type:recorder.mimeType||"audio/webm"}));}
+   catch(e){$("v8voiceOut").textContent="⚠️ "+e.message}};
+  recorder.start();$("v8recBtn").textContent="⏹️ ရပ်ပြီး စာပြောင်းရန်";
+ }catch(e){$("v8voiceOut").textContent="⚠️ Mic permission မရပါ: "+e.message}};
+$("v8audioFile").addEventListener("change",async function(){var f=$("v8audioFile").files[0];if(!f)return;
+ $("v8voiceOut").textContent="စာပြောင်းနေပါတယ်…";
+ try{$("v8voiceOut").textContent=await transcribe(f);}catch(e){$("v8voiceOut").textContent="⚠️ "+e.message}});
+$("v8voiceInsert").onclick=function(){var t=$("v8voiceOut").textContent.trim();var inp=$("input");
+ if(inp&&t){inp.value=(inp.value?inp.value+" ":"")+t;inp.focus();}$("v8hub").classList.remove("open");};
+/* scheduled */
+function renderScheduled(){
+ $("v8schList").innerHTML=D.scheduled.map(function(s,i){return '<div class="v8card"><p>'+esc8(s.q)+'</p><small>'+esc8(new Date(s.when).toLocaleString())+" · "+esc8(s.repeat)+(s.done?" · ✅ ပို့ပြီး":"")+'</small><br><button type="button" class="v8btn" data-v8schrun="'+i+'">အခုပို့ရန်</button> <button type="button" class="v8btn" data-v8schdel="'+i+'">ဖျက်ရန်</button></div>'}).join("")||"<p>Schedule မရှိသေးပါ။</p>";
+ $("v8schList").querySelectorAll("[data-v8schdel]").forEach(function(b){b.onclick=function(){D.scheduled.splice(+b.getAttribute("data-v8schdel"),1);save();renderScheduled();}});
+ $("v8schList").querySelectorAll("[data-v8schrun]").forEach(function(b){b.onclick=function(){runScheduled(+b.getAttribute("data-v8schrun"))}});
+}
+async function runScheduled(i){var s=D.scheduled[i];if(!s)return;
+ try{var ans=await geminiText(s.q,"မြန်မာလို ဖြေပါ။");
+  alert("⏰ Scheduled prompt အဖြေ:\n\n"+ans.slice(0,1500));
+  if(s.repeat==="daily")s.when+=86400000;else if(s.repeat==="weekly")s.when+=604800000;else s.done=true;
+ }catch(e){alert("⚠️ Scheduled prompt မရပါ: "+e.message)}
+ save();renderScheduled();}
+$("v8schAdd").onclick=function(){var q=$("v8schQ").value.trim(),w=$("v8schWhen").value;if(!q||!w)return;
+ D.scheduled.push({q:q,when:new Date(w).getTime(),repeat:$("v8schRepeat").value,done:false});save();renderScheduled();};
+setInterval(function(){var now=Date.now();
+ D.scheduled.forEach(function(s,i){if(!s.done&&s.when<=now)runScheduled(i);});},60000);
+function renderAll(){paintColour();renderTags();renderBookmarks();renderTemplates();renderUsage();renderCompare();renderScheduled();}
+paintColour();renderTagBar();
+setTimeout(paintColour,800);setTimeout(paintColour,2500);
+var list=$("chatList");
+if(list&&window.MutationObserver){new MutationObserver(function(){renderTagBar();}).observe(list,{childList:true});}
+})();
+</script>
+
 </body></html>";
     downloadText(html, docName + "-print.html", "text/html");
     setStatus("docStatus", "Print စာမျက်နှာ (HTML) ထုတ်ပြီးပါပြီ ✓ ဖိုင်ကို browser မှာ ဖွင့်ပြီး Print → Save as PDF ရွေးပါ။", true);

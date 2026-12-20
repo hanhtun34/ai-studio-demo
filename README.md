@@ -36,3 +36,8 @@ MIT — [LICENSE](LICENSE) ကြည့်ပါ။
 - Avatar photo upload with drag/zoom crop preview, saved as 512×512 JPEG locally; animated character gallery (10: dragon, robot, cat, fox, owl, astronaut, knight, mage, panda, ghost) shown animated at top.
 - Settings redesign: labelled group cards, search, jump chips with active state, ~44px touch targets, readable Burmese labels.
 - No Gemini key embedded; Supabase publishable/anon key only.
+
+## v8 Space-parity (2026-12-20)
+- «အဆင့်မြှင့်မှုများ» hub with 7 upgrades: chat tags + filter chips, message bookmark + note with list/search, prompt template gallery (20 built-ins + own templates), usage dashboard (per-key graph, 7-day chart, quota reset 14:30 Yangon countdown), compare two models with winner pick + scoreboard, voice note → text (record/upload, Gemini transcribe, insert into composer), scheduled prompt (runs only while app is open — no server, honest limit stated in-app).
+- Colourful full-colour animated avatars (10 characters, gradients + animations).
+- Existing features/data handling untouched; no Gemini key embedded; Supabase publishable/anon key only.
