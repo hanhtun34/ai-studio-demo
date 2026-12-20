@@ -24,3 +24,9 @@ Single `index.html` ဖိုင်ပဲ ဖြစ်လို့ GitHub Pages 
 ## License
 
 MIT — [LICENSE](LICENSE) ကြည့်ပါ။
+
+## v6 upgrade (2026-12-20)
+- App opens straight to main chat list — **no login-first**. Sync account login (email/password, zero-setup embedded Supabase URL + publishable/anon key) lives in Settings, optional; after login chats sync down. Gemini key entered in Settings, stored locally only, never committed.
+- Added: `/btw` side-question panel (does not pollute main history), background-work sidebar panel, Live Voice (device speech recognition my-MM + device TTS; not true realtime audio), optional App Lock PIN + separate Hidden PIN setup (hashed locally).
+- Already present: multi-chat, 8-model picker, streaming, system prompts, hidden chats, export/backup JSON, Supabase sync + E2E encryption (PBKDF2/AES-GCM), Decision tool, voice typing/read-aloud, PWA.
+- Static limits: no server scheduler (Life/Auto background only while app open), no push notifications, no true realtime voice, Gemini key must be entered per browser.

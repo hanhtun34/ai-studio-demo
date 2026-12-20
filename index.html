@@ -10505,7 +10505,52 @@ function initStudio(){
       "background:#f3f4f6;cursor:pointer;margin-bottom:20px}" +
       "@media print{button{display:none}body{margin:0}}</style></head><body>" +
       "<button>🖨 PDF သိမ်းရန် — browser menu → Print → Save as PDF</button>\n" +
-      esc(t) + "</body></html>";
+      esc(t) + "
+<!-- v6: /btw + background sidebar + Live Voice + optional App Lock (no login-first) -->
+<style>
+#v6fab{position:fixed;right:12px;bottom:92px;z-index:9990;display:flex;flex-direction:column;gap:8px}
+#v6fab button{min-height:44px;border-radius:999px;border:1px solid #22d3ee;background:#0b1226;color:#e0f2fe;padding:8px 14px;font-size:14px}
+.v6panel{position:fixed;inset:auto 0 0 0;max-height:82vh;overflow:auto;z-index:9991;background:#0b1226;color:#e2e8f0;border-top:2px solid #22d3ee;border-radius:18px 18px 0 0;padding:16px;display:none}
+.v6panel.open{display:block}.v6panel textarea,.v6panel input{width:100%;box-sizing:border-box;background:#111c36;color:#fff;border:1px solid #334155;border-radius:10px;padding:12px;margin:8px 0}
+.v6panel button{min-height:44px;border-radius:10px;border:1px solid #22d3ee;background:#123;color:#e0f2fe;padding:8px 14px;margin:4px 4px 4px 0}
+#v6lock{position:fixed;inset:0;z-index:9999;background:#070d1d;color:#e2e8f0;display:none;align-items:center;justify-content:center;padding:20px}
+#v6lock.open{display:flex}
+</style>
+<div id="v6fab">
+<button id="v6btwBtn" type="button">/btw မေးရန်</button>
+<button id="v6bgBtn" type="button">နောက်ခံ အလုပ်များ</button>
+<button id="v6voiceBtn" type="button">🎙 Live Voice</button>
+<button id="v6lockBtn" type="button">🔒 App Lock</button>
+</div>
+<section class="v6panel" id="v6btw"><h3>/btw — ဘေးကနေ မေးရန်</h3><p>Main chat ကို မနှောင့်ယှက်ဘဲ သီးခြား မေးနိုင်ပါတယ်။ History ထဲ မဝင်ပါ။</p><textarea id="v6btwQ" rows="3" placeholder="မေးခွန်း ရေးပါ…"></textarea><button id="v6btwAsk">မေးရန်</button><button data-v6close>ပိတ်ရန်</button><div id="v6btwA" style="white-space:pre-wrap;margin-top:10px"></div></section>
+<section class="v6panel" id="v6bg"><h3>နောက်ခံ အလုပ်များ</h3><div id="v6bgList"></div><button id="v6bgRefresh">ပြန်စစ်ရန်</button><button data-v6close>ပိတ်ရန်</button><p>မှတ်ချက်: Static web version မှာ app ပိတ်ထားချိန် server scheduler မရှိပါ — Life/Auto background run က app ဖွင့်ထားချိန်သာ အလုပ်လုပ်ပါတယ်။ Push notification မရှိပါ။</p></section>
+<section class="v6panel" id="v6voice"><h3>🎙 Live Voice</h3><p id="v6voiceState">အသင့်ဖြစ်ပါပြီ — ပြောရန် နှိပ်ပါ။</p><button id="v6voiceStart">ပြောရန်</button><button id="v6voiceStop">ရပ်ရန်</button><button data-v6close>ပိတ်ရန်</button><div id="v6voiceText" style="white-space:pre-wrap;margin-top:10px"></div></section>
+<section class="v6panel" id="v6lockSetup"><h3>🔒 App Lock / Hidden PIN</h3><p>App Lock PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်တိုင်း PIN တောင်းပါမယ်။ Hidden PIN က သီးခြားပါ။ Sync account login က Settings ထဲမှာပဲ ရှိပြီး မဖြစ်မနေ မဟုတ်ပါ။</p><input id="v6appPin" type="password" inputmode="numeric" placeholder="App Lock PIN (၄ လုံးအထက်)"><input id="v6hiddenPin" type="password" inputmode="numeric" placeholder="Hidden PIN (သီးခြား)"><button id="v6pinSave">PIN သိမ်းရန်</button><button id="v6pinClear">PIN ဖျက်ရန်</button><button data-v6close>ပိတ်ရန်</button><div id="v6pinMsg"></div></section>
+<div id="v6lock"><div style="width:min(360px,100%)"><h3>🔒 PIN ထည့်ပါ</h3><input id="v6lockPin" type="password" inputmode="numeric" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px"><button id="v6unlock" style="min-height:44px;margin-top:10px;width:100%">ဖွင့်ရန်</button><div id="v6lockMsg"></div></div></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function open(id){document.querySelectorAll('.v6panel').forEach(function(e){e.classList.remove('open')});$(id).classList.add('open')}
+document.querySelectorAll('[data-v6close]').forEach(function(b){b.onclick=function(){b.closest('.v6panel').classList.remove('open')}});
+$('v6btwBtn').onclick=function(){open('v6btw')};
+$('v6bgBtn').onclick=function(){open('v6bg');refreshBg()};
+$('v6voiceBtn').onclick=function(){open('v6voice')};
+$('v6lockBtn').onclick=function(){open('v6lockSetup')};
+async function hash(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+$('v6pinSave').onclick=async function(){var a=$('v6appPin').value,h=$('v6hiddenPin').value;if(a&&a.length<4){$('v6pinMsg').textContent='App Lock PIN အနည်းဆုံး ၄ လုံး';return}if(a)localStorage.setItem('v6AppPinHash',await hash(a));if(h)localStorage.setItem('v6HiddenPinHash',await hash(h));$('v6appPin').value=$('v6hiddenPin').value='';$('v6pinMsg').textContent='✅ PIN သိမ်းပြီးပါပြီ'};
+$('v6pinClear').onclick=function(){localStorage.removeItem('v6AppPinHash');localStorage.removeItem('v6HiddenPinHash');$('v6pinMsg').textContent='PIN ဖျက်ပြီးပါပြီ'};
+if(localStorage.getItem('v6AppPinHash'))$('v6lock').classList.add('open');
+$('v6unlock').onclick=async function(){if(await hash($('v6lockPin').value)===localStorage.getItem('v6AppPinHash'))$('v6lock').classList.remove('open');else $('v6lockMsg').textContent='PIN မမှန်ပါ'};
+$('v6btwAsk').onclick=async function(){var q=$('v6btwQ').value.trim();if(!q)return;$('v6btwA').textContent='ဖြေနေပါတယ်…';try{$('v6btwA').textContent=await geminiText(q,'မြန်မာလို တိုတိုရှင်းရှင်း ဖြေပါ။')}catch(e){$('v6btwA').textContent='⚠️ '+e.message}};
+function refreshBg(){var items=[];try{items.push('Sync account: '+(document.getElementById('syncStatus')?document.getElementById('syncStatus').textContent.trim():'Settings မှာ စစ်ပါ'))}catch(e){}items.push('Gemini key: '+((typeof hasActiveKey==='function'&&hasActiveKey())?'ထည့်ထားပြီး':'မထည့်ရသေး — Settings မှာ ထည့်ပါ'));items.push('အင်တာနက်: '+(navigator.onLine?'ရှိ':'မရှိ'));$('v6bgList').innerHTML=items.map(function(x){return '<p>• '+x.replace(/</g,'&lt;')+'</p>'}).join('')}
+$('v6bgRefresh').onclick=refreshBg;
+var rec=null;
+$('v6voiceStart').onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('v6voiceState').textContent='ဒီ browser မှာ voice typing မရပါ';return}rec=new SR();rec.lang='my-MM';rec.interimResults=false;$('v6voiceState').textContent='🎙 နားထောင်နေပါတယ်…';rec.onresult=async function(ev){var t=ev.results[0][0].transcript;$('v6voiceText').textContent='သင်: '+t;$('v6voiceState').textContent='ဖြေနေပါတယ်…';try{var a=await geminiText(t,'မြန်မာလို တိုတို ဖြေပါ။');$('v6voiceText').textContent+='\nAI: '+a;$('v6voiceState').textContent='🔊 ဖတ်ပြနေပါတယ်';if(typeof speakText==='function')speakText(a)}catch(e){$('v6voiceState').textContent='⚠️ '+e.message}};rec.onerror=function(e){$('v6voiceState').textContent='⚠️ '+e.error};rec.start()};
+$('v6voiceStop').onclick=function(){if(rec)rec.stop();if(window.speechSynthesis)speechSynthesis.cancel();$('v6voiceState').textContent='ရပ်လိုက်ပါပြီ'};
+document.addEventListener('keydown',function(e){if(e.key==='/'&&e.target&&/TEXTAREA|INPUT/.test(e.target.tagName)&&e.target.value==='/bt'){e.target.value='';open('v6btw')}});
+})();
+</script>
+</body></html>";
     downloadText(html, docName + "-print.html", "text/html");
     setStatus("docStatus", "Print စာမျက်နှာ (HTML) ထုတ်ပြီးပါပြီ ✓ ဖိုင်ကို browser မှာ ဖွင့်ပြီး Print → Save as PDF ရွေးပါ။", true);
   });
@@ -15238,6 +15283,51 @@ window.__esyncTest = {
   });
 })();
 
+</script>
+
+<!-- v6: /btw + background sidebar + Live Voice + optional App Lock (no login-first) -->
+<style>
+#v6fab{position:fixed;right:12px;bottom:92px;z-index:9990;display:flex;flex-direction:column;gap:8px}
+#v6fab button{min-height:44px;border-radius:999px;border:1px solid #22d3ee;background:#0b1226;color:#e0f2fe;padding:8px 14px;font-size:14px}
+.v6panel{position:fixed;inset:auto 0 0 0;max-height:82vh;overflow:auto;z-index:9991;background:#0b1226;color:#e2e8f0;border-top:2px solid #22d3ee;border-radius:18px 18px 0 0;padding:16px;display:none}
+.v6panel.open{display:block}.v6panel textarea,.v6panel input{width:100%;box-sizing:border-box;background:#111c36;color:#fff;border:1px solid #334155;border-radius:10px;padding:12px;margin:8px 0}
+.v6panel button{min-height:44px;border-radius:10px;border:1px solid #22d3ee;background:#123;color:#e0f2fe;padding:8px 14px;margin:4px 4px 4px 0}
+#v6lock{position:fixed;inset:0;z-index:9999;background:#070d1d;color:#e2e8f0;display:none;align-items:center;justify-content:center;padding:20px}
+#v6lock.open{display:flex}
+</style>
+<div id="v6fab">
+<button id="v6btwBtn" type="button">/btw မေးရန်</button>
+<button id="v6bgBtn" type="button">နောက်ခံ အလုပ်များ</button>
+<button id="v6voiceBtn" type="button">🎙 Live Voice</button>
+<button id="v6lockBtn" type="button">🔒 App Lock</button>
+</div>
+<section class="v6panel" id="v6btw"><h3>/btw — ဘေးကနေ မေးရန်</h3><p>Main chat ကို မနှောင့်ယှက်ဘဲ သီးခြား မေးနိုင်ပါတယ်။ History ထဲ မဝင်ပါ။</p><textarea id="v6btwQ" rows="3" placeholder="မေးခွန်း ရေးပါ…"></textarea><button id="v6btwAsk">မေးရန်</button><button data-v6close>ပိတ်ရန်</button><div id="v6btwA" style="white-space:pre-wrap;margin-top:10px"></div></section>
+<section class="v6panel" id="v6bg"><h3>နောက်ခံ အလုပ်များ</h3><div id="v6bgList"></div><button id="v6bgRefresh">ပြန်စစ်ရန်</button><button data-v6close>ပိတ်ရန်</button><p>မှတ်ချက်: Static web version မှာ app ပိတ်ထားချိန် server scheduler မရှိပါ — Life/Auto background run က app ဖွင့်ထားချိန်သာ အလုပ်လုပ်ပါတယ်။ Push notification မရှိပါ။</p></section>
+<section class="v6panel" id="v6voice"><h3>🎙 Live Voice</h3><p id="v6voiceState">အသင့်ဖြစ်ပါပြီ — ပြောရန် နှိပ်ပါ။</p><button id="v6voiceStart">ပြောရန်</button><button id="v6voiceStop">ရပ်ရန်</button><button data-v6close>ပိတ်ရန်</button><div id="v6voiceText" style="white-space:pre-wrap;margin-top:10px"></div></section>
+<section class="v6panel" id="v6lockSetup"><h3>🔒 App Lock / Hidden PIN</h3><p>App Lock PIN သတ်မှတ်ရင် နောက်တစ်ခါ ဖွင့်တိုင်း PIN တောင်းပါမယ်။ Hidden PIN က သီးခြားပါ။ Sync account login က Settings ထဲမှာပဲ ရှိပြီး မဖြစ်မနေ မဟုတ်ပါ။</p><input id="v6appPin" type="password" inputmode="numeric" placeholder="App Lock PIN (၄ လုံးအထက်)"><input id="v6hiddenPin" type="password" inputmode="numeric" placeholder="Hidden PIN (သီးခြား)"><button id="v6pinSave">PIN သိမ်းရန်</button><button id="v6pinClear">PIN ဖျက်ရန်</button><button data-v6close>ပိတ်ရန်</button><div id="v6pinMsg"></div></section>
+<div id="v6lock"><div style="width:min(360px,100%)"><h3>🔒 PIN ထည့်ပါ</h3><input id="v6lockPin" type="password" inputmode="numeric" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px"><button id="v6unlock" style="min-height:44px;margin-top:10px;width:100%">ဖွင့်ရန်</button><div id="v6lockMsg"></div></div></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function open(id){document.querySelectorAll('.v6panel').forEach(function(e){e.classList.remove('open')});$(id).classList.add('open')}
+document.querySelectorAll('[data-v6close]').forEach(function(b){b.onclick=function(){b.closest('.v6panel').classList.remove('open')}});
+$('v6btwBtn').onclick=function(){open('v6btw')};
+$('v6bgBtn').onclick=function(){open('v6bg');refreshBg()};
+$('v6voiceBtn').onclick=function(){open('v6voice')};
+$('v6lockBtn').onclick=function(){open('v6lockSetup')};
+async function hash(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+$('v6pinSave').onclick=async function(){var a=$('v6appPin').value,h=$('v6hiddenPin').value;if(a&&a.length<4){$('v6pinMsg').textContent='App Lock PIN အနည်းဆုံး ၄ လုံး';return}if(a)localStorage.setItem('v6AppPinHash',await hash(a));if(h)localStorage.setItem('v6HiddenPinHash',await hash(h));$('v6appPin').value=$('v6hiddenPin').value='';$('v6pinMsg').textContent='✅ PIN သိမ်းပြီးပါပြီ'};
+$('v6pinClear').onclick=function(){localStorage.removeItem('v6AppPinHash');localStorage.removeItem('v6HiddenPinHash');$('v6pinMsg').textContent='PIN ဖျက်ပြီးပါပြီ'};
+if(localStorage.getItem('v6AppPinHash'))$('v6lock').classList.add('open');
+$('v6unlock').onclick=async function(){if(await hash($('v6lockPin').value)===localStorage.getItem('v6AppPinHash'))$('v6lock').classList.remove('open');else $('v6lockMsg').textContent='PIN မမှန်ပါ'};
+$('v6btwAsk').onclick=async function(){var q=$('v6btwQ').value.trim();if(!q)return;$('v6btwA').textContent='ဖြေနေပါတယ်…';try{$('v6btwA').textContent=await geminiText(q,'မြန်မာလို တိုတိုရှင်းရှင်း ဖြေပါ။')}catch(e){$('v6btwA').textContent='⚠️ '+e.message}};
+function refreshBg(){var items=[];try{items.push('Sync account: '+(document.getElementById('syncStatus')?document.getElementById('syncStatus').textContent.trim():'Settings မှာ စစ်ပါ'))}catch(e){}items.push('Gemini key: '+((typeof hasActiveKey==='function'&&hasActiveKey())?'ထည့်ထားပြီး':'မထည့်ရသေး — Settings မှာ ထည့်ပါ'));items.push('အင်တာနက်: '+(navigator.onLine?'ရှိ':'မရှိ'));$('v6bgList').innerHTML=items.map(function(x){return '<p>• '+x.replace(/</g,'&lt;')+'</p>'}).join('')}
+$('v6bgRefresh').onclick=refreshBg;
+var rec=null;
+$('v6voiceStart').onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('v6voiceState').textContent='ဒီ browser မှာ voice typing မရပါ';return}rec=new SR();rec.lang='my-MM';rec.interimResults=false;$('v6voiceState').textContent='🎙 နားထောင်နေပါတယ်…';rec.onresult=async function(ev){var t=ev.results[0][0].transcript;$('v6voiceText').textContent='သင်: '+t;$('v6voiceState').textContent='ဖြေနေပါတယ်…';try{var a=await geminiText(t,'မြန်မာလို တိုတို ဖြေပါ။');$('v6voiceText').textContent+='\nAI: '+a;$('v6voiceState').textContent='🔊 ဖတ်ပြနေပါတယ်';if(typeof speakText==='function')speakText(a)}catch(e){$('v6voiceState').textContent='⚠️ '+e.message}};rec.onerror=function(e){$('v6voiceState').textContent='⚠️ '+e.error};rec.start()};
+$('v6voiceStop').onclick=function(){if(rec)rec.stop();if(window.speechSynthesis)speechSynthesis.cancel();$('v6voiceState').textContent='ရပ်လိုက်ပါပြီ'};
+document.addEventListener('keydown',function(e){if(e.key==='/'&&e.target&&/TEXTAREA|INPUT/.test(e.target.tagName)&&e.target.value==='/bt'){e.target.value='';open('v6btw')}});
+})();
 </script>
 </body>
 </html>
