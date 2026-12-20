@@ -41,3 +41,7 @@ MIT — [LICENSE](LICENSE) ကြည့်ပါ။
 - «အဆင့်မြှင့်မှုများ» hub with 7 upgrades: chat tags + filter chips, message bookmark + note with list/search, prompt template gallery (20 built-ins + own templates), usage dashboard (per-key graph, 7-day chart, quota reset 14:30 Yangon countdown), compare two models with winner pick + scoreboard, voice note → text (record/upload, Gemini transcribe, insert into composer), scheduled prompt (runs only while app is open — no server, honest limit stated in-app).
 - Colourful full-colour animated avatars (10 characters, gradients + animations).
 - Existing features/data handling untouched; no Gemini key embedded; Supabase publishable/anon key only.
+
+## v9 fix (2026-12-20)
+- Fixed critical breakage: v6/v7/v8 layers had been inserted inside a JS string (`</body>` in print-export code), corrupting the main script so the app was unusable. Layers moved to end of body, duplicate v6 removed, all 7 inline scripts pass `node --check`.
+- Added ✍️ စာရေးဆရာ Editor (myanmar-text-editor skill): 4 levels (အမှားစစ်/အနည်းငယ်ပြင်/ပြန်ရေး/အသံနေအသံထား), edited text copy-alone + separate change list.
