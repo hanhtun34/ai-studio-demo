@@ -2526,6 +2526,35 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
 }
 
+
+/* v7 Space-parity: profile header, animated avatars, settings redesign */
+#v7ProfileChip{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);cursor:pointer;max-width:150px}
+#v7ProfileAvatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#0e7490,#22d3ee);font-size:20px}
+#v7ProfileAvatar img{width:100%;height:100%;object-fit:cover}
+#v7ProfileName{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v7-char{display:inline-grid;place-items:center;width:100%;height:100%}
+.v7-char svg{width:86%;height:86%;overflow:visible}
+@keyframes v7bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes v7spin{0%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.08)}100%{transform:rotate(-6deg) scale(1)}}
+@keyframes v7float{0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+.v7-anim-bob{animation:v7bob 2.2s ease-in-out infinite}.v7-anim-spin{animation:v7spin 2.6s ease-in-out infinite}.v7-anim-float{animation:v7float 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.v7-char svg{animation:none!important}}
+#settingsOverlay .sheet{max-width:760px}
+#settingsOverlay .set-section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+#settingsOverlay .group-title{font-size:18px;margin:0 0 4px}
+#settingsOverlay .group-sub{color:var(--muted);line-height:1.7;margin:0 0 14px}
+#settingsOverlay button,#settingsOverlay input,#settingsOverlay select{min-height:44px}
+#settingsOverlay label,#settingsOverlay .field-label{font-weight:700;line-height:1.7}
+.settings-chips button{min-height:44px;padding:8px 14px}
+.settings-chips button.v7-active{border-color:var(--accent);background:var(--accent-soft);font-weight:800}
+.v7-gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.v7-gallery button{min-height:64px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--text);cursor:pointer;padding:6px}
+.v7-gallery button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.v7-gallery .v7-char{width:40px;height:40px;margin:auto}
+.v7-gallery small{display:block;font-size:11px;margin-top:2px}
+#v7CropWrap{display:none;margin-top:12px;text-align:center}
+#v7CropCanvas{width:180px;height:180px;border-radius:50%;border:2px solid var(--accent);touch-action:none;background:#082f3a}
+@media(max-width:560px){#v7ProfileChip{max-width:112px}#chatTitle{display:none}.v7-gallery{grid-template-columns:repeat(5,1fr);gap:6px}}
 </style>
 </head>
 <body data-view="chat">
@@ -2557,7 +2586,7 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
     <div class="side-foot">
       <button class="profile-btn" id="openProfileBtn" type="button" aria-label="Profile နှင့် level badge များ ဖွင့်ရန်">
         <span class="pb-avatar" id="pbAvatar" aria-hidden="true">🦁</span>
-        <span class="pb-meta"><span class="pb-name" id="pbName">ကစားသမား</span><span class="pb-sub" id="pbSub">Profile နှင့် badge များ</span></span>
+        <span class="pb-meta"><span class="pb-name" id="pbName">han</span><span class="pb-sub" id="pbSub">Profile နှင့် badge များ</span></span>
         <span class="pb-lvl" id="pbLvl">Lv 1</span>
       </button>
       <button class="key-status" id="keyStatusBtn" type="button" aria-label="Model နှင့် API key ပြောင်းရန်"><span class="dot" id="keyDot"></span><span id="keyStatusText">API key မထည့်ရသေးပါ</span><span class="key-status-chev" aria-hidden="true">›</span></button>
@@ -2574,6 +2603,7 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <span id="topAvatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/></svg></span>
+      <button id="v7ProfileChip" type="button" aria-label="Profile ဖွင့်ရန်"><span id="v7ProfileAvatar">H</span><span id="v7ProfileName">han</span></button>
       <div id="chatTitle"><div class="t" id="chatTitleText">Nova</div><div class="s" id="chatTitleSub"></div></div>
       <button class="model-chip" id="modelChip" type="button" aria-haspopup="dialog" aria-label="Model နှင့် API ပြောင်းရန်" title="Model / API ပြောင်းရန် နှိပ်ပါ"></button>
       <button class="icon-btn has-lb" id="groundingBtn" type="button" aria-label="ဒီ chat အတွက် web search grounding ဖွင့်/ပိတ်" aria-pressed="false" title="Web search grounding (Nova မှာ မူရင်းဖွင့်ထားပါတယ်)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/></svg><span class="ic-lb" aria-hidden="true">Web</span></button>
@@ -2906,7 +2936,7 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
             </div>
             <div class="profile-id">
               <div class="profile-name-row">
-                <div class="profile-name" id="profileNameText">ကစားသမား</div>
+                <div class="profile-name" id="profileNameText">han</div>
                 <button class="btn small profile-edit-jump" id="profileEditJump" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>နာမည်/ပုံ ပြင်ရန်</button>
               </div>
               <div class="profile-title" id="profileTitleText"></div>
@@ -3306,6 +3336,7 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
     <div class="settings-search" data-ux-keep="1">
       <input id="settingsSearch" type="search" placeholder="ဆက်တင် ရှာရန် — ဥပမာ key, model, theme" aria-label="ဆက်တင် ရှာရန်">
       <div class="settings-chips" role="group" aria-label="ဆက်တင် အမျိုးအစားသို့ သွားရန်">
+        <button type="button" data-set-jump="profile">Profile</button>
         <button type="button" data-set-jump="key">Provider / Key</button>
         <button type="button" data-set-jump="model">Model</button>
         <button type="button" data-set-jump="appearance">အသွင် / အသံ</button>
@@ -3316,6 +3347,24 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
       <p class="settings-noresult" id="settingsNoResult" hidden>ရှာတွေ့တဲ့ ဆက်တင် မရှိပါ — စာလုံးပေါင်း စစ်ပြီး ထပ်ရှာပါ၊ ဒါမှမဟုတ် အပေါ်က အမျိုးအစားခလုတ်တွေကို သုံးပါ။</p>
     </div>
 
+    
+    <section class="set-section" data-set-group="profile" aria-labelledby="setProfileTitle">
+      <h3 class="group-title" id="setProfileTitle">Profile</h3>
+      <p class="group-sub">နာမည်နဲ့ Avatar ကို ထိပ် header မှာ ပြပါမယ်။</p>
+      <div class="field"><label for="v7NameInput">Profile နာမည်</label>
+        <div class="key-row"><input class="text-in" id="v7NameInput" maxlength="40" value="han"><button class="btn primary" id="v7NameSave" type="button">သိမ်းရန်</button></div></div>
+      <div class="field"><label>Avatar ဓာတ်ပုံ</label>
+        <div class="btn-row"><button class="btn primary" id="v7PhotoPick" type="button">ပုံရွေးရန်</button>
+        <button class="btn" id="v7AvatarRemove" type="button">Avatar ဖြုတ်ရန်</button></div>
+        <input id="v7PhotoInput" type="file" accept="image/*" hidden>
+        <div id="v7CropWrap"><canvas id="v7CropCanvas" width="512" height="512"></canvas>
+          <label for="v7Zoom">Zoom</label><input id="v7Zoom" type="range" min="1" max="3" step="0.01" value="1" style="width:100%">
+          <p class="hint">ပုံကို ဆွဲရွှေ့ပြီး Zoom ချိန်ပါ — 512×512 JPEG အဖြစ် သိမ်းပါမယ်။</p>
+          <button class="btn primary" id="v7CropSave" type="button">ဒီပုံ သိမ်းရန်</button></div></div>
+      <div class="field"><label>Animated character Avatar ရွေးရန်</label>
+        <div class="v7-gallery" id="v7Gallery" role="group" aria-label="Animated character ရွေးရန်"></div></div>
+      <p class="status-line" id="v7ProfileStatus" role="status"></p>
+    </section>
     <section class="set-section" data-set-group="key" aria-labelledby="setKeyTitle">
       <h3 class="group-title" id="setKeyTitle">၁။ Provider နှင့် Key</h3>
       <p class="group-sub">အဖြေထုတ်ပေးမယ့် provider ကို ရွေးပြီး key ထည့်ပါ။</p>
@@ -10550,6 +10599,75 @@ $('v6voiceStop').onclick=function(){if(rec)rec.stop();if(window.speechSynthesis)
 document.addEventListener('keydown',function(e){if(e.key==='/'&&e.target&&/TEXTAREA|INPUT/.test(e.target.tagName)&&e.target.value==='/bt'){e.target.value='';open('v6btw')}});
 })();
 </script>
+
+<script>
+/* v7 Space-parity profile + settings */
+(function(){
+var CHARS=[["dragon","🐉","နဂါး","bob"],["robot","🤖","စက်ရုပ်","spin"],["cat","🐱","ကြောင်","bob"],["fox","🦊","မြေခွေး","float"],["owl","🦉","ဇီးကွက်","float"],["astronaut","🧑‍🚀","အာကာသ","float"],["knight","⚔️","သူရဲကောင်း","spin"],["mage","🧙","မှော်ဆရာ","bob"],["panda","🐼","ပန်ဒါ","bob"],["ghost","👻","သရဲ","float"]];
+function charHTML(id){var c=CHARS.filter(function(x){return x[0]===id})[0];if(!c)return "";
+ return '<span class="v7-char"><svg class="v7-anim-'+c[3]+'" viewBox="0 0 100 100" role="img" aria-label="'+c[2]+'"><circle cx="50" cy="50" r="46" fill="rgba(34,211,238,.18)"/><text x="50" y="68" text-anchor="middle" font-size="54">'+c[1]+'</text></svg></span>';}
+window.v7CharHTML=charHTML;
+var origPaint=window.paintProfileAvatar;
+if(typeof origPaint==="function"){window.paintProfileAvatar=function(el){if(!el)return;
+ if(profileData.photo){origPaint(el);return;}
+ if(profileData.character&&charHTML(profileData.character)){el.innerHTML=charHTML(profileData.character);el.style.background="linear-gradient(135deg,#164e63,#0e7490)";return;}
+ origPaint(el);};}
+function refresh(){var n=document.getElementById("v7ProfileName"),a=document.getElementById("v7ProfileAvatar");
+ if(n)n.textContent=profileData.name||"han";
+ if(a){if(profileData.photo)a.innerHTML='<img src="'+profileData.photo+'" alt="">';
+ else if(profileData.character)a.innerHTML=charHTML(profileData.character);
+ else a.textContent=(profileData.name||"h").slice(0,1).toUpperCase();}
+ var inp=document.getElementById("v7NameInput");if(inp&&document.activeElement!==inp)inp.value=profileData.name||"han";
+ document.querySelectorAll("[data-v7-char]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v7-char")===profileData.character?"true":"false")});}
+var gal=document.getElementById("v7Gallery");
+if(gal){gal.innerHTML=CHARS.map(function(c){return '<button type="button" data-v7-char="'+c[0]+'" aria-pressed="false">'+charHTML(c[0])+'<small>'+c[2]+'</small></button>'}).join("");
+ gal.addEventListener("click",function(e){var b=e.target.closest("[data-v7-char]");if(!b)return;
+  profileData.character=b.getAttribute("data-v7-char");profileData.photo="";
+  if(typeof stampProfileEdit==="function")stampProfileEdit();saveProfile();
+  if(typeof renderProfile==="function")renderProfile();refresh();
+  document.getElementById("v7ProfileStatus").textContent="Animated Avatar သိမ်းပြီးပါပြီ ✓";});}
+var chip=document.getElementById("v7ProfileChip");
+if(chip)chip.addEventListener("click",function(){if(typeof showProfileView==="function")showProfileView();});
+var saveBtn=document.getElementById("v7NameSave");
+if(saveBtn)saveBtn.addEventListener("click",function(){var v=document.getElementById("v7NameInput").value.trim().slice(0,40)||"han";
+ profileData.name=v;if(typeof stampProfileEdit==="function")stampProfileEdit();saveProfile();
+ if(typeof renderProfile==="function")renderProfile();refresh();
+ document.getElementById("v7ProfileStatus").textContent="Profile နာမည် သိမ်းပြီးပါပြီ ✓";});
+var rm=document.getElementById("v7AvatarRemove");
+if(rm)rm.addEventListener("click",function(){profileData.photo="";profileData.character="";
+ if(typeof stampProfileEdit==="function")stampProfileEdit();saveProfile();
+ if(typeof renderProfile==="function")renderProfile();refresh();});
+/* photo crop: drag + zoom, 512 JPEG */
+var img=null,ox=0,oy=0,drag=null;
+var cv=document.getElementById("v7CropCanvas"),zoom=document.getElementById("v7Zoom");
+function draw(){if(!img||!cv)return;var ctx=cv.getContext("2d");ctx.fillStyle="#082f3a";ctx.fillRect(0,0,512,512);
+ var scale=Math.max(512/img.naturalWidth,512/img.naturalHeight)*parseFloat(zoom.value);
+ var w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+ ctx.drawImage(img,(512-w)/2+ox,(512-h)/2+oy,w,h);}
+var pick=document.getElementById("v7PhotoPick"),fileIn=document.getElementById("v7PhotoInput");
+if(pick)pick.addEventListener("click",function(){fileIn.click()});
+if(fileIn)fileIn.addEventListener("change",function(){var f=fileIn.files[0];fileIn.value="";if(!f)return;
+ var url=URL.createObjectURL(f);img=new Image();img.onload=function(){URL.revokeObjectURL(url);ox=oy=0;zoom.value=1;
+ document.getElementById("v7CropWrap").style.display="block";draw()};img.src=url;});
+if(zoom)zoom.addEventListener("input",draw);
+if(cv){cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",function(e){if(!drag)return;var r=cv.getBoundingClientRect();
+  ox=drag.ox+(e.clientX-drag.x)*(512/r.width);oy=drag.oy+(e.clientY-drag.y)*(512/r.height);draw()});
+ cv.addEventListener("pointerup",function(){drag=null});}
+var cropSave=document.getElementById("v7CropSave");
+if(cropSave)cropSave.addEventListener("click",function(){if(!img)return;draw();
+ profileData.photo=cv.toDataURL("image/jpeg",0.88);profileData.character="";
+ if(typeof stampProfileEdit==="function")stampProfileEdit();saveProfile();
+ if(typeof renderProfile==="function")renderProfile();refresh();
+ document.getElementById("v7CropWrap").style.display="none";
+ document.getElementById("v7ProfileStatus").textContent="Avatar ဓာတ်ပုံ သိမ်းပြီးပါပြီ ✓";});
+/* settings chips active state */
+document.querySelectorAll("[data-set-jump]").forEach(function(b){b.addEventListener("click",function(){
+ document.querySelectorAll("[data-set-jump]").forEach(function(x){x.classList.toggle("v7-active",x===b)});});});
+/* keep header in sync */
+setInterval(refresh,1500);refresh();
+})();
+</script>
 </body></html>";
     downloadText(html, docName + "-print.html", "text/html");
     setStatus("docStatus", "Print စာမျက်နှာ (HTML) ထုတ်ပြီးပါပြီ ✓ ဖိုင်ကို browser မှာ ဖွင့်ပြီး Print → Save as PDF ရွေးပါ။", true);
@@ -12145,7 +12263,7 @@ var PROFILE_GROUPS = [
     sub:"XP စုပြီး Player Level တက်တိုင်း ရမယ့် badge များပါ။" }
 ];
 function defaultProfile(){
-  return { name:"ကစားသမား", avatar:"🦁", photo:"",
+  return { name:"han", avatar:"🦁", photo:"", character:"",
            color:(typeof COLOR_CHOICES !== "undefined" && COLOR_CHOICES[0])
              ? COLOR_CHOICES[0].value : "linear-gradient(135deg,#7c6cff,#2dd4bf)",
            badges:{}, playDays:[], bestStreak:0, createdAt:Date.now(),
@@ -12157,6 +12275,7 @@ function sanitizeProfile(raw){
   if(typeof raw.name === "string" && raw.name.trim())
     out.name = raw.name.trim().slice(0, 40);
   if(PROFILE_AVATARS.indexOf(raw.avatar) !== -1) out.avatar = raw.avatar;
+  if(typeof raw.character === "string" && /^[a-z]{2,12}$/.test(raw.character)) out.character = raw.character;
   if(typeof raw.photo === "string" && raw.photo.length <= 400000 &&
      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw.photo))
     out.photo = raw.photo;

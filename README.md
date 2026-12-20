@@ -30,3 +30,9 @@ MIT — [LICENSE](LICENSE) ကြည့်ပါ။
 - Added: `/btw` side-question panel (does not pollute main history), background-work sidebar panel, Live Voice (device speech recognition my-MM + device TTS; not true realtime audio), optional App Lock PIN + separate Hidden PIN setup (hashed locally).
 - Already present: multi-chat, 8-model picker, streaming, system prompts, hidden chats, export/backup JSON, Supabase sync + E2E encryption (PBKDF2/AES-GCM), Decision tool, voice typing/read-aloud, PWA.
 - Static limits: no server scheduler (Life/Auto background only while app open), no push notifications, no true realtime voice, Gemini key must be entered per browser.
+
+## v7 Space-parity (2026-12-20)
+- Profile name (default "han", editable in Settings → Profile) shown at top header with avatar.
+- Avatar photo upload with drag/zoom crop preview, saved as 512×512 JPEG locally; animated character gallery (10: dragon, robot, cat, fox, owl, astronaut, knight, mage, panda, ghost) shown animated at top.
+- Settings redesign: labelled group cards, search, jump chips with active state, ~44px touch targets, readable Burmese labels.
+- No Gemini key embedded; Supabase publishable/anon key only.
