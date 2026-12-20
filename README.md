@@ -45,3 +45,6 @@ MIT — [LICENSE](LICENSE) ကြည့်ပါ။
 ## v9 fix (2026-12-20)
 - Fixed critical breakage: v6/v7/v8 layers had been inserted inside a JS string (`</body>` in print-export code), corrupting the main script so the app was unusable. Layers moved to end of body, duplicate v6 removed, all 7 inline scripts pass `node --check`.
 - Added ✍️ စာရေးဆရာ Editor (myanmar-text-editor skill): 4 levels (အမှားစစ်/အနည်းငယ်ပြင်/ပြန်ရေး/အသံနေအသံထား), edited text copy-alone + separate change list.
+
+## v10 Space-parity (2026-12-20)
+Single «နောက်ထပ်» hub consolidating အဆင့်မြှင့်မှုများ (7 upgrades), စာရေးဆရာ Editor, /btw, Live Voice, background work; scattered floating buttons hidden. Honest web limits stated in-app (scheduled only while open, turn-based voice, no push).

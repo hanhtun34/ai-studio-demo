@@ -15737,5 +15737,32 @@ $("v9run").onclick=async function(){
 };
 })();
 </script>
+
+<!-- v10: Space-parity More hub -->
+<style>
+#v6fab,#v8fab,#v9fab{display:none!important}
+#v10fab{position:fixed;right:12px;bottom:150px;z-index:9999;min-height:48px;border-radius:999px;border:1px solid #22d3ee;background:linear-gradient(135deg,#0e7490,#7c3aed);color:#fff;padding:10px 18px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#v10sheet{position:fixed;inset:auto 0 0 0;max-height:86vh;overflow:auto;z-index:10000;background:#0b1226;color:#e2e8f0;border-top:2px solid #22d3ee;border-radius:18px 18px 0 0;padding:16px;display:none}
+#v10sheet.open{display:block}
+#v10sheet button{display:block;width:100%;text-align:left;min-height:52px;border-radius:12px;border:1px solid #1e3a5f;background:#111c36;color:#e0f2fe;padding:12px 14px;margin:8px 0;font-size:15px}
+#v10sheet .note{color:#94a3b8;font-size:13px;line-height:1.7}
+</style>
+<button id="v10fab" type="button">☰ နောက်ထပ်</button>
+<section id="v10sheet" aria-label="နောက်ထပ်"><h3>နောက်ထပ်</h3>
+<button type="button" data-v10="v8open">✨ အဆင့်မြှင့်မှုများ — Tag · Bookmark · Template · Usage · Compare · အသံ→စာ · Scheduled</button>
+<button type="button" data-v10="v9fab">✍️ စာရေးဆရာ Editor</button>
+<button type="button" data-v10="v6btwBtn">/btw — ဘေးကနေ မေးရန်</button>
+<button type="button" data-v10="v6voiceBtn">🎙 Live Voice</button>
+<button type="button" data-v10="v6bgBtn">🗂 နောက်ကွယ် အလုပ်များ</button>
+<p class="note">Web version ကန့်သတ်ချက်: Scheduled prompt က app/browser ဖွင့်ထားချိန်မှာသာ ပို့ပါတယ် (Space လို server က ပိတ်ထားချိန် မပို့နိုင်ပါ)။ Live Voice က turn-based ပါ၊ realtime မဟုတ်ပါ။ Push notification မရှိပါ။ Chat/key တွေက ဒီ browser ထဲမှာပဲ ရှိပါတယ် (sync login က Settings မှာ optional)။</p>
+<button type="button" id="v10close">ပိတ်ရန်</button></section>
+<script>
+(function(){var $=function(id){return document.getElementById(id)};
+$("v10fab").onclick=function(){$("v10sheet").classList.add("open")};
+$("v10close").onclick=function(){$("v10sheet").classList.remove("open")};
+$("v10sheet").addEventListener("click",function(e){var b=e.target.closest("[data-v10]");if(!b)return;
+ $("v10sheet").classList.remove("open");var t=$(b.getAttribute("data-v10"));if(t)t.click();});
+})();
+</script>
 </body>
 </html>
