@@ -3365,6 +3365,12 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
         <div class="v7-gallery" id="v7Gallery" role="group" aria-label="Animated character ရွေးရန်"></div></div>
       <p class="status-line" id="v7ProfileStatus" role="status"></p>
     </section>
+    <section class="set-section" data-set-group="account" aria-labelledby="setAccountTitle">
+      <h3 class="group-title" id="setAccountTitle">Account &amp; Sync (ရွေးချယ်ခွင့်)</h3>
+      <p class="group-sub">Login မဝင်ဘဲလည်း app ကို တန်းသုံးလို့ရပါတယ်။ Sync လုပ်ချင်မှသာ Profile → Account &amp; Sync မှာ email/password နဲ့ ဝင်ပါ။</p>
+      <button class="btn primary" id="settingsSyncLoginBtn" type="button">Sync login ဖွင့်ရန်</button>
+      <p class="status-line" id="settingsSyncStatus" role="status"></p>
+    </section>
     <section class="set-section" data-set-group="key" aria-labelledby="setKeyTitle">
       <h3 class="group-title" id="setKeyTitle">၁။ Provider နှင့် Key</h3>
       <p class="group-sub">အဖြေထုတ်ပေးမယ့် provider ကို ရွေးပြီး key ထည့်ပါ။</p>
@@ -3405,7 +3411,7 @@ select.text-in{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
         </div>
 
         <details class="set-details" id="extraKeysDetails">
-          <summary>နောက် Gemini key များ ထပ်ထည့်ရန် (အများဆုံး ၅ ခု)</summary>
+          <summary id="extraKeysSummary">Key အံဆွဲ — သိမ်းထားတဲ့ key များ (နောက်ဆုံး ၄ လုံးပဲ ပြမယ်)</summary>
           <div class="field">
             <label>သိမ်းထားတဲ့ key များ — quota ပြည့်ရင် အလိုအလျောက် လဲသုံးပါမယ်</label>
             <div id="extraKeyList"></div>
@@ -8708,12 +8714,12 @@ function msSaveKey(provider){
 })();
 
 function openSettings(focusKey){
-  $("keyInput").value = getKey();
+  $("keyInput").value = ""; $("keyInput").placeholder = getKey() ? ("သိမ်းထားပြီး ••••" + getKey().slice(-4) + " — အသစ်လဲချင်မှသာ ရိုက်ထည့်ပါ") : "AIza… နဲ့ စတဲ့ key ကို ကူးထည့်ပါ";
   $("keyInput").type = "password";
   $("toggleKeyBtn").textContent = "ပြရန်";
   $("keyMaskedHint").textContent = maskedKeyHint();
   $("keyStatus").textContent = ""; $("keyStatus").className = "status-line";
-  $("piKeyInput").value = getPiKey();
+  $("piKeyInput").value = ""; $("piKeyInput").placeholder = getPiKey() ? ("သိမ်းထားပြီး ••••" + getPiKey().slice(-4) + " — အသစ်လဲချင်မှသာ ရိုက်ထည့်ပါ") : "PiRouter key ကို ကူးထည့်ပါ";
   $("piKeyInput").type = "password";
   $("togglePiKeyBtn").textContent = "ပြရန်";
   $("piKeyMaskedHint").textContent = piMaskedKeyHint();
@@ -9250,13 +9256,22 @@ function renderExtraKeys(){
   if(!wrap) return;
   var keys = getKeys();
   var active = keys.length ? keyIndex() % keys.length : -1;
+  var sum = $("extraKeysSummary");
+  if(sum) sum.textContent = "Key အံဆွဲ — သိမ်းထားတဲ့ key " + keys.length + " ခု (နောက်ဆုံး ၄ လုံးပဲ ပြမယ်)";
   wrap.innerHTML = keys.length ? keys.map(function(k, i){
     return '<div class="key-chip"><span class="grow">Key ' + (i + 1) + ": " + esc(maskedKey(k)) +
       (i === active ? ' <b style="color:var(--ok)">· သုံးနေပါတယ်</b>' : "") + "</span>" +
-      (keys.length > 1
-        ? '<button class="btn small danger" type="button" data-del-key="' + i + '">ဖျက်ရန်</button>'
-        : "") + "</div>";
+      (i === active ? "" : '<button class="btn small" type="button" data-select-key="' + i + '">ရွေးသုံးရန်</button>') +
+      '<button class="btn small danger" type="button" data-del-key="' + i + '">ဖျက်ရန်</button></div>';
   }).join("") : '<p class="hint">Key မရှိသေးပါ။</p>';
+  Array.prototype.forEach.call(wrap.querySelectorAll("[data-select-key]"), function(btn){
+    btn.addEventListener("click", function(){
+      try{ localStorage.setItem(LS_KEY_IDX, btn.getAttribute("data-select-key")); }catch(e){}
+      resetDecisionCooldown(); resetGeminiQuotaCooldown(); clearModelCache();
+      renderExtraKeys(); renderHeader();
+      setStatus("keyStatus", "ရွေးထားတဲ့ key ကို သုံးပါမယ် ✓ Quota ပြည့်ရင် နောက် key ကို အလိုအလျောက် လဲပါမယ်။", true);
+    });
+  });
   Array.prototype.forEach.call(wrap.querySelectorAll("[data-del-key]"), function(btn){
     btn.addEventListener("click", function(){
       var ks = getKeys();
@@ -9265,7 +9280,7 @@ function renderExtraKeys(){
       resetDecisionCooldown();
       try{ localStorage.setItem(LS_KEY_IDX, "0"); }catch(e){}
       clearModelCache();
-      $("keyInput").value = ks[0] || "";
+      $("keyInput").value = "";
       $("keyMaskedHint").textContent = maskedKeyHint();
       renderExtraKeys(); renderHeader(); renderMessages(true);
       setStatus("keyStatus", "Key တစ်ခု ဖျက်ပြီးပါပြီ။ ကျန်တဲ့ key " + ks.length + " ခု ရှိပါတယ်။", true);
@@ -10674,7 +10689,7 @@ function initStudio(){
     setKeys(keys);
     resetDecisionCooldown(); resetGeminiQuotaCooldown();
     $("extraKeyInput").value = "";
-    $("keyInput").value = keys[0];
+    $("keyInput").value = "";
     $("keyMaskedHint").textContent = maskedKeyHint();
     renderExtraKeys(); renderHeader(); renderMessages(true);
     updateSettingsSummary();
@@ -10832,7 +10847,7 @@ document.addEventListener("DOMContentLoaded", function(){
     setKeys([key].concat(getKeys().slice(1)));
     resetDecisionCooldown(); resetGeminiQuotaCooldown();
     try{ localStorage.setItem(LS_KEY_IDX, "0"); }catch(e){}
-    clearModelCache();
+    clearModelCache(); $("keyInput").value = ""; renderExtraKeys();
     $("keyMaskedHint").textContent = maskedKeyHint();
     updateSettingsSummary();
     setStatus("keyStatus", "Key သိမ်းပြီးပါပြီ ✓ “Key စမ်းရန်” နဲ့ စစ်ကြည့်ပါ။" +
@@ -13870,7 +13885,7 @@ function encApplyRestoredKeys(keys, derived, saltB64){
   try{ setKeys(keys); }finally{ encSuppress = false; }
   encDerivedKey = derived; encDerivedSalt = saltB64;
   encStale = false; encPrompted = true; encSaveLocal();
-  var ki = $("keyInput"); if(ki) ki.value = keys[0] || "";
+  var ki = $("keyInput"); if(ki) ki.value = "";
   var hint = $("keyMaskedHint"); if(hint) hint.textContent = maskedKeyHint();
   renderExtraKeys(); renderHeader(); renderMessages(true);
   encRender();
@@ -14665,6 +14680,13 @@ window.__esyncTest = {
     syncSetStatus("☁️ နောက်ဆုံး sync: " + syncTimeText(syncMeta.lastSyncedAt), "ok");
 
   $("accountSignInBtn").addEventListener("click", syncSignIn);
+  var sslb = $("settingsSyncLoginBtn");
+  if(sslb) sslb.addEventListener("click", function(){
+    closeSettings();
+    if(typeof showProfileView === "function") showProfileView();
+    var tab = $("profileTabAccount"); if(tab) tab.click();
+    setTimeout(function(){ var e = $("accountEmailInput"); if(e) e.focus(); }, 80);
+  });
   $("accountSignUpBtn").addEventListener("click", syncSignUp);
   $("accountForgotBtn").addEventListener("click", syncForgot);
   $("accountSignOutBtn").addEventListener("click", syncSignOut);

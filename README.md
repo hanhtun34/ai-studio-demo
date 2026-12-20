@@ -51,3 +51,8 @@ Single «နောက်ထပ်» hub consolidating အဆင့်မြှ�
 
 ## v11 UI/UX audit (2026-12-20)
 Phone layout fixes: 44px tap targets, bottom-nav labels ≥11px, floating «နောက်ထပ်» clear of composer/bottom-nav + hidden while keyboard open, safe-area sheet padding, long Burmese text/code/table overflow handling, 16px form inputs (no iOS zoom), readable empty states, Esc/focus handling for More sheet, reduced-motion support.
+
+## v12 — login/profile/API key audit (2026-12-20)
+- Profile name/avatar editable in Settings + Profile; sync login optional in Settings (not login-first).
+- API keys: masked drawer showing last-4 only, add/delete/select active key, auto failover on quota/invalid key; saved keys are never pre-filled into inputs.
+- No Gemini key embedded.
