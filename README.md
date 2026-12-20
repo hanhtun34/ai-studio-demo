@@ -62,3 +62,7 @@ Slightly smaller text across chat (14px), chat list (13px) and settings (13.5px)
 
 ## v14 professional polish (2026-12-20)
 One typography scale (14.5px body/chat, smaller headings/labels), «နောက်ထပ်» moved from a floating button into the header so nothing overlaps messages/composer, clean header (profile chip + title + More), consistent 12–16px card/button radii, v6/v8/v9/v10 panels restyled to theme colours instead of hard-coded navy/cyan. 44px tap targets and 16px inputs kept.
+
+
+## v15 — Space-match (2026-12-20)
+Layout/header/chat/composer/bottom-nav/More/Settings/profile/themes/typography aligned to Space; overlaps fixed.
