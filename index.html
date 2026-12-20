@@ -15764,5 +15764,45 @@ $("v10sheet").addEventListener("click",function(e){var b=e.target.closest("[data
  $("v10sheet").classList.remove("open");var t=$(b.getAttribute("data-v10"));if(t)t.click();});
 })();
 </script>
+
+<!-- v11 UI/UX audit fixes (2026-12-20) -->
+<style>
+/* tap targets */
+button{min-height:44px}
+.icon-btn,#sidebar .item-actions .icon-btn,.item-actions .icon-btn,.chat-item .item-actions .icon-btn{width:44px;height:44px;min-height:44px;min-width:44px}
+select,input[type="text"],input[type="password"],input[type="email"],input[type="number"],input[type="search"]{min-height:44px;font-size:16px}
+textarea{font-size:16px}
+.chip,.tag-chip,.filter-chip,[class*="chip"] button{min-height:44px}
+/* phone layout / overlap */
+html,body{max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+.msg,.bubble,[class*="message"]{overflow-wrap:anywhere;word-break:break-word}
+pre{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#bottomNav button{min-height:52px;min-width:0;flex:1 1 0}
+#bottomNav .nav-lb{font-size:11.5px!important;line-height:1.5;white-space:nowrap}
+@media(max-width:380px){#bottomNav .nav-lb{font-size:11px!important}}
+/* floating More: clear of composer/bottom nav, smaller, safe-area */
+#v10fab{right:12px;bottom:calc(152px + env(safe-area-inset-bottom,0px));min-height:48px;max-width:min(46vw,190px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.kb-open #v10fab{display:none}
+#v10sheet{max-height:88dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+#v10sheet h3{margin:4px 0 10px;font-size:18px}
+#v10sheet button{line-height:1.65;overflow-wrap:anywhere}
+#v10sheet .note{font-size:13.5px}
+/* readability / empty states */
+.empty-note{font-size:14.5px;line-height:1.85;color:var(--muted)}
+.composer-note{font-size:12px}
+:focus-visible{outline:3px solid var(--accent2,#22d3ee);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script>
+(function(){var fab=document.getElementById("v10fab"),sheet=document.getElementById("v10sheet"),close=document.getElementById("v10close");
+if(!fab||!sheet)return;fab.setAttribute("aria-haspopup","dialog");fab.setAttribute("aria-expanded","false");sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","false");
+function sync(){fab.setAttribute("aria-expanded",sheet.classList.contains("open")?"true":"false")}
+new MutationObserver(sync).observe(sheet,{attributes:true,attributeFilter:["class"]});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheet.classList.contains("open")){sheet.classList.remove("open");fab.focus()}});
+fab.addEventListener("click",function(){setTimeout(function(){if(sheet.classList.contains("open")&&close)close.focus()},50)});
+})();
+</script>
 </body>
 </html>

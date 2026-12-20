@@ -48,3 +48,6 @@ MIT — [LICENSE](LICENSE) ကြည့်ပါ။
 
 ## v10 Space-parity (2026-12-20)
 Single «နောက်ထပ်» hub consolidating အဆင့်မြှင့်မှုများ (7 upgrades), စာရေးဆရာ Editor, /btw, Live Voice, background work; scattered floating buttons hidden. Honest web limits stated in-app (scheduled only while open, turn-based voice, no push).
+
+## v11 UI/UX audit (2026-12-20)
+Phone layout fixes: 44px tap targets, bottom-nav labels ≥11px, floating «နောက်ထပ်» clear of composer/bottom-nav + hidden while keyboard open, safe-area sheet padding, long Burmese text/code/table overflow handling, 16px form inputs (no iOS zoom), readable empty states, Esc/focus handling for More sheet, reduced-motion support.
